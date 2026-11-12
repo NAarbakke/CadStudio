@@ -2,13 +2,16 @@ schema_version: 1
 title: NASA Lewis small expendable turbojet
 subtitle: 1976-77 low-cost turbojet / NASA TM X-3392
 document_id: CS-NASA-STJ
-revision: A
+revision: B
 status: Sourced study reconstruction. Drawing dimensions describe the CAD model.
 summary: >-
-  A 21-part display model in 6 sub-assemblies: two-strut inlet housing with gearbox and front bearing, fuel control,
-  welded 4-stage blade-disk drum with lofted airfoils at the design counts, annular snout combustor with manifold,
-  12 nozzles and igniters, hollow mainshaft, one-piece 35-vane turbine stator, 57-blade rotor, strutted exhaust
-  with the rear bearing, convergent nozzle and bolted casing joints.
+  A 26-part display model in 7 sub-assemblies: two-strut inlet housing with square mounting pads, gearbox and front
+  bearing, fuel control, welded 4-stage blade-disk drum with cambered airfoils at the design counts, casing halves
+  with a lock nut per vane and bolted split flanges, annular snout combustor with liner hole and slot rows, snout
+  windows, swirler holders, manifold, 12 nozzles and igniters, hollow mainshaft, one-piece 35-vane turbine stator,
+  57-blade rotor with a bolted stub shaft, ball and roller bearings with their elements, strutted exhaust,
+  convergent nozzle, fuel and oil mist lines and bolted casing joints. Details follow the hardware photographs in
+  NASA TM X-3392 where they show them.
 model:
   source: models/nasa_lewis_small_turbojet/src/nasa_lewis_small_turbojet.py
   step: models/nasa_lewis_small_turbojet/STEP/nasa_lewis_small_turbojet.step
@@ -26,6 +29,15 @@ renders:
     camera: "0:90"
     display: render
     caption: The nose tip is at x = 0; the engine axis is +X.
+  - id: internals
+    title: Rotor and combustor liner / casings hidden
+    camera: "215:22"
+    display: solid
+    hide: [compressor_casing, combustor_housing, turbine_casing, exhaust_casing, casing_split_bolts,
+           compressor_joint_bolts, housing_aft_bolts, exhaust_fwd_bolts, inlet_joint_bolts, compressor_stators]
+    caption: >-
+      Compressor rotor, combustor liner with its hole and slot rows and snout windows, turbine stator ring and the
+      tail cone; compare TM X-3392 Figures 9 and 11.
   - id: longitudinal_section
     title: Longitudinal section / XY plane
     mode: section
@@ -71,10 +83,10 @@ sources:
     title: NASA TM X-3392 - Design and fabrication of the small expendable turbojet (1976).
     locator: "Figure 1 cross-section (stations and walls read off it, about +/-2 mm), Table II airfoil counts, Table III row dimensions. Local file: models/nasa_lewis_small_turbojet/profile/TMX-3392_design_fabrication_1976.pdf."
 assumptions:
-  - "Airfoil stagger and twist are not tabulated; sections are elliptical and stacked radially."
-  - "The 8-vane swirlers and liner perforations are left out."
-  - "Wall and flange thicknesses, disk web and bore shapes, strut thickness, fuel control box size, trunnion boss size and igniter clocking are assumed."
-  - "Every bolt circle (counts, sizes, radii) at the inlet flange and the five casing joints, edge chamfers, bearing corner radii and the igniter boss/plug split are assumed for appearance; no holes are cut."
+  - "Airfoil stagger, camber and twist are not tabulated; sections are double circular arcs with sharp edges, stacked radially."
+  - "Liner hole and slot counts, sizes and stations and the snout window count are estimated from the Figure 9 photographs, which show the pattern but no dimensions. The 8-vane swirlers are left out; their holders are modelled."
+  - "Wall and flange thicknesses, disk web and bore shapes, strut thickness, the fuel control envelope, mounting pad and trunnion sizes, igniter clocking, bearing element counts and the routing of the fuel and oil mist lines are assumed."
+  - "Every bolt circle (counts, sizes, radii) at the inlet flange, the five casing joints, the split flanges, the trunnion pads and the stub shaft, edge chamfers and the igniter boss/plug split are assumed for appearance; no holes are cut."
   - "Display finishes are not material assignments; no physical material or density has been inferred from them."
 drawings:
   - title: NASA LEWIS TURBOJET / GENERAL ARRANGEMENT

@@ -3,7 +3,8 @@
 Axis = +X from the top of the engine toward the nozzle exit. Layout read from the photographs in
 models/spacex_raptor_1/profile/ (README.md there lists what was measured): the oxygen inlet, pump and preburner
 stand on the chamber axis; below them the main injector carries a wide hot-gas manifold disc; the methane
-turbopump hangs under that disc beside the chamber, on PUMP; the coolant manifold sits just below the
+turbopump stands beside the chamber on PUMP, its inlet head above the disc and the rest hanging under it; the
+coolant manifold sits just below the
 throat at the top of a short, wide bell. spec() takes what differs between the versions: the throat
 radius, the top of the engine, the finishes, which joints are bolted or welded, how the methane pump
 feeds the coolant manifold, and what dresses the outside: valves, small lines, engine controllers with
@@ -36,7 +37,7 @@ X_COLLECTOR, COLLECTOR_TUBE = 1415.0, 30.0  # coolant outlet collector around th
 PUMP = (0.0, 400.0, 0.0)                # a point on the methane turbopump axis (photographs: ~370 off the axis)
 X_TURBINE, X_FUEL_PB, X_FUEL_PUMP, X_PUMP_END = 1175.0, 1335.0, 1495.0, 1700.0   # methane stack, top to bottom
 R_STACK, R_FUEL_PB = 125.0, 100.0       # largest radius of the methane turbopump; its preburner body
-FEED_ANGLE, FEED_R = -40.0, 520.0       # methane inlet duct: degrees about the axis from +Y toward +Z, radius
+X_HEAD, R_HEAD = 640.0, 140.0           # methane inlet head above the disc, on the pump axis (Raptor 2 photograph)
 LINE_ANGLE, LINE_R = 20.0, 480.0        # preburner oxygen line
 WRAP_X, WRAP_R = 1590.0, 340.0          # pump discharge duct wrapped around the chamber
 X_LINE_END = 1275.0                     # small lines and wiring end in the injector waist, between the stud rings
@@ -147,7 +148,9 @@ def top_flange(look):
 
 
 def spec(r_throat, top, look=LOOK, bolted=(), welded=(), feed="wrap", valves=(), ports=False, igniter=False,
-         lox_line=True, lines=(), controllers=(), actuator=False, service_line=False):
+         lox_line=True, lines=(), controllers=(), actuator=False, service_line=False, side_duct=None,
+         outer_lines=(), bundles=(), manifold_line=None, clamp=False, bracket=None, valve_block=None, ring_link=None,
+         bell_band=False, collector_tube=COLLECTOR_TUBE):
     """[(sub-assembly or None, part label, finish, ops)] for one Raptor version.
 
     top: top_gimbal, top_bellows or top_flange. look: finishes by role (see LOOK). bolted: joints that carry
@@ -157,7 +160,16 @@ def spec(r_throat, top, look=LOOK, bolted=(), welded=(), feed="wrap", valves=(),
     lines: angles (degrees about the axis) of small lines from the oxygen pump past the disc to the
     injector. controllers: angles of engine controller boxes on the oxygen pump, each with a wiring
     harness to the injector. actuator: valve actuator on the oxygen preburner. service_line: one thin line
-    from the inlet housing to the methane turbine (Raptor 3).
+    from the inlet housing to the methane turbine (Raptor 3). side_duct: angle (degrees about the axis) of
+    the large duct the Raptor 3 photograph shows running down the outside of the engine from the oxygen pump
+    level into the ring around the chamber; its diameter (Ø110) is read from the photograph, its ends are assumed.
+    outer_lines: angles of a second layer of small lines, from the oxygen pump onto the chamber jacket. bundles:
+    angles of further wiring bundles. manifold_line: angle of a thin pipe from the oxygen pump level into the
+    coolant manifold (Raptor 2 photograph). clamp: a band clamp on the wrapped duct. bracket: angle of the dark
+    truss plate that stands off the side of the Raptor 1 powerhead. valve_block: angle of the machined block
+    beside the Raptor 3 oxygen pump. ring_link: angle of a thin pipe from the chamber ring to the coolant
+    manifold (Raptor 3). bell_band: joint band on the bell below the manifold (Raptor 3). collector_tube: tube
+    radius of the ring around the chamber.
     """
     weld_pb, weld_inj = "preburners" in welded, "injector" in welded
     gas = gas_contour(r_throat)
@@ -173,7 +185,6 @@ def spec(r_throat, top, look=LOOK, bolted=(), welded=(), feed="wrap", valves=(),
         discharge = ([(WRAP_X, *p) for p in (away(stack, corners[0], R_STACK + 1), *corners, leg)] + [(X_MANIFOLD, *leg)], WRAP_R)
     else:                # straight down from the pump's lower end onto the manifold
         discharge = None
-    inlet = polar(FEED_R, FEED_ANGLE)                                  # methane inlet duct, down past the disc
     line = polar(LINE_R, LINE_ANGLE)
 
     parts = [
@@ -202,9 +213,10 @@ def spec(r_throat, top, look=LOOK, bolted=(), welded=(), feed="wrap", valves=(),
         ("methane_powerhead", "methane_pump", look["body"], [
             ("lathe", "MethanePump", [(X_FUEL_PUMP, 0), (X_FUEL_PUMP, 105), (1520, R_STACK), (1660, R_STACK),
                                       (X_PUMP_END, 90), (X_PUMP_END, 0)], 12, PUMP)]),
-        ("methane_powerhead", "methane_inlet", look["duct"], [   # from the vehicle, past the disc, into the pump
-            ("sweep", "MethaneInlet", [(450, *inlet), (1600, *inlet), (1600, *away(stack, inlet, R_STACK + 1))], 100, 120),
-            ("lathe", "MethaneInletFlange", [(450, 50), (450, 85), (475, 85), (475, 50)], 3, (0, *inlet))]),
+        ("methane_powerhead", "methane_inlet", look["body"], [   # photographs: inlet flange, neck and studded head above the disc
+            ("lathe", "MethaneInlet", [(X_HEAD, 0), (X_HEAD, 95), (665, 95), (665, 70), (800, 70), (830, 125), (850, R_HEAD),
+                                       (880, R_HEAD), (880, 115), (910, 115), (930, R_HEAD), (1010, R_HEAD), (1028, 122),
+                                       (1028, 0)], 6, PUMP)]),
 
         # regeneratively cooled chamber and nozzle; the gimbal actuator lugs are on the jacket
         ("thrust_chamber", "chamber_jacket", look["duct"], [
@@ -213,8 +225,8 @@ def spec(r_throat, top, look=LOOK, bolted=(), welded=(), feed="wrap", valves=(),
                                                               (1370, JACKET_R)], 3, *BEVEL)]),
             ("pins", "ActuatorLugs", 1500, JACKET_R - 5, 290, 50, 2, 120)]),
         ("thrust_chamber", "coolant_collector", look["body"], [   # coolant leaves the jacket here for the preburner
-            ("torus", "CoolantCollector", X_COLLECTOR, JACKET_R + COLLECTOR_TUBE, COLLECTOR_TUBE),
-            ("pipe", "CollectorOutlet", [(X_COLLECTOR, JACKET_R + COLLECTOR_TUBE, 0),
+            ("torus", "CoolantCollector", X_COLLECTOR, JACKET_R + collector_tube, collector_tube),
+            ("pipe", "CollectorOutlet", [(X_COLLECTOR, JACKET_R + collector_tube, 0),
                                          (X_COLLECTOR, stack[0] - R_FUEL_PB - 1, 0)], 50)]),
         *([("thrust_chamber", f"throat_tint_{i + 1}", finish, [
             ("revolve", f"Tint{i + 1}", segment(outer, gas, JACKET_CONE + TINT_STEP * i, JACKET_CONE + TINT_STEP * (i + 1)))])
@@ -241,14 +253,17 @@ def spec(r_throat, top, look=LOOK, bolted=(), welded=(), feed="wrap", valves=(),
             ("sweep", "PreburnerOxygen", [(700, *polar(R_VOLUTE + 1, LINE_ANGLE)), (700, *line), (X_COLLECTOR, *line),
                                           (X_COLLECTOR, *away(stack, line, R_FUEL_PB + 1))], 50, 60)])
     if "fuel" in valves:
-        t = (sin(radians(FEED_ANGLE)), -cos(radians(FEED_ANGLE)))   # across the inlet duct
-        add("ducts_and_valves", "main_fuel_valve", "machined_steel", [
-            sleeve("FuelValve", (0, *inlet), 800, 930, 50),
-            ("pin_circle", "FuelActuator", (865, inlet[0] + 110 * t[0], inlet[1] + 110 * t[1]), (0, *t), 0, 60, 110, 1)])
+        add("ducts_and_valves", "main_fuel_valve", "machined_steel", [   # on the inlet neck, actuator pointing outward
+            sleeve("FuelValve", PUMP, 690, 780, 70),
+            ("pin_circle", "FuelActuator", (735, PUMP[1] + 130, 0), (0, 1, 0), 0, 60, 110, 1)])
     if "discharge" in valves and feed == "wrap":
         add("ducts_and_valves", "discharge_valve", "machined_steel", [
             sleeve("DischargeValve", (0, *leg), 1740, 1820, 50),
             ("pin_circle", "DischargeActuator", (1780, leg[0] - 110, 0), (0, 1, 0), 0, 60, 110, 1)])
+        add("ducts_and_valves", "discharge_valve_bolts", "fastener", bolts("DischargeValve", (0, *leg), 65, 12, [(1740, -1)], 8))
+    if clamp and feed == "wrap":   # band clamp on the wrapped duct just above the manifold
+        add("ducts_and_valves", "duct_clamp", "machined_steel", [
+            ("lathe", "DuctClamp", [(1765, 50), (1765, 66), (1772, 72), (1783, 72), (1790, 66), (1790, 50)], 2, (0, *leg), X_AXIS)])
     if actuator:   # stands 1 mm off the oxygen preburner body
         add("ducts_and_valves", "oxygen_valve_actuator", "machined_steel", [
             ("pins", "OxygenActuator", 900, r_ox_pb + 1, 300, 70, 1, 100),
@@ -270,6 +285,44 @@ def spec(r_throat, top, look=LOOK, bolted=(), welded=(), feed="wrap", valves=(),
         add("ducts_and_valves", "service_line", "fastener", [
             ("sweep", "ServiceLine", [(300, *polar(197, 25)), (300, *tube), (1240, *tube),
                                       (1240, *away(stack, tube, R_STACK + 1))], 16, 60)])
+    if side_duct is not None:   # stops 1 mm short of the oxygen pump and of the ring around the chamber
+        add("ducts_and_valves", "side_duct", look["duct"], [
+            ("sweep", "SideDuct", lane(side_duct, R_DISC + 65, 700, X_COLLECTOR, R_VOLUTE + 1,
+                                       JACKET_R + 2 * collector_tube + 1), 110, 140)])
+    if outer_lines:   # second layer: oxygen pump volute, outside the first layer, onto the chamber jacket
+        add("ducts_and_valves", "outer_lines", "fastener", [
+            ("sweep", f"OuterLine{i + 1}", lane(a, 510, 745, 1545, R_VOLUTE + 1, JACKET_R + 1), 14, 40)
+            for i, a in enumerate(outer_lines)])
+    if bundles:       # wiring bundles from the oxygen pump into the injector waist
+        add("ducts_and_valves", "wiring_bundles", "radome", [
+            ("sweep", f"Bundle{i + 1}", lane(a, 495, 730, X_LINE_END, R_VOLUTE + 1, R_WAIST + 1), 22, 50)
+            for i, a in enumerate(bundles)])
+    if manifold_line is not None:
+        add("ducts_and_valves", "manifold_line", look["duct"], [
+            ("sweep", "ManifoldLine", lane(manifold_line, 470, 705, X_MANIFOLD, R_VOLUTE + 1, r_ring + MANIFOLD_TUBE + 1),
+             36, 60)])
+    if ring_link is not None:   # from the ring around the chamber down onto the coolant manifold
+        add("ducts_and_valves", "ring_link", look["duct"], [
+            ("sweep", "RingLink", [(X_COLLECTOR, *polar(JACKET_R + 2 * collector_tube + 1, ring_link)),
+                                   (X_COLLECTOR, *polar(r_ring + 23, ring_link)),
+                                   (X_MANIFOLD - MANIFOLD_TUBE - 1, *polar(r_ring + 23, ring_link))], 30, 30)])
+    if bracket is not None:   # plate 554 off the axis: outside every line; two struts onto the preburner and the disc
+        y, z = polar(560, bracket)
+        add("ducts_and_valves", "side_bracket", "dark_steel", [
+            ("box", "BracketPlate", (1200, y, z), (1120, 12, 300), (bracket, 0, 0)),
+            ("cut_pin_row", "LighteningHoles", (700, y, z), (160, 0, 0), 7, (0, *polar(1, bracket)), 90, 30),
+            ("pins", "BracketStrut1", 935, r_ox_pb + 1, 556, 30, 1, bracket),
+            ("pins", "BracketStrut2", 1100, R_DISC + 1, 556, 30, 1, bracket)])
+    if valve_block is not None:   # stands 10 mm off the oxygen pump volute
+        y, z = polar(310, valve_block)
+        add("ducts_and_valves", "valve_block", "machined_steel", [
+            ("box", "ValveBlock", (700, y, z), (150, 120, 140), (valve_block, 0, 0)),
+            ("radial_hex", "BlockPlug1", 660, 369, 384, 36, 1, valve_block),
+            ("radial_hex", "BlockPlug2", 740, 369, 384, 36, 1, valve_block)])
+    if bell_band:
+        add("thrust_chamber", "bell_band", look["nozzle"], [
+            ("lathe", "BellBand", foot(outer, 1990, 2010) + [(2010, interp(outer, 2010) + 5), (1990, interp(outer, 1990) + 5)],
+             1, *BEVEL)])
     if ports:
         add("ducts_and_valves", "sensor_ports", "brass", [
             ("pins", "InjectorPorts", X_LINE_END, R_WAIST, R_INJ - 5, 16, 8, 22.5),
@@ -290,5 +343,6 @@ def spec(r_throat, top, look=LOOK, bolted=(), welded=(), feed="wrap", valves=(),
         add("oxygen_powerhead", "injector_bolts", "fastener",
             bolts("Injector", (0, 0, 0), (R_INJ + R_WAIST) / 2, 36, [(1250, 1), (1300, -1), (1370, 1)], 8))
     if "inlet" in bolted:
-        add("methane_powerhead", "methane_inlet_bolts", "fastener", bolts("MethaneInlet", (0, *inlet), 68, 12, [(475, 1)]))
+        add("methane_powerhead", "methane_inlet_bolts", "fastener", [
+            *bolts("MethaneInlet", PUMP, 83, 12, [(665, 1)], 8), *bolts("MethaneHead", PUMP, 128, 20, [(880, 1)], 8)])
     return parts

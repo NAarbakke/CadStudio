@@ -2,10 +2,10 @@ schema_version: 1
 title: 3M22 Tsirkon (Zircon)
 subtitle: Cutaway display model reconstructed from open sources
 document_id: CS-TSIRKON
-revision: A
+revision: B
 status: Open-source reconstruction. Station positions about +/-50 mm; internal dimensions are estimates.
 summary: >-
-  A 32-part cutaway in 5 sub-assemblies: launch container with a two-piece protective shroud, nose section with a
+  A 34-part cutaway in 5 sub-assemblies: launch container with a two-piece protective shroud, nose section with a
   dark tip, radome, seeker, electronics and payload placeholder, a composite second stage with closure ring, grain,
   igniter and bolted nozzle flange, an alloy control section with four folding fins, gas duct braced by
   three spokes and fin actuators, and a first stage with cable raceways, jet vanes and bolted nozzle. Length 8.5 m,
@@ -75,6 +75,7 @@ sources:
     title: Patents RU2722994, RU2723276 and RU2776123.
     locator: Upper-stage motor with gas duct braced by 3 spokes; wound case with bolted nozzle flange; nose inside the launch container under a two-piece shroud. models/tsirkon/profile/patents/.
 assumptions:
+  - "Exterior details follow the look of the Luftlage renders with assumed sizes: a wedge fairing ahead of each fin hinge, four broad raceway panels as a separate part, a dark band round the aft end and the vane shaft bosses. The motor, payload and guidance internals remain placeholders and were not developed further."
   - "The grains are plain cylindrical-bore cartridges and the payload is an empty placeholder volume."
   - "The 120 mm dark nose tip as a separate part, the internal bolted frames at the joints (16 x M12), the closure and nozzle-flange rings with their bolt circles (12 x M8), screw rows (36 x diameter 12 heads), fin hinge fittings, jet-vane shafts, corner radii and chamfers are assumed for appearance."
   - "Fasteners are a nut and stud end standing on a face and screw heads stand on the skin; no holes are cut."

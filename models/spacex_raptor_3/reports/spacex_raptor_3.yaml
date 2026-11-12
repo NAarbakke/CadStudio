@@ -2,12 +2,14 @@ schema_version: 1
 title: SpaceX Raptor 3
 subtitle: Integrated third-generation sea-level methane/oxygen engine, 2024-
 document_id: CS-SPX-R3
-revision: A
+revision: C
 status: Photograph-based reconstruction. Overall size is published; the throat is estimated.
 summary: >-
-  A 21-part display model in 5 sub-assemblies on the Raptor 1 layout with the plumbing moved into the housing
+  A 25-part display model in 5 sub-assemblies on the Raptor 1 layout with the plumbing moved into the housing
   walls: a flanged oxygen inlet studded onto smooth dark welded housings, housing bosses, the methane pump dropping
-  straight onto the coolant manifold, one thin service line, a bare dark bell, and no visible valves or oxygen line.
+  straight onto the coolant manifold, one thin service line, the
+  large side duct into the ring around the chamber, a thin pipe from that ring to the coolant manifold, a machined valve
+  block beside the oxygen pump, the methane inlet head above the disc and a bare dark bell with a joint band.
 model:
   source: models/spacex_raptor_3/src/spacex_raptor_3.py
   step: models/spacex_raptor_3/STEP/spacex_raptor_3.step
@@ -60,6 +62,8 @@ sources:
     title: SpaceX photographs of Raptor 1, 2 and 3.
     locator: "Layout and main masses read at about +/-5 %."
 assumptions:
+  - "The valve block, the pipe from the chamber ring to the coolant manifold and the joint band on the bell follow the photograph with assumed sizes. The methane inlet head is drawn as on Raptor 2; the photograph shows only a capped, flanged body there."
+  - "The large side duct from the oxygen pump level into the ring around the chamber follows the photograph: its diameter is read from it, its ends and clocking are assumed. Revision B ended it on the coolant manifold; the photograph shows it entering the ring higher up, which is drawn thicker here (tube radius 40)."
   - "The throat diameter is a constant-thrust-coefficient estimate (thrust 280/185 over chamber pressure 350/250)."
   - "Everything not taken from the sources (housing shapes, contours, flange and bolt sizes, corner radii) is assumed for appearance (models/lib/raptor.py)."
   - "The service line is indicative; the gimbal actuators are not modelled. Fasteners are a nut and stud end on a flange face; no holes are cut."

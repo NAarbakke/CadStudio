@@ -25,7 +25,7 @@ silver line px 339-342 (11710); body end px 248.5 (12835) with the nozzle exit s
 (Ø1.39 m, 114 px). Reading (fig08, START-1 layout): 2990-3210 IC band; 3210-4568 PBV propulsion-module
 shell; 4568-4678 PBCS attachment ring = PBV / upper-stage separation; 6950 stage separation; the
 6950-8540 taper is the interstage; 8540 and ~11700 are the lower stage's case / skirt joints.
-Parts (35 in 5 sub-assemblies): nose_section (nose_tip, nose_cap, nose_fairing, payload, fairing joint
+Parts (35 in 5 sub-assemblies): nose_section (nose_tip, nose_cap, nose_cap_ring, nose_fairing, payload, fairing joint
 bolts), instrument_compartment (ic_shell, ic_instruments, joint bolts, skin screws), post_boost_vehicle
 (pbv_shell, post_boost_stage, pbcs_charge, joint bolts), second_stage and first_stage (case, closure
 ring, grain, igniter, nozzle flange, nozzle, bolt circles, skin screws; the first stage also carries the
@@ -40,7 +40,8 @@ Also assumed for appearance: the metal closure rings on the motor domes and the 
 bolts each, after Tsirkon's RU2723276 pattern), the 36 x M14 bolt circles on the internal joint frames,
 the 48-head screw rows at the skin joints, the corner radii and chamfers, and the finishes
 (lib/materials.py). Fasteners are a nut and stud end standing on a face, screw heads stand on the skin;
-no holes are cut.
+no holes are cut. The orange ring over the cap / fairing joint (fig01 px 1230-1234) stands 3 mm proud and the
+round port on the instrumentation band (fig01, one dot above the centreline) is a Ø70 boss; both sizes are assumed.
 Axis = +X from the tip. Units mm.
 """
 from math import atan, cos, radians, sin, sqrt, tan
@@ -204,6 +205,9 @@ def spec():
     return [
         ("nose_section", "nose_tip", "ablative", [("revolve", "NoseTip", [p for p in OUTER if p[0] <= TIP_X] + [(TIP_X, 0)])]),  # fig01 orange tip
         ("nose_section", "nose_cap", "graphite", [("lathe", "NoseCap", shell(span(OUTER, TIP_X, CAP_END), T), 2.0)]),
+        ("nose_section", "nose_cap_ring", "ablative", [  # fig01: orange ring over the cap / fairing joint
+            ("revolve", "NoseCapRing", [(x, r + 3) for x, r in span(OUTER, CAP_END - 14, CAP_END + 14)]
+             + span(OUTER, CAP_END - 14, CAP_END + 14)[::-1])]),
         ("nose_section", "nose_fairing", "composite", [
             ("lathe", "Fairing", shell(span(OUTER, CAP_END, FAIRING_END), T), 2.0),
             frame("FairingBaseRing", 2930, FAIRING_END, 755, R2 - T + 2)]),  # START-1 fig 3-1 support ring
@@ -215,6 +219,7 @@ def spec():
 
         ("instrument_compartment", "ic_shell", "paint_grey", lattice() + [  # sealed drum: fig01 band, fig03 lattice top
             ("lathe", "InstrumentShell", tube(FAIRING_END, BAND_END, R2, T), 2.0, *X_AXIS, True),
+            ("pins", "BandPort", (FAIRING_END + BAND_END) / 2, R2 - 5, R2 + 6, 70, 1, 35),  # fig01: round port on the band
             frame("IcFwdFrame", FAIRING_END, 3030, LAT_R, R2 - T + 1),
             frame("IcAftFrame", 3170, BAND_END, 730, R2 - T + 1),
             ("lathe", "IcAftBulkhead", dome(BAND_END, 740, 170, 0, False) + dome(BAND_END, 730, 160, 0, False)[::-1], 3.0)]),

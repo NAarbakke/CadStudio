@@ -2,10 +2,10 @@ schema_version: 1
 title: NACA Lewis 16-inch ramjet
 subtitle: 1951 free-jet research engine / NACA RM E51C16
 document_id: CS-NACA-16-RJ
-revision: A
+revision: B
 status: Sourced study reconstruction. Drawing dimensions describe the CAD model.
 summary: >-
-  A fifteen-part reconstruction of the Lewis altitude-wind-tunnel ramjet.
+  A sixteen-part reconstruction of the Lewis altitude-wind-tunnel ramjet.
   The inlet spike, diffuser, pilot centre body, fuel bars, flame holder,
   water-cooled chamber, nozzle and movable tail plug follow published
   coordinates and figures, with documented simplifications.
@@ -32,8 +32,8 @@ renders:
   - id: internal_assembly
     title: Internal assembly / shell components hidden
     camera: "210:20"
-    display: render
-    hide: [inlet_diffuser, injector_section, combustion_chamber, exhaust_nozzle, cooling_coil,
+    display: solid
+    hide: [inlet_diffuser, injector_section, combustion_chamber, exhaust_nozzle, cooling_coil, tunnel_mounts,
            diffuser_joint_bolts, spool_joint_bolts, flame_holder_joint_bolts, chamber_joint_bolts, nozzle_joint_bolts]
     caption: >-
       The four shell components, the cooling coil and the joint bolts are hidden to expose the spike, pilot centre body,
@@ -75,14 +75,16 @@ assumptions:
   - "Wall thickness (3/16 in), flange diameter (19 in), and some strut dimensions are assumed."
   - "Some flange and plug details were read from Figure 1 with approximately +/-0.5 in uncertainty."
   - "Straight gutters at 40 degrees approximate the reported corrugated flame holder."
-  - "Cooling turns are separate toroidal rings standing on the chamber wall, rather than a continuous helix."
+  - "The cooling coil is four helices at 1 in pitch over the turns drawn in Figure 1, with an assumed radial water stub at each end."
+  - "The flame-holder gutters are straight sheet with scalloped trailing edges standing in for the corrugation in the Figure 3 photograph; scallop size and pitch are estimated from it."
+  - "The pedestal under the spool and the swing link under the diffuser are the tunnel mounts drawn in Figure 1, sized from it at about +/-1 in."
   - "Bolt circles, flange chamfers and elliptical strut sections are assumed for appearance; no bolt holes are cut."
   - "Instrumentation, external fluid lines and tunnel mounts are omitted."
   - "Display finishes are not material assignments; no physical material or density has been inferred from them."
 drawings:
   - title: NACA 16-IN RAMJET / GENERAL ARRANGEMENT
     size: A3
-    scale: 0.0625
+    scale: auto
     notes:
       - "DIMENSIONS IN mm. STUDY RECONSTRUCTION."
       - "FLOW AXIS +X. INLET LIP AT X=0."

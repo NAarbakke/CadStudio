@@ -1,6 +1,6 @@
 """OKB-165 (Lyulka) direct-cycle nuclear turbojet with an offset reactor, from a period illustration.
 
-23 parts in 5 sub-assemblies (GROUPS) plus the shaft tunnel.
+26 parts: 24 in 5 sub-assemblies (GROUPS) plus the shaft tunnel and its steady bearings.
 
 Source: models/lyulka_nuclear_turbojet/profile/ (side view, 290x105 px).
 Layout from the drawing: compressor and turbine/nozzle on one axis, joined by a long shaft tunnel;
@@ -13,7 +13,10 @@ the reactor internals (a plain core with end grids) are assumptions.
 Assumed for appearance, not taken from the drawing: the intake lip, every flange and bolt circle (M16
 studs at the casing, duct, vessel and nozzle joints), the split of the casings, vessel and rotor into
 separate parts, the vessel stiffening bands, the four control drive housings on top of the vessel, edge
-chamfers, and the finishes (lib/materials.py). Fasteners are a nut and stud end standing on a flange
+chamfers, and the finishes (lib/materials.py). Also assumed: the airfoil sections (double circular arc), their
+camber and twist; disk webs and drum spacers; the twelve inlet struts and the accessory gearbox with three accessories
+under the compressor (after the AL-7F photograph in profile/web); the 37 coolant channels and four control rods in
+the core; the four tunnel saddles under the vessel (the drawing shows brackets there) and the four steady bearings. Fasteners are a nut and stud end standing on a flange
 face; no holes are cut. The flanges take the casing from Ø1300 to Ø1420 and the vessel from Ø1500 to Ø1620.
 Axis = +X, units mm.
 """
@@ -24,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # models/, for the
 
 from cadgen import glb, step, stl
 from lib.materials import finishes, groups, recipes
-from lib.shapes import assemble, duct_stations, flange_bolts, interp, stage, tip_radius, tube_profile
+from lib.shapes import airfoil_rows, assemble, bearing, duct_stations, flange_bolts, interp, tip_radius, tube_profile
 
 REACTOR_Y = 975.0      # reactor axis above the engine axis (px 37 vs 67)
 WALL = 50.0            # duct and vessel wall
@@ -60,8 +63,34 @@ OUTLET_DUCT = duct_stations((X_OUTLET, REACTOR_Y, R_OUTLET), (7475, 0, 650))
 
 
 def rows(stages, kind, outer, hub, bore=0):
-    return [op for st in stages if st[1] == kind
-            for op in stage(*st, bore=bore, outer=outer, hub=hub, gap=GAP)]
+    """Cambered, twisted rows: web disks on the shaft with drum spacers (rotors), banded and shrouded vanes (stators)."""
+    turbine = stages is TURBINE
+    return airfoil_rows(stages, kind, outer=outer, hub=hub, gap=GAP, bore=bore, turbine=turbine, camber=60 if turbine else 30)
+
+
+CHANNELS = ((0.001, 1), (190, 6), (380, 12), (570, 18))   # coolant channel rings in the core: radius, count (assumed)
+SADDLES = (4100, 4560, 4980, 5400)                       # shaft tunnel supports under the vessel (brackets in the drawing)
+
+
+def core():
+    """Moderator block on end grids, bored with 37 coolant channels and four control rod channels."""
+    xm = (3950 + 5600) / 2
+    return [("offset_revolve", "Core", [(3950, 0), (3950, 700), (3980, 700), (3980, 660), (5570, 660),
+                                        (5570, 700), (5600, 700), (5600, 0)], REACTOR_Y),
+            *[("cut_pin_circle", f"CoolantChannels{i}", (xm, REACTOR_Y, 0), X_AXIS, r, 90, 1700, n, 180 / n)
+              for i, (r, n) in enumerate(CHANNELS)],
+            *[("cut_lathe", f"RodChannel{i + 1}", tube_profile(110, 705, 0, 28), 0, (x, REACTOR_Y, 0), (0, 1, 0))
+              for i, x in enumerate(DRIVES)]]
+
+
+def tunnel():
+    """Static shaft tunnel with fairings into the compressor and turbine hubs, and saddles up to the vessel."""
+    ops = [("revolve", "Tunnel", [(2010, TUNNEL[0]), (7510, TUNNEL[0]), (7510, 330), (7475, 330),
+                                  (7200, TUNNEL[1]), (2300, TUNNEL[1]), (2010, 360)])]
+    for i, x in enumerate(SADDLES, 1):
+        ops += [("box", f"Saddle{i}", (x, 195, 0), (120, 90, 260)),
+                ("cut_offset_revolve", f"Saddle{i}Seat", tube_profile(x - 70, x + 70, 0, R_VESSEL), REACTOR_Y)]
+    return ops
 
 
 def turned(name, points, origin=ENGINE):
@@ -92,7 +121,8 @@ def spec():
         ("intake", "nose_cone", "paint_grey", [  # static bullet carried by 4 inlet struts (px 5-28)
             ("spline", "NoseTip", [(0, 0), (150, 150), (400, 215), (750, 230)]),
             ("revolve", "NoseBody", [(750, 0), (790, 0), (790, 245), (750, 230)]),
-            ("ring", "InletStruts", 770, 200, strut_tip, 30, 8, 4, 0)]),
+            # AL-7F photograph (profile/web): a ring of radial struts carries the bullet; 12 assumed here
+            ("fins", "InletStruts", [(752, 215), (788, 215), (788, strut_tip - 1), (752, strut_tip - 1)], 12, 12)]),
         ("intake", "intake_lip", "machined_steel", [
             ("lathe", "IntakeLip", [(690, 612), (750, 600), (750, 650), (690, 640)], 12)]),
 
@@ -105,9 +135,15 @@ def spec():
             *bolts("CompFront", 680, 36, [(780, 1)]), *bolts("CompSplit", 680, 36, [(1425, -1), (1485, 1)]),
             *bolts("CompRear", 560, 30, [(2080, -1)])]),
         ("compressor", "compressor_stators", "machined_steel", rows(COMPRESSOR, "S", C_OUTER, C_HUB)),
+        ("compressor", "accessory_gearbox", "cast_alloy", [   # AL-7F photograph: gearbox and accessories under the compressor
+            ("box", "GearboxCase", (1150, -760, 0), (500, 160, 340)),
+            ("pins", "GearboxMounts", 1000, 652, 681, 60, 1, 180), ("pins", "GearboxMountAft", 1300, 652, 681, 60, 1, 180),
+            ("axial_pins", "StarterGenerator", 835, 790, 130, 130, 1, 174),
+            ("axial_pins", "OilPump", 835, 790, 110, 130, 1, 188),
+            ("axial_pins", "HydraulicPump", 1445, 790, 120, 90, 1, 180)]),
 
         # single spool: the shaft runs ~7 m under the reactor to the turbine
-        ("rotor", "shaft", "dark_steel", [("revolve", "Shaft", tube_profile(800, 7880, 0, SHAFT_R))]),  # 20 mm clear of the tail cone
+        ("rotor", "shaft", "dark_steel", [("revolve", "Shaft", tube_profile(800, 7880, 60, SHAFT_R))]),  # 20 mm clear of the tail cone
         ("rotor", "compressor_rotor", "machined_steel", rows(COMPRESSOR, "R", C_OUTER, C_HUB, SHAFT_R)),
         ("rotor", "turbine_rotor", "hot_alloy", rows(TURBINE, "R", T_OUTER, T_HUB, SHAFT_R)),
 
@@ -130,9 +166,10 @@ def spec():
         ("reactor", "control_drives", "machined_steel", [
             ("lathe", f"ControlDrive{i + 1}", [(rv, 0), (rv, 55), (rv + 210, 55), (rv + 210, 70), (rv + 260, 70), (rv + 260, 0)],
              6, (x, REACTOR_Y, 0), (0, 1, 0)) for i, x in enumerate(DRIVES)]),
-        ("reactor", "reactor_core", "graphite", [  # core seated on end grids against the vessel wall
-            ("offset_revolve", "Core", [(3950, 0), (3950, 700), (3980, 700), (3980, 660), (5570, 660),
-                                        (5570, 700), (5600, 700), (5600, 0)], REACTOR_Y)]),
+        ("reactor", "reactor_core", "graphite", core()),  # core seated on end grids against the vessel wall
+        ("reactor", "control_rods", "machined_steel", [   # one rod under each drive housing, inserted into the core
+            ("lathe", f"ControlRod{i + 1}", tube_profile(120, 699, 0, 20), 0, (x, REACTOR_Y, 0), (0, 1, 0))
+            for i, x in enumerate(DRIVES)]),
         ("reactor", "outlet_duct", "hot_alloy", ducted("OutletDuct", OUTLET_DUCT, [
             flange("OutletDuctFrontFlange", X_OUTLET, X_OUTLET + 30, R_OUTLET - 30, R_OUTLET + 70, REACTOR),
             flange("OutletDuctRearFlange", 7445, 7475, 620, 710)])),
@@ -144,9 +181,10 @@ def spec():
             *bolts("OutletJoint", R_OUTLET + 38, 36, [(X_OUTLET + 30, 1)], REACTOR),
             *bolts("OutletDuctRear", 680, 36, [(7445, -1)])]),
 
-        (None, "shaft_tunnel", "dark_steel", [  # static tunnel with fairings into the compressor and turbine hubs
-            ("revolve", "Tunnel", [(2010, TUNNEL[0]), (7510, TUNNEL[0]), (7510, 330), (7475, 330),
-                                   (7200, TUNNEL[1]), (2300, TUNNEL[1]), (2010, 360)])]),
+        (None, "shaft_tunnel", "dark_steel", tunnel()),
+        (None, "shaft_bearings", "polished_alloy", [   # the long shaft's steady bearings inside the tunnel (count and size assumed)
+            *[op for i, x in enumerate((2100, 3900, 5600, 7400), 1)
+              for op in bearing(f"Steady{i}", x - 25, x + 25, SHAFT_R, TUNNEL[0], 16, roller=True)]]),
 
         ("turbine", "turbine_casing", "hot_alloy", [
             turned("TurbCasing", [(7475, 650), (7960, 650), *reversed(T_OUTER)]),

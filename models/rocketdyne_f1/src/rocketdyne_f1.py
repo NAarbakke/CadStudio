@@ -1,6 +1,6 @@
 """Rocketdyne F-1 (Saturn V S-IC) rocket engine: thrust chamber, nozzle extension, turbopump, ducts.
 
-42 parts in 8 sub-assemblies (GROUPS) plus the injector, turbine exhaust manifold and heat exchanger.
+43 parts in 8 sub-assemblies (GROUPS) plus the injector, turbine exhaust manifold and heat exchanger.
 
 Sources (models/rocketdyne_f1/profile/resources/, dimensions in inches as published, converted to mm here):
   - R-3896-1 F-1 Technical Manual, Engine Data (Rocketdyne, 1967-72), Figure 2-22 Engine Envelope
@@ -15,7 +15,15 @@ Sources (models/rocketdyne_f1/profile/resources/, dimensions in inches as publis
     thick, thrust chamber ~11 ft long; "Injector Cross Section With LOX Dome" (flat-topped dome, ring manifold,
     two elbow inlets 180° apart); "Propellant High-Pressure Ducts" drawing (two oxidizer and two fuel ducts
     from the turbopump outlets to the valves); R-3896-1 Fig 1-13 (outlets on either side of the pump volutes).
-  Not modelled: fuel inlet elbows, lines, wiring and insulation; the duct routing is simplified.
+  - R-3896-1 Figure 1-1 photograph (pages/r1_p25.png): the two fuel inlet elbows on the turbopump, and the
+    ribbed look of the tube bundle.
+  The tubes are shown as ribs standing on the bundle: 178 from the tint bands to the 3:1 plane and 356 from there
+  to the exit flange, at the published tube counts; rib height (0.25 in) and width are assumed, and the ribs are
+  flat-sided, not round tubes. The hatbands ride on the rib crests. The injector face carries 16 concentric grooves
+  standing in for its ring pattern (the real face has more rings, drilled with orifices). The fuel inlet elbows
+  turn forward from the pump stubs; their diameter (9 in), bend and length are assumed.
+  Not modelled: the interface panel, wrap-around lines, drain lines, hypergol manifold, gas generator ball valve,
+  wiring and insulation; the duct routing is simplified.
   Assumed for appearance, not taken from the sources: flange widths and thicknesses, bolt counts and sizes, corner
   radii, the split of the turbopump, valves and gas generator into housings and flanges, the fuel inlet stubs,
   the gas generator duct, the outrigger struts, and the finishes (lib/materials.py), including the heat-tint
@@ -102,6 +110,16 @@ def band(surface, x0, width, height):
     return base + [(x0 + width, base[-1][1] + height), (x0, base[0][1] + height)]
 
 
+RIB = 0.25                         # height of the ribs that stand in for the tubes
+X_SPLIT = 65.0                     # 3:1 plane: 178 primary tubes above it, 356 secondary tubes below
+
+
+def ribs(name, surface, x0, x1, n, width):
+    """n ribs along a stretch of the bundle surface: their roots sink 0.1 in into it, crests RIB proud of it."""
+    base = foot(surface, x0, x1)
+    return ("fins", name, mm([(x, r - 0.1) for x, r in base] + [(x, r + RIB) for x, r in reversed(base)]), width * IN, n)
+
+
 def bolts(name, origin, axis, r, size, n, faces):
     """flange_bolts() with every length in inches."""
     return flange_bolts(name, at(*origin), axis, r * IN, size * IN, n, [(a * IN, side) for a, side in faces])
@@ -134,6 +152,8 @@ def spec():
         # Ø44 x 8 in injector; 13 compartments: centre baffle ring + 12 radial baffles
         (None, "injector", "copper", [
             ("revolve", "InjectorPlate", mm([(X_INJ, 0), (X_FACE, 0), (X_FACE, 22), (X_INJ, 22)])),
+            *[("cut", f"RingGroove{i + 1}", mm([(X_FACE - 0.15, r), (X_FACE + 0.1, r), (X_FACE + 0.1, r + 0.35), (X_FACE - 0.15, r + 0.35)]))
+              for i, r in enumerate(1.2 + 1.15 * k for k in range(16))],
             ("revolve", "CentreBaffle", mm([(X_FACE, 8.7), (X_FACE + 3, 8.7), (X_FACE + 3, 9.3), (X_FACE, 9.3)])),
             ("ring", "RadialBaffles", (X_FACE + 1.5) * IN, 9 * IN, (R_CHAMBER - 0.2) * IN, 3 * IN, 0.6 * IN, 12, 0)]),
 
@@ -150,9 +170,12 @@ def spec():
             ("revolve", f"Tint{i + 1}", mm(segment(outer, GAS, JACKET_CONE + 3 * i, JACKET_CONE + 3 * i + 3)))])
           for i, finish in enumerate(TINT)],
         ("thrust_chamber", "tube_bundle", "tube_bundle", [
-            ("revolve", "TubeBundle", mm(segment(outer, GAS, TINT_END, X_EXIT)))]),
+            ("revolve", "TubeBundle", mm(segment(outer, GAS, TINT_END, X_EXIT))),
+            ribs("PrimaryTubes", outer, TINT_END + 0.2, X_SPLIT, 178, 0.45),
+            ribs("SecondaryTubes", outer, X_SPLIT, X_EXIT - 1.6, 356, 0.32)]),
         ("thrust_chamber", "hatbands", "machined_steel", [
-            ("lathe", f"Band{i + 1}", mm(band(outer, x, 1.5, 0.6)), 0.12 * IN, *BEVEL) for i, x in enumerate(range(42, 133, 10))]),
+            ("lathe", f"Band{i + 1}", mm(band([(a, r + (RIB + 0.02 if x > TINT_END else 0)) for a, r in outer], x, 1.5, 0.6)),
+             0.12 * IN, *BEVEL) for i, x in enumerate(range(42, 133, 10))]),   # on the rib crests below the tint bands
         ("thrust_chamber", "fuel_inlet_manifold", "cast_alloy", [("torus", "FuelInletManifold", 17 * IN, 26 * IN, 3 * IN)]),
         ("thrust_chamber", "exit_flange", "machined_steel", [  # with the fuel return manifold
             ("lathe", "ExitFlange", mm(foot(outer, X_EXIT - 1.5, X_EXIT) + [(X_EXIT, R_EXIT + 4.5),
@@ -186,6 +209,12 @@ def spec():
             ("lathe", "FuelVolute", mm([(14, 0), (14, 20), (28, 20), (28, 0)]), 1.5 * IN, at(*PUMP_AXIS)),
             *[("lathe", f"FuelInlet{i}", mm([(12, 0), (12, 5), (29, 5), (29, 6.5), (30, 6.5), (30, 0)]), 0.3 * IN,
                at(21, PUMP_Y, 0), (0, 0.5, s * 0.866)) for i, s in sides]]),
+        ("turbopump", "fuel_inlet_elbows", "cast_alloy", [   # Figure 1-1 photograph: an elbow on each fuel inlet, turning forward
+            op for i, s in sides for op in (
+                ("sweep", f"FuelInletElbow{i}", [at(21, PUMP_Y + 15.01, s * 26.0), at(21, PUMP_Y + 21, s * 36.37),
+                                                 at(-12, PUMP_Y + 21, s * 36.37)], 9 * IN, 9 * IN),
+                ("lathe", f"FuelElbowFlange{i}", mm([(10.8, 4.4), (12, 4.4), (12, 6.2), (10.8, 6.2)]), 0.15 * IN,
+                 at(0, PUMP_Y + 21, s * 36.37), (-1, 0, 0)))]),
         ("turbopump", "fuel_inlet_bolts", "fastener", [
             op for i, s in sides
             for op in bolts(f"FuelInlet{i}", (21, PUMP_Y, 0), (0, 0.5, s * 0.866), 5.8, 0.4, 16, [(29, -1)])]),

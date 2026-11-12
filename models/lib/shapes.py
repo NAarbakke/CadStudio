@@ -30,6 +30,20 @@ same recipe into native SolidWorks features, so both outputs come from one set o
     ("pin_circle", name, origin, axis, r, dia, length, n, angle=0)   the same with round pins (studs)
                                                             (these three: cadgen and FreeCAD only)
 
+    ("blades", name, x, sections, n, angle=0)               n cambered blades ruled through double-circular-arc sections
+                                                            [(r, chord, thick, stagger°, camber°)] (see dca_section)
+    ("radial_hex", name, x, r0, r1, flats, n, angle=0)      n hex prisms standing radially from r0 to r1 (lock nuts, bosses)
+    ("box", name, centre, size, rotation=(0, 0, 0))         box (dx, dy, dz) about its centre, turned by XYZ Euler angles
+    ("ball_circle", name, origin, axis, r, dia, n, angle=0) n balls on a circle about the axis (bearing balls)
+    ("mixer", name, x0, x1, r0, crest, valley, n, wall)     lobed (daisy) mixer shell: a circle of radius r0 at x0 ruled to an
+                                                            n-lobe contour between radii valley and crest at x1
+                                                            (these five: cadgen only)
+    ("helix", name, x0, x1, r, tube_r, turns)               round tube wound about X from x0 to x1 on radius r (a coil);
+                                                            both ends at +Z; cadgen only
+    ("pin_row", name, start, step, n, axis, dia, length)    n cylinders along `axis`, centred on start + i * step; cadgen only
+    ("cut_<op>", name, ...)                                 any op above removed from everything before it instead of added
+                                                            (e.g. cut_pins for radial holes, cut_ring for slots); cadgen only
+
 `name` becomes the SolidWorks feature name; `angle` rotates the whole ring about X (degrees).
 """
 from math import acos, cos, pi, radians, sin, sqrt, tan
@@ -110,6 +124,81 @@ def loft_ring(x, sections, n):
     """
     wires = [bd.Wire(bd.Edge.make_spline(blade_section(x, *s), periodic=True)) for s in sections]
     return _around(bd.Solid.make_loft(wires, ruled=True), n)
+
+
+def dca_section(x, r, chord, thick, stagger, camber):
+    """Double-circular-arc airfoil on the plane y=r: (leading edge, suction mid, trailing edge, pressure mid).
+
+    The chord is turned `stagger`° from +X toward +Z, as in blade_section. The camber line is a circular arc
+    turning `camber`° (signed: positive bulges toward the section's +w side); the two surfaces are arcs through
+    the sharp leading and trailing edges and the points thick/2 either side of the camber line at mid-chord.
+    """
+    a, sag = radians(stagger), chord / 2 * tan(radians(camber) / 4)
+
+    def at(u, w):
+        return (x + u * cos(a) + w * sin(a), r, u * sin(a) - w * cos(a))
+    return at(-chord / 2, 0), at(0, sag + thick / 2), at(chord / 2, 0), at(0, sag - thick / 2)
+
+
+def dca_wire(x, r, chord, thick, stagger, camber):
+    le, top, te, bottom = dca_section(x, r, chord, thick, stagger, camber)
+    flat = abs(chord / 2 * tan(radians(camber) / 4) - thick / 2) < 1e-3 * chord   # pressure side straight
+    return bd.Wire([bd.Edge.make_three_point_arc(le, top, te),
+                    bd.Edge.make_line(te, le) if flat else bd.Edge.make_three_point_arc(te, bottom, le)])
+
+
+def blades(x, sections, n, angle=0):
+    """n cambered blades, ruled between dca_wire() sections: two faces per span step, so a row stays light."""
+    return _around(bd.Solid.make_loft([dca_wire(x, *s) for s in sections], ruled=True), n, angle)
+
+
+def radial_hex(x, r0, r1, flats, n, angle=0):
+    """n hex prisms `flats` across standing radially from r0 to r1 at station x."""
+    seed = bd.extrude(bd.RegularPolygon(flats / 2, 6, major_radius=False), amount=r1 - r0)   # along +Z from z=0
+    return _around(bd.Pos(x, r0, 0) * bd.Rot(-90, 0, 0) * seed, n, angle)
+
+
+def box(centre, size, rotation=(0, 0, 0)):
+    return bd.Pos(*centre) * bd.Rot(*rotation) * bd.Box(*size)
+
+
+def ball_circle(origin, axis, r, dia, n, angle=0):
+    return _circle(bd.Rot(0, 0, 90) * bd.Sphere(dia / 2), origin, axis, r, n, angle)   # seam turned away from the races
+
+
+def mixer(x0, x1, r0, crest, valley, n, wall, k=12):
+    """Lobed mixer shell: ruled from a circle (r0 at x0) to an n-lobe contour (valley..crest at x1), `wall` thick.
+
+    The contour is a periodic spline through k points per lobe; the lobe flanks are steepened (a cosine pushed
+    toward a square wave) so the lobes read as chutes with near-radial sidewalls rather than a sine ripple.
+    """
+    def lobed(dr):
+        pts = []
+        for i in range(n * k):
+            t = 2 * pi * i / (n * k)
+            c = cos(n * t)
+            c = c * (1.5 - 0.5 * c * c)   # steeper flanks, same extremes
+            rr = (crest + valley) / 2 + (crest - valley) / 2 * c - dr
+            pts.append((x1, rr * cos(t), rr * sin(t)))
+        return bd.Wire(bd.Edge.make_spline(pts, periodic=True))
+
+    def loft(dr):
+        ring = bd.Wire(bd.Edge.make_circle(r0 - dr, bd.Plane(origin=(x0, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0))))
+        return bd.Solid.make_loft([ring, lobed(dr)], ruled=True)
+    return loft(0) - loft(wall)
+
+
+def helix(x0, x1, r, tube_r, turns):
+    """A tube of radius tube_r swept along a helix about X: `turns` whole turns from x0 to x1, starting at +Z."""
+    path = bd.Helix((x1 - x0) / turns, x1 - x0, r)   # about +Z from (r, 0, 0)
+    section = bd.Plane(origin=path @ 0, z_dir=path % 0) * bd.Circle(tube_r)
+    coil = bd.sweep(section, path=path, is_frenet=True)
+    return bd.Pos(x0, 0, 0) * bd.Rot(0, 90, 0) * bd.Rot(0, 0, 180) * coil   # helix axis Z -> engine axis X
+
+
+def pin_row(start, step, n, axis, dia, length):
+    seed = bd.Plane(origin=(0, 0, 0), z_dir=axis).location * bd.Cylinder(dia / 2, length)
+    return [bd.Pos(*(a + b * i for a, b in zip(start, step))) * seed for i in range(n)]
 
 
 def offset_revolve(points, axis_y):
@@ -283,6 +372,20 @@ def flange_bolts(name, origin, axis, r, size, n, faces, angle=0):
     return ops
 
 
+def bearing(name, x0, x1, r_in, r_out, n, roller=False):
+    """Ops for a rolling bearing on the engine axis: inner and outer race with n balls (or rollers) between.
+
+    Each race takes 0.27 of the radial section; the elements sink 0.5 mm into both, as a ball sits in its
+    groove, so the bearing fuses into one solid. Cage, seals and the race grooves are not modelled.
+    """
+    h, xm, rm = 0.27 * (r_out - r_in), (x0 + x1) / 2, (r_in + r_out) / 2
+    dia = (r_out - r_in) - 2 * h + 1.0
+    return [("lathe", f"{name}InnerRace", tube_profile(x0, x1, r_in, r_in + h), 0.6),
+            ("lathe", f"{name}OuterRace", tube_profile(x0, x1, r_out - h, r_out), 0.6),
+            ("axial_pins", f"{name}Rollers", xm, rm, dia, 0.6 * (x1 - x0), n) if roller
+            else ("ball_circle", f"{name}Balls", (xm, 0, 0), (1, 0, 0), rm, dia, n)]
+
+
 def segment(outer, inner, x0, x1):
     """Closed (x, r) profile of a wall between two sorted tables, cut to x0..x1 (axial slice of a shell)."""
     def cut(table):
@@ -301,7 +404,8 @@ def tube(x0, x1, r_in, r_out):
 
 OPS = {"revolve": revolved, "offset_revolve": offset_revolve, "duct": duct, "fins": fins, "offset_ring": offset_ring, "spline": lambda pts: revolved(pts, spline=True), "torus": torus,
        "ring": blade_ring, "pins": pins, "axial_pins": axial_pins, "loft": loft_ring, "pipe": pipe, "sweep": sweep,
-       "lathe": lathe, "hex_circle": hex_circle, "pin_circle": pin_circle}
+       "lathe": lathe, "hex_circle": hex_circle, "pin_circle": pin_circle, "blades": blades, "radial_hex": radial_hex,
+       "box": box, "ball_circle": ball_circle, "mixer": mixer, "helix": helix, "pin_row": pin_row}
 
 
 def exact_volume(shape, eps=1e-6):
@@ -319,6 +423,9 @@ def build(ops):
     for kind, name, *args in ops:
         if kind == "cut":
             part = part - revolved(*args)
+            continue
+        if kind.startswith("cut_"):
+            part = part - OPS[kind[4:]](*args)
             continue
         base, part = part, part + OPS[kind](*args)
         # the kernel can return an inside-out or partial solid without an error; `.volume` is the cheap test,
@@ -377,3 +484,57 @@ def stage(name, kind, x, chord, thick, n, stagger, *, bore, outer, hub, gap):
                 ("ring", name, x, r_hub - 5, tip, chord, thick, n, stagger)]
     root = max(interp(hub, x - dx), interp(hub, x + dx)) + gap
     return [("ring", name, x, root, tip_radius(r_out, chord, thick, stagger), chord, thick, n, stagger)]
+
+
+def web_disk(name, x, half, r_rim, bore):
+    """Revolve op for a rotor disk: bore bulb on `bore`, a thin web, and a rim `half` either side of x up to r_rim.
+
+    Falls back to a plain ring when the rim is too close to the bore for a web. Proportions are assumed.
+    """
+    rim, bulb = max(10.0, 0.10 * r_rim), max(12.0, 0.08 * r_rim)
+    web, wide = max(4.0, 0.3 * half), min(half, max(0.65 * half, 8.0))
+    if r_rim - rim < bore + bulb + (wide - web) + 6 or wide <= web:
+        return ("revolve", f"{name}Disk", tube_profile(x - half, x + half, bore, r_rim))
+    neck = bore + bulb + (wide - web)
+    return ("revolve", f"{name}Disk", [(x - wide, bore), (x + wide, bore), (x + wide, bore + bulb), (x + web, neck),
+                                       (x + web, r_rim - rim), (x + half, r_rim - rim), (x + half, r_rim),
+                                       (x - half, r_rim), (x - half, r_rim - rim), (x - web, r_rim - rim),
+                                       (x - web, neck), (x - wide, bore + bulb)])
+
+
+def airfoil_rows(stages, kind, *, outer, hub, gap, bore=0, turbine=False, camber=30, twist=6):
+    """Ops for the rotor ("R") or stator ("S") rows of a gas path given as (x, r) tables `outer` and `hub`.
+
+    stages: (name, kind, x, chord, thick, n, stagger°). Blades are cambered (see the `blades` op) and twisted
+    +-`twist`° about the given stagger from hub to tip; compressor rows turn the flow toward the axis, turbine
+    rows (turbine=True, built at 0.7 of the stagger) away from it. Camber, twist and taper are assumed.
+    Rotors: a web disk per row on `bore` (web_disk), drum spacers between neighbouring rims, blades to `gap`
+    below the casing. Stators: an outer band against the casing, vanes, and an inner shroud `gap` above the hub.
+    """
+    ops, last = [], None
+    for name, k, x, chord, thick, n, stagger in stages:
+        if k != kind:
+            continue
+        sign = 1 if stagger >= 0 else -1
+        mid = abs(stagger) * (0.7 if turbine else 1.0)
+        thick = thick if turbine else max(thick, 0.06 * chord)
+        bend = sign * camber if turbine else -sign * camber
+        secs = [(chord, 1.25 * thick, sign * (mid - twist), bend), (chord, 0.75 * thick, sign * (mid + twist), bend * (0.55 if kind == "R" else 0.9))]
+        dx = max(x_half(*s[:3]) for s in secs)
+        xs = [x - dx] + [p[0] for p in outer if x - dx < p[0] < x + dx] + [x + dx]
+        r_out = min(interp(outer, v) for v in xs)
+        if kind == "R":
+            r_hub, half = interp(hub, x), dx + 2
+            ops.append(web_disk(name, x, half, r_hub, bore))
+            if last:
+                lx, lhalf, lhub = last
+                r0 = min(r_hub, lhub) - 9
+                ops.append(("revolve", f"{name}Spacer", tube_profile(lx + lhalf, x - half, r0, r0 + 5)))
+            last = (x, half, r_hub)
+            ops.append(("blades", name, x, [(r_hub - 5, *secs[0]), (tip_radius(r_out - gap, *secs[1][:3]), *secs[1])], n))
+        else:
+            root = max(interp(hub, x - dx), interp(hub, x + dx)) + gap
+            ops += [("revolve", f"{name}Band", [(v, interp(outer, v)) for v in xs] + [(x + dx, r_out - 4), (x - dx, r_out - 4)]),
+                    ("revolve", f"{name}Shroud", tube_profile(x - dx, x + dx, root, root + 3)),
+                    ("blades", name, x, [(root + 1.5, *secs[0]), (tip_radius(r_out - 2, *secs[1][:3]), *secs[1])], n)]
+    return ops

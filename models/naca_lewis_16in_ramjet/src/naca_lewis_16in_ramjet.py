@@ -1,4 +1,4 @@
-"""NACA Lewis 16-inch ram jet (altitude wind tunnel free-jet engine, 1951), 15 parts in 4 sub-assemblies.
+"""NACA Lewis 16-inch ram jet (altitude wind tunnel free-jet engine, 1951), 16 parts in 5 sub-assemblies.
 
 Sources (models/naca_lewis_16in_ramjet/profile/RM-E51C16_16in_ramjet_free_jet_1951.pdf):
   - NACA RM E51C16 (Perchonok and Farley), Table I: shell inside diameters, diffuser inner-body and spike
@@ -12,9 +12,14 @@ Sources (models/naca_lewis_16in_ramjet/profile/RM-E51C16_16in_ramjet_free_jet_19
 Stations x in inches from the inlet lip (Table I), converted to mm here; axis = +X (flow direction).
 Read from Figure 1 (~±0.5 in): flange stations, tail-plug shape and position, plug struts, cooling coil.
 Assumed: wall and flange thicknesses, centre-body strut station and chord, gutter pitch (5 corrugated
-gutters and 4 connecting gutters counted from the photo). Straight gutters at 40° included angle stand in
-for the corrugated ones (40° gives the reported 54 % blockage). Not modelled: rakes, pressure lines,
-pilot air elbows and spark plug, water and fuel lines outside the shell, tunnel mounts.
+gutters and 4 connecting gutters counted from the Figure 3 photograph). The gutters are straight sheet at 40°
+included angle (40° gives the reported 54 % blockage) with their trailing edges scalloped at 1.2 in pitch to
+stand in for the corrugation the photograph shows; the scallop size and pitch are estimated from it, as are the
+two short tubes at the outer rim. The cooling coil is wound as four helices at 1 in pitch over the turns drawn
+in Figure 1, with a radial water stub at each end (stub size assumed; Figure 1 draws curved pipes there). The
+pedestal under the spool and the swing link under the diffuser are the tunnel mounts Figure 1 draws; their
+sizes are read from it at about ±1 in. Not modelled: rakes, pressure lines, pilot air elbows and spark plug,
+fuel lines outside the shell.
 Assumed for appearance, not taken from the sources: the bolt circles (24 x 5/16 in on a 9 in radius at each
 of the five flange joints), flange edge chamfers, the collar's corner radius, elliptical strut sections in
 place of the 17 % thick airfoils, and the finishes (lib/materials.py), including copper for the cooling
@@ -52,7 +57,11 @@ FOOT = degrees(asin(1.125 / R_BAR))          # nozzles at the Ø2.25 hoop's feet
 END = FOOT + degrees(1.875 / R_BAR)          # ... and at the ends of the 1 7/8 in arms (degrees from the bar centre)
 X_FH = 91.2                                  # flame-holder gutter apex (combustion-chamber inlet, station 3)
 X_NOZ, X_EXIT, R_EXIT = 172.0, 181.0, 6.875  # nozzle: Ø16 -> Ø13.75 over 9 in
-COIL = [x for lo, hi in ((100, 108), (113, 119), (123, 153), (157, 169)) for x in range(lo, hi + 1)]  # Fig 1 turns
+COIL = ((100, 108), (113, 119), (123, 153), (157, 169))   # Figure 1: runs of cooling-coil turns, 1 in pitch
+SCALLOP = (0.56, 1.2)                                     # flame-holder edge scallops: diameter, pitch (from the photo)
+
+
+EDGE = 2.0 * sin(radians(20))   # half-width of a corrugated gutter at its trailing edges (leg 2 in, half-angle 20°)
 
 
 def flange(name, x0, x1):
@@ -76,6 +85,14 @@ def gutter(y0, leg, half, x0=X_FH, t=0.06):
     a = radians(half)
     d, h, e, ht = leg * cos(a), leg * sin(a), t / sin(a), leg * sin(a) - t / cos(a)
     return [(x0, y0), (x0 + d, y0 + h), (x0 + d, y0 + ht), (x0 + e, y0), (x0 + d, y0 - ht), (x0 + d, y0 - h)]
+
+
+def scallops(name, y_edge):
+    """Row of notches along one gutter trailing edge (the gutters run along Z), cut behind the connecting gutters."""
+    dia, pitch = SCALLOP
+    n = int(16 / pitch) + 1
+    return ("cut_pin_row", name, (92.85 * IN, y_edge * IN, -(n - 1) / 2 * pitch * IN), (0, 0, pitch * IN), n,
+            (1, 0, 0), dia * IN, 1.1 * IN)
 
 
 def polar(r, deg, x=X_INJ):
@@ -129,6 +146,9 @@ def spec():
             ("fins", "OuterConnectors", mm(gutter(6.4, *connecting)), 16 * IN, 2, 90),
             ("cut", "TrimOuter", mm([(91, 7.93), (93.3, 7.93), (93.3, 12), (91, 12)])),
             ("cut", "TrimInner", mm([(91, 0), (93.3, 0), (93.3, 3.08), (91, 3.08)])),
+            *[scallops(f"Scallops{i}{j}", sy * (y0 + sh * EDGE)) for i, (y0, sides) in enumerate(((0, (1,)), (3.2, (1, -1)), (6.4, (1, -1))))
+              for sy in sides for j, sh in enumerate((1, -1))],
+            ("pins", "RimTubes", 92.1 * IN, 6.6 * IN, 7.95 * IN, 0.4 * IN, 2, 135),   # Figure 3: two short tubes at the rim
             ("revolve", "OuterRim", mm([(91.1, 7.90), (93.1, 7.90), (93.1, 7.98), (91.1, 7.98)])),
             ("revolve", "InnerRim", mm([(91.1, 3.02), (93.1, 3.02), (93.1, 3.12), (91.1, 3.12)]))]),
         ("fuel_system", "flame_holder_joint_bolts", "fastener", joint_bolts("FlameHolderJoint", 90.5, 91.5)),
@@ -137,9 +157,11 @@ def spec():
             ("revolve", "Chamber", mm([(91, 8.0), (X_NOZ, 8.0), (X_NOZ, w), (91, w)])),
             flange("ChamberFwdFlange", 91, 91.5), flange("ChamberJointFlanges", 110.25, 111.25),
             flange("ChamberAftFlange", X_NOZ - 0.5, X_NOZ)]),
-        # ponytail: water-cooling coil turns as separate rings standing on the wall; a helix needs a native sweep op
-        ("combustor", "cooling_coil", "copper", [
-            ("torus", f"CoolingCoil{i + 1}", x * IN, (w + 0.405) * IN, 0.4 * IN) for i, x in enumerate(COIL)]),
+        ("combustor", "cooling_coil", "copper", [   # four helices standing just clear of the wall, a water stub at each end
+            op for i, (lo, hi) in enumerate(COIL, 1)
+            for op in (("helix", f"CoolingCoil{i}", lo * IN, hi * IN, (w + 0.405) * IN, 0.4 * IN, hi - lo),
+                       ("pins", f"WaterStubIn{i}", lo * IN, (w + 0.405) * IN, (w + 2.6) * IN, 0.6 * IN, 1, 90),
+                       ("pins", f"WaterStubOut{i}", hi * IN, (w + 0.405) * IN, (w + 2.6) * IN, 0.6 * IN, 1, 90))]),
         ("combustor", "chamber_joint_bolts", "fastener", joint_bolts("ChamberJoint", 110.25, 111.25)),
 
         ("exhaust", "exhaust_nozzle", "nozzle_alloy", [  # water-jacketed convergent nozzle, minimum area at the exit
@@ -154,6 +176,14 @@ def spec():
             ("revolve", "RodNose", mm([(117.5 - 1.625 * cos(radians(a)), 1.625 * sin(radians(a))) for a in range(0, 91, 15)]
                                       + [(118.5, 1.625), (118.5, 0)])),
             *[struts(f"PlugStruts{i + 1}", x, 1.2, 7.98, 2.4, 0.5) for i, x in enumerate((121.3, 155.4))]]),
+
+        ("mounts", "tunnel_mounts", "paint_grey", [   # Figure 1: flanged pedestal under the spool, swing link under the diffuser
+            ("pins", "Pedestal", 68.75 * IN, 7 * IN, 22 * IN, 4.5 * IN, 1, 180),
+            ("pins", "PedestalFlange", 68.75 * IN, 21.5 * IN, 22 * IN, 8 * IN, 1, 180),
+            ("cut", "PedestalSeat", mm([(66, 0), (71.5, 0), (71.5, w), (66, w)])),
+            ("pins", "SwingLink", 24.6 * IN, 5 * IN, 18 * IN, 1.0 * IN, 1, 180),
+            ("pins", "LinkEye", 24.6 * IN, 17 * IN, 18.5 * IN, 1.8 * IN, 1, 180),
+            ("cut", "LinkSeat", mm([(23, 0), (26.2, 0), (26.2, interp(SHELL_ID, 26.2) + WALL), (23, interp(SHELL_ID, 23) + WALL)]))]),
     ]
 
 

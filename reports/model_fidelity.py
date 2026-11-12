@@ -1,10 +1,12 @@
-r"""LaTeX report: what the fidelity upgrade added to the models, measured against the previous commit.
+r"""LaTeX report: what the fidelity upgrade added to the models, measured against their state before it.
 
     .venv\Scripts\python reports\model_fidelity.py
 
 Counts parts, sub-assemblies, fasteners, rounded profiles and finishes from each model's parts()
-recipes, measures the saved STEP and GLB, and compares them with the same model built from BASELINE
-(the commit before the upgrade), which is checked out and built once under tmp/latex/model_fidelity/.
+recipes, measures the saved STEP and GLB, and compares them with the same model built from its baseline
+commit (BASELINE, the commit before the upgrade; the Raptors, added later, from RAPTOR_BASELINE), which is
+checked out and built once under tmp/latex/model_fidelity/. The recipes at the last commit (PREVIOUS) are
+counted as well, without a build, to show what the working-tree pass added.
 Renders, the corner figure and the check results come from the saved exports, so build the models
 first. --tex-only skips the LaTeX compile; --no-render leaves out the CAD images.
 """
@@ -30,10 +32,14 @@ from latex_report import GREY, INK, TEXT_WIDTH_IN, build, plot_style, save_figur
 from model_check import check
 
 BASELINE = "173555b"   # the commit before the upgrade
+RAPTOR_BASELINE = "8c4dafd"   # the commit that added the Raptors, already in the upgraded style
+PREVIOUS = "HEAD"   # recipes counted, not built, to show the latest pass
 PILOT = "rocketdyne_f1"
 TITLES = {"rocketdyne_f1": "Rocketdyne F-1", "naca_lewis_16in_ramjet": "NACA Lewis 16-inch ramjet",
           "lyulka_nuclear_turbojet": "Lyulka nuclear turbojet", "oreshnik": "Oreshnik", "tsirkon": "Tsirkon",
-          "ge_e3_turbofan": "GE E3 turbofan", "nasa_lewis_small_turbojet": "NASA Lewis small turbojet"}
+          "ge_e3_turbofan": "GE E3 turbofan", "nasa_lewis_small_turbojet": "NASA Lewis small turbojet",
+          "spacex_raptor_1": "SpaceX Raptor 1", "spacex_raptor_2": "SpaceX Raptor 2", "spacex_raptor_3": "SpaceX Raptor 3"}
+BASELINES = {model: RAPTOR_BASELINE if model.startswith("spacex_raptor") else BASELINE for model in TITLES}
 WORK = ROOT / "tmp" / "latex" / "model_fidelity"
 OLD = WORK / "baseline" / "models"
 RENDER = '{"mode":"render","floor":{"placement":"lowest"}}'
@@ -91,10 +97,32 @@ def faces(step):
     return sum(len(c.faces()) for c in read_step(str(step)).leaves)
 
 
+def extract(commit, paths, tree):
+    """Check `paths` out of `commit` into `tree` (once)."""
+    tree.mkdir(parents=True, exist_ok=True)
+    archive = subprocess.run(["git", "archive", commit, *paths], cwd=ROOT, capture_output=True, check=True)
+    subprocess.run(["tar", "-x", "-C", str(tree)], input=archive.stdout, check=True)
+
+
+def short(commit):
+    return run(["git", "rev-parse", "--short", commit]).strip()
+
+
 def baseline(model):
-    """Source statistics and export sizes of the model as it was at BASELINE, building it once if needed."""
-    step, glb = OLD / "STEP" / f"{model}.step", OLD / "GLB" / f"{model}.glb"
-    source = OLD / "src" / f"{model}.py"
+    """Source statistics and export sizes of the model as it was at its baseline commit, building it once if needed."""
+    if BASELINES[model] != BASELINE:   # per-model folder layout: models/<model>/{src,STEP,GLB}, shared models/lib
+        commit = BASELINES[model]
+        root = WORK / f"baseline_{commit}" / "models"
+        source = root / model / "src" / f"{model}.py"
+        step, glb = root / model / "STEP" / f"{model}.step", root / model / "GLB" / f"{model}.glb"
+        if not source.is_file():
+            extract(commit, ["models/lib", f"models/{model}/src"], root.parent)
+        if not step.is_file():
+            print(f"Building {model} at {commit} for comparison", flush=True)
+            run([sys.executable, source], cwd=root.parent)
+    else:
+        step, glb = OLD / "STEP" / f"{model}.step", OLD / "GLB" / f"{model}.glb"
+        source = OLD / "src" / f"{model}.py"
     if not source.is_file():
         OLD.parent.mkdir(parents=True, exist_ok=True)
         archive = subprocess.run(["git", "archive", BASELINE, "models/src"], cwd=ROOT, capture_output=True, check=True)
@@ -105,8 +133,18 @@ def baseline(model):
 
     def measure():
         return {**source_stats(load(source, f"baseline_{model}")), "faces": faces(step),
-                "step_mb": step.stat().st_size / 1e6, "glb_mb": glb.stat().st_size / 1e6 if glb.is_file() else None}
+                "step_mb": step.stat().st_size / 1e6, "glb_mb": glb.stat().st_size / 1e6 if glb.is_file() else None,
+                "commit": BASELINES[model]}
     return cached(WORK / "baseline" / f"{model}.json", step, measure)
+
+
+def previous(model, commit):
+    """Recipe statistics of the model at `commit` (no build): what the working-tree pass changed."""
+    root = WORK / f"previous_{commit}" / "models"
+    source = root / model / "src" / f"{model}.py"
+    if not source.is_file():
+        extract(commit, ["models/lib", f"models/{model}/src"], root.parent)
+    return source_stats(load(source, f"previous_{model}"))
 
 
 def current(model):
@@ -188,10 +226,11 @@ def main():
     plot_style()
 
     rows, modules = [], {}
+    last = short(PREVIOUS)
     for model, title in TITLES.items():
         before = baseline(model)
         modules[model], after = current(model)
-        rows.append({"model": model, "title": title, "before": before, "after": after})
+        rows.append({"model": model, "title": title, "before": before, "after": after, "previous": previous(model, last)})
     pilot = next(row for row in rows if row["model"] == PILOT)
     module = modules[PILOT]
 
@@ -233,8 +272,9 @@ def main():
                      (ROOT / "models" / PILOT / "src" / f"{PILOT}.py").read_text(encoding="utf-8"))
     context = {
         "title": "Model fidelity upgrade", "subtitle": "Finishes, rounded edges, fasteners and sub-assemblies",
-        "document_id": "CS-TR-002", "revision": "A", "date": f"{date.today().day} {date.today():%B %Y}",
-        "baseline": BASELINE, "rows": rows, "pilot": pilot, "pilot_title": TITLES[PILOT],
+        "document_id": "CS-TR-002", "revision": "B", "date": f"{date.today().day} {date.today():%B %Y}",
+        "baseline": BASELINE, "raptor_baseline": RAPTOR_BASELINE, "previous": last, "rows": rows,
+        "native_freecad": [row for row in rows if row["after"]["freecad"]], "pilot": pilot, "pilot_title": TITLES[PILOT],
         "upgraded": [row for row in rows if row["after"]["upgraded"]],
         "pending": [row for row in rows if not row["after"]["upgraded"]],
         "finishes": finishes, "groups": groups, "loose": loose, "images": images,

@@ -1,6 +1,6 @@
 """3M22 Tsirkon (Zircon): cutaway display model, as reconstructed from open sources.
 
-32 parts in 5 sub-assemblies (launch_container, nose_section, second_stage, control_section, first_stage).
+34 parts in 5 sub-assemblies (launch_container, nose_section, second_stage, control_section, first_stage).
 
 Sources (models/tsirkon/profile/, see its README.md):
   - Luftlage, "Not quite a diamond" (2026), reconstruction article/fig01.jpeg: ~8.5 m long, Ø0.67 m,
@@ -23,7 +23,9 @@ Assumed for appearance, not taken from the sources: the 120 mm nose tip as a sep
 internal bolted frames at the band / casing and casing / control-section joints (16 x M12 each), the
 closure and nozzle-flange rings and their bolt circles (12 x M8), the screw rows (36 x Ø12 heads) at
 the skin joints, the fin hinge fittings, the jet-vane shafts, the corner radii and chamfers, and the
-finishes (lib/materials.py). Fasteners are a nut and stud end standing on a face, screw heads stand
+finishes (lib/materials.py). Exterior details added from the look of the Luftlage renders (fig01, fig03), with
+assumed sizes: the wedge fairing ahead of each fin hinge, the four broad raceway panels as a separate light part
+(190 mm wide, 22 mm proud), the dark band round the aft end and the vane shaft bosses. Fasteners are a nut and stud end standing on a face, screw heads stand
 on the skin; no holes are cut.
 """
 import sys
@@ -148,12 +150,18 @@ def spec():
             # folding fins in the stowed position (fig03: ~95 mm proud of the skin); deployed shape not published
             ("fins", "ControlFins", [(5190, R - 5), (5880, R + 95), (5914, R + 95), (5914, R - 5)], 14, 4),
             ("ring", "FinHingeFittings", 5300, R - 10, R + 28, 180, 40, 4, 0),
-            ("cut", "FinRoots", [(5100, 0), (6000, 0), (6000, R), (5100, R)])]),  # roots follow the skin
+            ("fins", "HingeFairings", [(4900, R - 5), (5210, R + 28), (5215, R - 5)], 40, 4),  # fig01: wedge ahead of each hinge
+            ("cut", "FinRoots", [(4850, 0), (6000, 0), (6000, R), (4850, R)])]),  # roots follow the skin
         ("control_section", "fin_actuators", "dark_steel", [("ring", "FinActuators", 5200, 110, tip_radius(R - SKIN, 120, 70, 0), 120, 70, 4, 0)]),
         ("control_section", "control_joint_bolts", "fastener", joint_bolts("ControlJoint", CONTROL_JOINT)),
         ("control_section", "control_skin_screws", "fastener", screws("ControlScrews", CONTROL_START + 25, STAGE_JOINT - 25)),
 
-        ("first_stage", "stage1_case", "cast_alloy", case1 + [("ring", "Raceways", 7175, R - 5, R + 25, 2350, 60, 4, 0, 45)]),
+        ("first_stage", "stage1_case", "cast_alloy", case1),
+        ("first_stage", "stage1_raceways", "radome", [  # fig01/fig03: four broad light panels along the stage
+            ("ring", "Raceways", 7175, R - 20, R + 22, 2350, 190, 4, 0, 45),
+            ("cut", "RacewaySeats", [(5950, 0), (8400, 0), (8400, R), (5950, R)])]),
+        ("first_stage", "aft_band", "dark_steel", [  # fig03: dark band round the aft end
+            ("lathe", "AftBand", [(8375, R), (8460, R), (8460, R + 3), (8375, R + 3)], 1.0, *X_AXIS, True)]),
         ("first_stage", "stage1_closure", "tint_bronze", S1_CLOSURE),
         ("first_stage", "stage1_closure_bolts", "fastener", S1_CLOSURE_BOLTS),
         ("first_stage", "stage1_grain", "propellant", STAGE1["grain"]),
@@ -163,7 +171,8 @@ def spec():
         ("first_stage", "stage1_nozzle", "nozzle_alloy", lathed(STAGE1["nozzle"], 3.0)),
         ("first_stage", "jet_vanes", "graphite", [  # in the plume at the nozzle exit, shafts out through the skirt end
             ("ring", "JetVanes", 8520, 60, 240, 100, 10, 4, 0),
-            ("pins", "VaneShafts", 8520, 230, R - 5, 20, 4)]),
+            ("pins", "VaneShafts", 8520, 230, R - 5, 20, 4),
+            ("pins", "VaneShaftBosses", 8520, R - 50, R - 5, 36, 4)]),  # fig03: four round fittings at the base
         ("first_stage", "stage1_skin_screws", "fastener", screws("S1Screws", STAGE_JOINT + 25, LENGTH - 25)),
     ]
 

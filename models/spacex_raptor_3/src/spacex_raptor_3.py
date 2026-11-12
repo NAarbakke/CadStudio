@@ -3,7 +3,10 @@
 The third generation: secondary flow circuits, sensors and much of the plumbing are inside the housing
 walls and the engine needs no heat shield. Shown as in the photograph: a flanged oxygen inlet studded onto
 smooth dark welded housings, the methane pump dropping straight into the coolant manifold, a bare dark
-nozzle, one thin service line, no visible valves, igniter or oxygen line.
+nozzle, one thin service line, the large duct that runs down the outside from the oxygen pump level into
+the ring around the chamber (its diameter read from the photograph, its ends and clocking assumed), a thin
+pipe from that ring to the coolant manifold, the machined valve block beside the oxygen pump, the methane
+inlet head above the disc, a joint band on the bell, no visible igniter or oxygen line.
 Sources (models/spacex_raptor_1/profile/; public figures and photographs, no drawings):
   - Wikipedia "SpaceX Raptor": length 3.1 m, diameter 1.3 m, sea-level nozzle expansion ratio 34.34:1.
   - SpaceX photographs of Raptor 1, 2 and 3 (web/nse_img_1300-1302.jpg) and of a sea-level Raptor at
@@ -12,7 +15,8 @@ Sources (models/spacex_raptor_1/profile/; public figures and photographs, no dra
     pressure; integral cooling and secondary flow circuits in the walls; no engine heat shield.
 Taken from the sources: overall length, exit diameter, and from the photographs the layout: oxygen inlet,
 pump and preburner on the chamber axis, the Ø870 hot-gas manifold disc on the main injector, the methane
-turbopump under that disc beside the Ø430 chamber, the throat at 55 % of the length, and the coolant
+turbopump beside the Ø430 chamber with its inlet head above the disc (shape as on Raptor 2; the
+photograph shows only a capped, flanged body there), the throat at 55 % of the length, and the coolant
 manifold just below it on a short, wide bell. The Ø223 throat is an estimate: the Raptor 1 throat area
 scaled by thrust over chamber pressure (280/185 over 350/250), a constant thrust coefficient.
 Everything else is assumed for appearance (lib/raptor.py): housing shapes, the chamber and bell contour,
@@ -38,7 +42,8 @@ FINISHES = {"body": "dark_steel", "hot": "dark_steel", "duct": "dark_steel", "no
 BOLTED = {"disc", "inlet"}
 WELDED = {"preburners", "injector"}
 
-SPEC = spec(R_THROAT, top_flange, FINISHES, BOLTED, WELDED, feed="elbow", lox_line=False, service_line=True)
+SPEC = spec(R_THROAT, top_flange, FINISHES, BOLTED, WELDED, feed="elbow", lox_line=False, service_line=True,
+            side_duct=200, valve_block=165, ring_link=160, bell_band=True, collector_tube=40.0)
 GROUPS = groups(SPEC)
 MATERIALS = finishes(SPEC)
 

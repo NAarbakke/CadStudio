@@ -27,7 +27,10 @@
   \BLOCK{if pending}
   \VAR{upgraded|length} of \VAR{rows|length} models have been upgraded at this revision.
   \BLOCK{else}
-  All \VAR{rows|length} models have been upgraded.
+  All \VAR{rows|length} models have been upgraded. Revision~B adds the three Raptor engines and a
+  second pass over the models (section~\ref{sec:second}): bladed rotors and stators at their design
+  airfoil counts, bearings with their rolling elements, and denser exterior dressing, which together
+  take the models from \VAR{rows|sum(attribute="previous.parts")} to \VAR{rows|sum(attribute="after.parts")} parts.
   \BLOCK{endif}
 \end{abstract}
 
@@ -236,9 +239,44 @@ oxidizer volute and was moved. A fused strut returned an inside-out solid withou
 removed the chamber jacket from the export; the FreeCAD comparison exposed it, the strut was
 reshaped, and \code{build()} now stops when adding a feature reduces the volume of a part.
 
+\section{Second pass}
+\label{sec:second}
+
+After the upgrade the models were taken further, against photographs and report figures saved with
+each model (\code{models/<model>/profile/}). The shape library gained cambered double-circular-arc
+blade rows (\code{blades}, with \code{airfoil\_rows} and \code{web\_disk} building a whole bladed
+drum with its spacers and banded stators), rolling bearings with balls or rollers between the races
+(\code{bearing}, \code{ball\_circle}), a lobed mixer, a helical coil, rows of pins, boxes and radial
+hex bosses. Table~\ref{tab:second} compares the recipes in the working tree with those at the last
+commit, \code{\VAR{previous}}.
+
+\begin{table}[!htb]
+  \caption{Recipes at commit \code{\VAR{previous}} $\rightarrow$ now.}
+  \label{tab:second}
+  \small
+  \begin{tabular}{@{}lcccc@{}}
+    \toprule
+    Model & Parts & Operations & Fasteners & Rounded profiles \\
+    \midrule
+    \BLOCK{for row in rows}
+    \VAR{row.title} &
+      \VAR{row.previous.parts} $\rightarrow$ \VAR{row.after.parts} &
+      \VAR{row.previous.operations} $\rightarrow$ \VAR{row.after.operations} &
+      \VAR{row.previous.fasteners} $\rightarrow$ \VAR{row.after.fasteners} &
+      \VAR{row.previous.rounded} $\rightarrow$ \VAR{row.after.rounded} \\
+    \BLOCK{endfor}
+    \bottomrule
+  \end{tabular}
+  \tablenote{A blade row, bearing or bolt circle is one operation however many solids it places.}
+\end{table}
+
+On the Tsirkon and Oreshnik only the exterior was refined (fairings, raceway panels, bands and
+ports); their motors, payloads and guidance sections remain placeholders.
+
 \section{Status of the models}
 
-Table~\ref{tab:models} lists all models against their state at commit \code{\VAR{baseline}}.
+Table~\ref{tab:models} lists all models against their state before the upgrade: commit
+\code{\VAR{baseline}}, or for the Raptors, which were added after it, commit \code{\VAR{raptor_baseline}}.
 \BLOCK{if pending}
 \VAR{pending|length} models have not yet been upgraded and are unchanged.
 \BLOCK{endif}
@@ -282,7 +320,11 @@ Table~\ref{tab:models} lists all models against their state at commit \code{\VAR
     shows base colours with plain shading.
   \item The models lie along the $x$ axis through the origin, so the Render display's floor at
     $z = 0$ cuts through them. The renders here place the floor at the lowest point of the model.
-  \item The new operations build in cadgen and FreeCAD. The SolidWorks builder does not have them.
+  \item The operations of the upgrade build in cadgen and FreeCAD; the SolidWorks builder does not
+    have them. The operations of the second pass (blade rows, bearings, mixer, helix, pin rows, boxes,
+    hex bosses) build in cadgen only, so of the \VAR{rows|length} models only
+    \BLOCK{for row in native_freecad}\VAR{row.title}\VAR{", " if loop.revindex > 2 else (" and " if loop.revindex == 2 else "")}\BLOCK{endfor}
+    still build natively in FreeCAD.
 \end{itemize}
 
 \end{document}

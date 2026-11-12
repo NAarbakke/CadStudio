@@ -2,10 +2,10 @@ schema_version: 1
 title: Rocketdyne F-1
 subtitle: Saturn V S-IC first-stage rocket engine / R-3896-1
 document_id: CS-RD-F1
-revision: A
+revision: B
 status: Sourced study reconstruction. Drawing dimensions describe the CAD model.
 summary: >-
-  A 42-part display model in 8 sub-assemblies: gimbal, hollow LOX dome with a flat-topped ring manifold and elbow
+  A 43-part display model in 8 sub-assemblies: gimbal, hollow LOX dome with a flat-topped ring manifold and elbow
   inlets, baffled injector, regeneratively cooled tube-bundle chamber with hatbands and fuel manifold, Rao bell to
   10:1, double-walled nozzle extension to 16:1, turbine exhaust manifold, turbopump, heat exchanger, gas generator,
   valves, four high-pressure ducts and bolted flanges. Envelope dimensions follow the technical manual.
@@ -75,7 +75,9 @@ sources:
     title: heroicrelics.org F-1 thrust chamber, injector and high-pressure duct pages.
     locator: "Injector with LOX dome cross-section; propellant high-pressure ducts drawing. Local copies in models/rocketdyne_f1/profile/resources/."
 assumptions:
-  - "Not modelled: fuel inlet elbows, lines, wiring and insulation; the duct routing is simplified."
+  - "The tubes are shown as flat-sided ribs on the bundle, 178 above the 3:1 plane and 356 below it (the published counts); rib height and width are assumed and the hatbands ride on the rib crests."
+  - "The injector face carries 16 concentric grooves standing in for its ring pattern; the fuel inlet elbows follow the Figure 1-1 photograph with assumed diameter and bend."
+  - "Not modelled: interface panel, wrap-around and drain lines, hypergol manifold, gas generator ball valve, wiring and insulation; the duct routing is simplified."
   - "Flange widths and thicknesses, bolt counts and sizes, corner radii, the housing/flange split of the turbopump, valves and gas generator, the fuel inlet stubs, the gas generator duct and the outrigger struts are assumed for appearance."
   - "The heat-tint bands below the jacket are an appearance choice; no holes are cut in any flange."
   - "Display finishes are not material assignments; no physical material or density has been inferred from them."

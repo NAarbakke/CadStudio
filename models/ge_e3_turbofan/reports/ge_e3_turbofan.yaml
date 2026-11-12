@@ -2,14 +2,17 @@ schema_version: 1
 title: GE/NASA Energy Efficient Engine (E3)
 subtitle: Two-spool long-duct mixed-flow turbofan / NASA CR-165398 programme
 document_id: CS-GE-E3-TF
-revision: A
+revision: B
 status: Sourced study reconstruction. Drawing dimensions describe the CAD model.
 summary: >-
-  A 22-part display model of the E3 flight propulsion system in 5 sub-assemblies: 32-blade fan with part-span
-  shrouds and quarter-stage booster, 64 swept bypass outlet guide vanes, 10-stage 23:1 compressor, double-annular
-  combustor, 2-stage high-pressure and 5-stage low-pressure turbine at their design airfoil counts, 18-lobe mixer,
-  centre plug, and a nacelle in four sections (inlet with a polished lip skin, composite fan frame cowl, reverser,
-  tailpipe). Dimensions and flow path follow the E3 NASA report; airfoils and internals are simplified.
+  A 32-part display model of the E3 flight propulsion system in 7 sub-assemblies: fan disk with 32 cambered,
+  twisted blades and part-span shrouds, booster drum, 64 bypass outlet guide vanes, hollow fan frame hub with sump
+  cones, 10-stage 23:1 compressor, double-annular combustor with 30 nozzles per ring, 2-stage high-pressure and
+  5-stage low-pressure turbine at their design airfoil counts on web disks with drum spacers, five main bearings,
+  thin core casing with bolted flanges, variable-stator unison rings, clearance-control tube rings, fuel manifold,
+  12-strut rear frame, 18-lobe mixer, hollow plug, core cowl, accessory gearbox, and a hollow nacelle in four
+  sections with a pylon stub. Dimensions and flow path follow the E3 NASA reports; airfoil sections, internal
+  structure and the external systems are simplified.
 model:
   source: models/ge_e3_turbofan/src/ge_e3_turbofan.py
   step: models/ge_e3_turbofan/STEP/ge_e3_turbofan.step
@@ -27,6 +30,14 @@ renders:
     camera: "0:90"
     display: render
     caption: Flow follows +X from the fan face at x = 0 to the exhaust nozzle.
+  - id: core
+    title: Core engine / nacelle and core cowl hidden
+    camera: "215:22"
+    display: solid
+    hide: [inlet_lip, inlet, fan_frame_cowl, reverser, tailpipe, pylon, core_cowl]
+    caption: >-
+      Fan, booster, core casing with its flanges, variable-stator rings, clearance-control rings, fuel manifold,
+      control unit and the lobed mixer.
   - id: longitudinal_section
     title: Longitudinal section / XY plane
     mode: section
@@ -86,12 +97,19 @@ sources:
   - id: CR168219
     title: E3 flight propulsion system design report (NASA CR-168219).
     locator: Mixer, 18 scalloped lobes with radial sidewalls. Compressor, HPT and LPT airfoil counts come from CR-165558, CR-167955 and CR-167956 in the same folder.
+  - id: CR168211
+    title: E3 integrated core/low spool design and performance report (NASA CR-168211).
+    locator: "Figure 3 FPS cross-section and hardware photographs (Figures 25, 39, 55, 57-59), saved in models/ge_e3_turbofan/profile/figures/ICLS_CR-168211_*.png. Text: 30 dual-tip fuel nozzles and 60 swirl cups, IGV and stators 1-6 variable, 12-strut turbine rear frame."
 assumptions:
   - "Stations and radii are digitised from Figure 2 with the scale taken from the fan diameter, about +/-15 mm."
-  - "Airfoils are flat plates, the mixer lobes have radial sidewalls only, and internal structure is simplified."
+  - "The gas path was not re-digitised from the better CR-168211 Figure 3, which places the compressor about 80-100 mm further forward and shows a wider combustor casing."
+  - "Airfoils are double-circular-arc sections with assumed camber, twist and chord (from the stage pitch); fan blades are ruled between six sections. The inlet guide vane count is assumed."
+  - "Disk webs, bores and rims, drum spacers, the LPT drive cone, shaft diameters, bearing sizes and stations, the hollow frame hub, sump cones and core struts are assumed; their layout follows CR-168211 Figure 3."
+  - "Casing wall thicknesses, flanges and bolt circles, unison rings (no levers or actuators), clearance-control rings (octagonal tube section), fuel manifold, gearbox, accessory and control unit envelopes are assumed."
+  - "The mixer is ruled from a circle to an 18-lobe contour without scallops; the pylon stub is nominal and raises the model envelope above the nacelle diameter."
   - "HPC stators 2 and 5 were read from a poor scan."
   - "The nacelle contour between the Table I dimensions, the stations where its four sections meet, the separate lip skin and the bevelled joint lines are assumed for appearance."
-  - "Plug mounting bolts, HPT disk tie bolts, the shaft/rotor split of each spool and all corner rounding are assumed; no holes are cut."
+  - "Plug mounting bolts, the shaft/rotor split of each spool, nacelle skin thickness and all corner rounding are assumed; no holes are cut."
   - "Display finishes are not material assignments; no physical material or density has been inferred from them."
 drawings:
   - title: GE E3 TURBOFAN / GENERAL ARRANGEMENT

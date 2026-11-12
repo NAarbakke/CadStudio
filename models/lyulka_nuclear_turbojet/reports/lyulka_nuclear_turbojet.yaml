@@ -2,10 +2,10 @@ schema_version: 1
 title: OKB-165 (Lyulka) nuclear turbojet
 subtitle: Direct-cycle nuclear turbojet with an offset reactor
 document_id: CS-LYULKA-NTJ
-revision: A
+revision: B
 status: Reconstruction from a period illustration. Scale and internals are assumed.
 summary: >-
-  A 23-part display model in 5 sub-assemblies. Compressor and turbine/nozzle share one axis, joined by a long shaft
+  A 26-part display model, 24 parts in 5 sub-assemblies plus the shaft tunnel and its steady bearings. Compressor and turbine/nozzle share one axis, joined by a long shaft
   tunnel. Compressor air rises through an S-duct into a reactor vessel above the axis, where the core is cooled
   directly by the engine air, and falls through a second S-duct to the turbine. The layout follows a period side
   view; the overall scale is set by sizing the compressor module to Lyulka's AL-7.
@@ -61,7 +61,9 @@ sources:
     locator: "Local files: models/lyulka_nuclear_turbojet/profile/. x_mm = (x_px - 5) * 32.5, r_mm = |y_px - 67| * 32.5."
 assumptions:
   - "No dimensions are published: the compressor module is sized to Lyulka's AL-7 (diameter 1300 mm, 9-stage compressor, 2-stage turbine)."
-  - "Blade counts, airfoils, wall thicknesses and the reactor internals (a plain core with end grids) are assumptions."
+  - "Blade counts, airfoil sections (double circular arc), disk webs, wall thicknesses and the reactor internals (a core on end grids bored for 37 coolant channels and four control rods) are assumptions."
+  - "The twelve inlet struts and the accessory gearbox under the compressor follow the look of a museum AL-7F; the tunnel saddles and four steady bearings are assumed."
+  - "The source drawing may show a box-shaped reactor block and a second duct under the shaft; the model keeps a round vessel and single S-ducts because the 290 x 105 px picture cannot settle either."
   - "The intake lip, every flange and bolt circle (M16 studs), the casing/vessel/rotor splits, the vessel stiffening bands, the four control drive housings and the edge chamfers are assumed for appearance; no holes are cut."
   - "The flanges take the casing from diameter 1300 to 1420 and the vessel from 1500 to 1620."
   - "Display finishes are not material assignments; no physical material or density has been inferred from them."
