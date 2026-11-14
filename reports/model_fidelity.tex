@@ -27,12 +27,88 @@
   \BLOCK{if pending}
   \VAR{upgraded|length} of \VAR{rows|length} models have been upgraded at this revision.
   \BLOCK{else}
-  All \VAR{rows|length} models have been upgraded. Revision~B adds the three Raptor engines and a
-  second pass over the models (section~\ref{sec:second}): bladed rotors and stators at their design
-  airfoil counts, bearings with their rolling elements, and denser exterior dressing, which together
-  take the models from \VAR{rows|sum(attribute="previous.parts")} to \VAR{rows|sum(attribute="after.parts")} parts.
+  All \VAR{rows|length} models have been upgraded. Revision~B adds the three Raptor engines and the
+  latest refinement pass of \VAR{latest_dates}, set out model by model in section~\ref{sec:second}
+  with before and after renders: bladed rotors and stators at their design airfoil counts, bearings
+  with their rolling elements, and denser exterior dressing, which together take the models from
+  \VAR{rows|sum(attribute="previous.parts")} to \VAR{rows|sum(attribute="after.parts")} parts.
   \BLOCK{endif}
 \end{abstract}
+
+\BLOCK{macro delta(a, b, fmt="%d")}
+\VAR{fmt|format(a)} $\rightarrow$ \BLOCK{if fmt|format(a) != fmt|format(b)}\textbf{\VAR{fmt|format(b)}}\BLOCK{else}\VAR{fmt|format(b)}\BLOCK{endif}
+\BLOCK{endmacro}
+
+\section{Latest changes}
+\label{sec:second}
+
+This section sets out what the latest refinement pass (\VAR{latest_dates}) changed on each model. The
+models were taken further against photographs and report figures saved with each model
+(\code{models/<model>/profile/}), and compared here with commit \code{\VAR{previous}}, the state
+before the pass. The shape library gained cambered double-circular-arc blade rows (\code{blades},
+with \code{airfoil\_rows} and \code{web\_disk} building a whole bladed drum with its spacers and
+banded stators), rolling bearings with balls or rollers between the races (\code{bearing},
+\code{ball\_circle}), a lobed mixer, a helical coil, rows of pins, boxes and radial hex bosses.
+Table~\ref{tab:second} gives the counts, with every value that changed in bold. The models follow
+in order of how many parts were added, each with its renders before and after the pass from the same camera.
+On the Tsirkon and Oreshnik only the exterior was refined; their motors, payloads and guidance
+sections remain placeholders.
+
+\begin{table}[!htb]
+  \caption{Commit \code{\VAR{previous}} $\rightarrow$ now; changed values in bold.}
+  \label{tab:second}
+  \small
+  \begin{tabular}{@{}lccccc@{}}
+    \toprule
+    Model & Parts & Operations & Fasteners & Rounded profiles & STEP, MB \\
+    \midrule
+    \BLOCK{for row in latest_rows}
+    \VAR{row.title} &
+      \VAR{delta(row.previous.parts, row.after.parts)|trim|raw} &
+      \VAR{delta(row.previous.operations, row.after.operations)|trim|raw} &
+      \VAR{delta(row.previous.fasteners, row.after.fasteners)|trim|raw} &
+      \VAR{delta(row.previous.rounded, row.after.rounded)|trim|raw} &
+      \BLOCK{if row.previous.step_mb is not none}\VAR{delta(row.previous.step_mb, row.after.step_mb, "%.1f")|trim|raw}\BLOCK{else}\VAR{"%.1f"|format(row.after.step_mb)}\BLOCK{endif} \\
+    \BLOCK{endfor}
+    \bottomrule
+  \end{tabular}
+  \tablenote{A blade row, bearing or bolt circle is one operation however many solids it places.}
+\end{table}
+\clearpage
+
+\BLOCK{for row in latest_rows}
+\BLOCK{if row.changes}
+\subsection{\VAR{row.title}}
+
+\begin{itemize}
+  \BLOCK{for change in row.changes}
+  \item \VAR{change|raw}
+  \BLOCK{endfor}
+\end{itemize}
+
+\BLOCK{if row.latest_images is defined}
+\begin{figure}[!htb]
+  \begin{subfigure}{\textwidth}
+    \includegraphics[width=\textwidth]{\VAR{row.latest_images.before}}
+    \caption{Before, commit \code{\VAR{previous}}: \VAR{row.previous.parts} parts, \VAR{row.previous.fasteners} fasteners}
+  \end{subfigure}
+
+  \medskip
+  \begin{subfigure}{\textwidth}
+    \includegraphics[width=\textwidth]{\VAR{row.latest_images.after}}
+    \caption{After: \VAR{row.after.parts} parts, \VAR{row.after.fasteners} fasteners}
+  \end{subfigure}
+  \BLOCK{if row.cutaway is defined}
+  \caption{\VAR{row.title} before and after the latest pass, in the default display with the nacelle or
+    casings hidden so the changes inside show.}
+  \BLOCK{else}
+  \caption{\VAR{row.title} in the Render display before and after the latest pass.}
+  \BLOCK{endif}
+\end{figure}
+\clearpage
+\BLOCK{endif}
+\BLOCK{endif}
+\BLOCK{endfor}
 
 \section{Introduction}
 
@@ -239,40 +315,6 @@ oxidizer volute and was moved. A fused strut returned an inside-out solid withou
 removed the chamber jacket from the export; the FreeCAD comparison exposed it, the strut was
 reshaped, and \code{build()} now stops when adding a feature reduces the volume of a part.
 
-\section{Second pass}
-\label{sec:second}
-
-After the upgrade the models were taken further, against photographs and report figures saved with
-each model (\code{models/<model>/profile/}). The shape library gained cambered double-circular-arc
-blade rows (\code{blades}, with \code{airfoil\_rows} and \code{web\_disk} building a whole bladed
-drum with its spacers and banded stators), rolling bearings with balls or rollers between the races
-(\code{bearing}, \code{ball\_circle}), a lobed mixer, a helical coil, rows of pins, boxes and radial
-hex bosses. Table~\ref{tab:second} compares the recipes in the working tree with those at the last
-commit, \code{\VAR{previous}}.
-
-\begin{table}[!htb]
-  \caption{Recipes at commit \code{\VAR{previous}} $\rightarrow$ now.}
-  \label{tab:second}
-  \small
-  \begin{tabular}{@{}lcccc@{}}
-    \toprule
-    Model & Parts & Operations & Fasteners & Rounded profiles \\
-    \midrule
-    \BLOCK{for row in rows}
-    \VAR{row.title} &
-      \VAR{row.previous.parts} $\rightarrow$ \VAR{row.after.parts} &
-      \VAR{row.previous.operations} $\rightarrow$ \VAR{row.after.operations} &
-      \VAR{row.previous.fasteners} $\rightarrow$ \VAR{row.after.fasteners} &
-      \VAR{row.previous.rounded} $\rightarrow$ \VAR{row.after.rounded} \\
-    \BLOCK{endfor}
-    \bottomrule
-  \end{tabular}
-  \tablenote{A blade row, bearing or bolt circle is one operation however many solids it places.}
-\end{table}
-
-On the Tsirkon and Oreshnik only the exterior was refined (fairings, raceway panels, bands and
-ports); their motors, payloads and guidance sections remain placeholders.
-
 \section{Status of the models}
 
 Table~\ref{tab:models} lists all models against their state before the upgrade: commit
@@ -301,7 +343,7 @@ Table~\ref{tab:models} lists all models against their state before the upgrade: 
   \end{tabular}
 \end{table}
 
-\BLOCK{if images and images.gallery}
+\BLOCK{if images and images.gallery and not (rows|selectattr("latest_images", "defined")|list)}
 \BLOCK{for item in images.gallery}
 \begin{figure}[!htb]
   \includegraphics[width=0.9\textwidth]{\VAR{item.image}}
@@ -321,7 +363,7 @@ Table~\ref{tab:models} lists all models against their state before the upgrade: 
   \item The models lie along the $x$ axis through the origin, so the Render display's floor at
     $z = 0$ cuts through them. The renders here place the floor at the lowest point of the model.
   \item The operations of the upgrade build in cadgen and FreeCAD; the SolidWorks builder does not
-    have them. The operations of the second pass (blade rows, bearings, mixer, helix, pin rows, boxes,
+    have them. The operations of the latest pass (blade rows, bearings, mixer, helix, pin rows, boxes,
     hex bosses) build in cadgen only, so of the \VAR{rows|length} models only
     \BLOCK{for row in native_freecad}\VAR{row.title}\VAR{", " if loop.revindex > 2 else (" and " if loop.revindex == 2 else "")}\BLOCK{endfor}
     still build natively in FreeCAD.
