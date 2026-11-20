@@ -23,14 +23,14 @@ Cosmetic bevels are built into revolved profiles wherever that is cheap; the
 few real 3D chamfers/fillets go through `safe_fillet`/`safe_chamfer`, which
 retry at 0.7x and then give up rather than kill a build.
 
-Self-test:  cd examples/w16/src && ../../../.venv/bin/python -m lib.fasteners
+Self-test:  cd models/w16/src && ../../../.venv/bin/python -m lib.fasteners
 """
 
 from __future__ import annotations
 
 import math
 
-from cadgen import build123d as bd
+import build123d as bd
 
 from lib import palette as P
 

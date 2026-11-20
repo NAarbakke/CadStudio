@@ -1,7 +1,7 @@
 # Nine-cylinder radial: final report (2026-09-25)
 
-Final assembly `examples/radial/STEP/radial.step` (geometry 2026-09-25 03:23; re-saved 04:36 only to embed the explode clip, with no system STEP changed), 18 system STEPs in
-`examples/radial/STEP/`, sources in `examples/radial/src/`. Unbranded: no names, logos or plate text.
+Final assembly `models/radial/STEP/radial.step` (geometry 2026-09-25 03:23; re-saved 04:36 only to embed the explode clip, with no system STEP changed), 18 system STEPs in
+`models/radial/STEP/`, sources in `models/radial/src/`. Unbranded: no names, logos or plate text.
 Paths under `tmp/` below (renders, videos, gate logs) are generated and not committed. Rebuild with
 `python src/radial.py`, then run the tools in `src/README.md`.
 
@@ -38,6 +38,11 @@ Design numbers not taken from a source are marked "(design)" in `src/lib/spec.py
 - valve timing phased to the firing order.
 
 The animation's JS runtime matches kin.py to 3.5e-12 across all moving labels (animcheck PASS).
+
+**Update (2026-10-06):** the clips are now Python (`src/lib/clips.py`), baked to keyframes in the
+sidecar at build; no JavaScript is generated or shipped. On the rebuilt engine, animcheck matches
+kin.py to 6.3e-13 for `running` and `exploded-running` (PASS), and the `explode` clip equals the
+plan exactly.
 
 ## Validation (final geometry)
 

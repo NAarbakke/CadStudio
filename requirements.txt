@@ -1,5 +1,7 @@
-# CAD kernel, model decorators, exports, snapshots and the CAD Viewer (pinned to the text-to-cad plugin version)
-cadgen==0.7.19
+# CAD library, kernel (build123d, OCP), model decorators and readers (pinned to the text-to-cad plugin version).
+# Models build with the `cad` command (`cad run`), which pins its own release; this venv is for the
+# integrations, tools, reports and tests that import cad directly.
+cad[build123d]==0.11.13
 # integrations/solidworks/solidworks_import.py (Windows COM)
 pywin32; sys_platform == "win32"
 # integrations/onshape/onshape_import.py

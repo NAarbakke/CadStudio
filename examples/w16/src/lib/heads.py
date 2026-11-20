@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import math
 
-from cadgen import build123d as bd
+import build123d as bd
 
 from lib import block, fasteners as F, geo, kin, palette as P, spec as S
 from lib.castings import fuse_all
@@ -275,11 +275,6 @@ def feature_cuts(bank: int):
         q = S.bank_point(bank, HEAD_FRONT_X - COOLANT_BORE_T, m, h)
         out.append(geo.cyl_along(p, q, COOLANT_BORE_D))
     for x_face, xdir in ((HEAD_FRONT_X, 1.0), (HEAD_REAR_X, -1.0)):
-        if bank == 2 and x_face == HEAD_REAR_X:
-            # no eye fitted here (ancillaries: bank-2 front, bank-1 rear), and this
-            # tap crossing the x -299 exhaust-stud tap leaves the head BOP-invalid:
-            # the boss stays cast but undrilled
-            continue
         p = S.bank_point(bank, x_face + xdir * (EYE_PROUD + 2.0), EYE_MH[0], EYE_MH[1])
         q = S.bank_point(bank, x_face - xdir * 28.0, EYE_MH[0], EYE_MH[1])
         out.append(geo.cyl_along(p, q, EYE_TAP_D))
@@ -371,23 +366,7 @@ SKIN_T = 0.45
 
 def _common_fuzzy(shape, tools, fuzzy: float = 1e-3):
     """Multi-tool intersection (the skin harvester), fuzzy like geo.cut_fuzzy."""
-    from OCP.BRepAlgoAPI import BRepAlgoAPI_Common
-    from OCP.TopTools import TopTools_ListOfShape
-
-    args = TopTools_ListOfShape()
-    args.Append(shape.wrapped)
-    tl = TopTools_ListOfShape()
-    for t in tools:
-        tl.Append(t.wrapped)
-    op = BRepAlgoAPI_Common()
-    op.SetArguments(args)
-    op.SetTools(tl)
-    op.SetFuzzyValue(fuzzy)
-    op.SetRunParallel(True)
-    op.Build()
-    if not op.IsDone():
-        raise RuntimeError("fuzzy common failed")
-    return bd.Compound(op.Shape())
+    return geo.common_fuzzy(shape, tools, fuzzy)
 
 
 def skin_boxes(bank: int):

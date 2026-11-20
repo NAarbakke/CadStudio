@@ -1,10 +1,10 @@
-"""Build a model as a parametric FreeCAD document and check it against the cadgen STEP.
+"""Build a model as a parametric FreeCAD document and check it against the model's STEP (cad).
 
     .venv\\Scripts\\python integrations\\freecad\\freecad_build.py MODEL [--no-verify]
 
-Evaluates models/<MODEL>/src/<MODEL>.py parts() here (FreeCAD's Python has no cadgen), writes the recipes
+Evaluates models/<MODEL>/src/<MODEL>.py parts() here (FreeCAD's Python has no cad), writes the recipes
 as JSON, runs integrations/freecad/freecad_builder.py in freecadcmd, and saves
-models/<MODEL>/FreeCAD/<MODEL>.FCStd. Then each part is compared with the cadgen part like solidworks/solidworks_verify.py
+models/<MODEL>/FreeCAD/<MODEL>.FCStd. Then each part is compared with the cad part like solidworks/solidworks_verify.py
 (volume, fuzzy-boolean overlap). FreeCAD 1.x; set FREECADCMD if it is not in the default place.
 """
 import argparse
@@ -31,7 +31,7 @@ def recipes(model):
     for label, color, ops in importlib.import_module(model).parts():
         out = []
         for op in ops:
-            if op[0] == "loft":  # hand FreeCAD the exact section points cadgen lofts through
+            if op[0] == "loft":  # hand FreeCAD the exact section points build123d lofts through
                 kind, name, x, sections, n = op
                 op = (kind, name, x, [(s[0], blade_section(x, *s)) for s in sections], n)
             elif op[0] == "lathe":  # the rounded profile as lines and arcs in model coordinates
@@ -40,10 +40,10 @@ def recipes(model):
                 segs = [(s[0], *[tuple(o + z[i] * a + x[i] * r for i, o in enumerate(origin)) for a, r in s[1:]])
                         for s in round_profile(points, radius, chamfer)]
                 op = (kind, name, segs, origin, z)
-            elif op[0] == "sweep":  # the path as lines and arcs, the same ones cadgen sweeps along
+            elif op[0] == "sweep":  # the path as lines and arcs, the same ones build123d sweeps along
                 kind, name, points, dia, radius = op
                 op = (kind, name, sweep_path(points, radius), dia)
-            elif op[0] in ("hex_circle", "pin_circle"):  # the op frame cadgen places the pattern in
+            elif op[0] in ("hex_circle", "pin_circle"):  # the op frame build123d places the pattern in
                 kind, name, origin, axis, *rest = op
                 op = (kind, name, origin, *[tuple(v) for v in frame(axis)], *rest)
             out.append(op)
@@ -52,16 +52,17 @@ def recipes(model):
 
 
 def verify(model, steps):
-    from cadgen import build123d as bd
-    from cadgen import read_step
+    import build123d as bd
+    from cad import step
+    from cad.build123d import leaves
     from compare import compare
-    ref = {c.label: c for c in read_step(str(ROOT / "models" / model / "STEP" / f"{model}.step")).leaves}
+    ref = {c.label: c for c in leaves(step.read(ROOT / "models" / model / "STEP" / f"{model}.step"))}
     lofted = {n for n, _, ops in importlib.import_module(model).parts() if any(o[0] in ("loft", "duct") for o in ops)}
     ok = True
     for f in sorted(steps.glob("*.step")):
         good, v_fc, v_cad, note = compare(bd.import_step(str(f)), ref[f.stem], f.stem in lofted)
         ok &= good
-        print(f"{'OK ' if good else 'BAD'} {f.stem:24s} FreeCAD {v_fc / 1e6:9.4f} L  cadgen {v_cad / 1e6:9.4f} L  {note}", flush=True)
+        print(f"{'OK ' if good else 'BAD'} {f.stem:24s} FreeCAD {v_fc / 1e6:9.4f} L  cad {v_cad / 1e6:9.4f} L  {note}", flush=True)
     print("ALL OK" if ok else "PROBLEMS FOUND")
     return ok
 

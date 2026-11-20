@@ -1,5 +1,49 @@
 # Verification record
 
+## Migration to text-to-cad 0.11.13, 2026-11-20
+
+The text-to-cad plugin, the vendored skills (`.claude/skills/`, now the eight 0.11 skills), the example
+projects (`examples/`, upstream `models/` at v0.11.13) and the engine moved from cadgen 0.7.19 to cad 0.11.13
+(build123d 0.13 on OpenCascade 8), Windows 11. The plugin was installed with text-to-cad's own installer,
+which also installs the `cad` command. The models now build with `cad run`.
+
+Code changes: model imports and file decorators (`@glb(..., tolerance=, angle=)`, absolute mm and degrees in
+place of 0.7's relative tolerance and radians); finishes moved from `@step(materials=)` into each part
+(`lib/materials.py` `look()`: a PBR look on physics with no density, so no mass is implied);
+`from cadgen import build123d` became `import build123d`; STEP reads use `leaves(step.read(...))`;
+`integrations/compare.py` uses OCP 8's `List_TopoDS_Shape`; the tools and reports call the `cad` command
+through `tools/cadcli.py`; `tools/start_viewer.py` was rewritten for the 0.11 viewer;
+`tools/patch_cadgen_windows.py` was removed (it patched 0.7.19 internals that no longer exist).
+
+All ten models were rebuilt cold and each STEP compared with the 0.7.19 STEP built before the migration,
+part by part (occurrence path, volume by adaptive integration, bounding box, colour):
+
+| Model | Parts | Volume (L) | Result | Cold build |
+|---|---:|---:|---|---:|
+| `spacex_raptor_3` | 25 | 360.9339 | identical | 33 s |
+| `tsirkon` | 34 | 1703.7083 | identical | 22 s |
+| `spacex_raptor_2` | 33 | 366.4343 | identical | 26 s |
+| `spacex_raptor_1` | 39 | 362.6855 | identical | 38 s |
+| `naca_lewis_16in_ramjet` | 16 | 125.5139 | identical | 67 s |
+| `oreshnik` | 35 | 10966.5378 | identical | 77 s |
+| `nasa_lewis_small_turbojet` | 26 | 13.2003 | identical | 123 s |
+| `lyulka_nuclear_turbojet` | 26 | 4415.8125 | identical | about 6 min |
+| `rocketdyne_f1` | 43 | 4326.5696 | identical | 527 s |
+| `ge_e3_turbofan` | 32 | 2725.2640 | identical | 1044 s |
+
+"Identical": the same part labels and tree, each part's volume within 1e-6 relative, its bounding box within
+0.01 mm and its colour the same (0.7's reader returned linear RGB, 0.11's sRGB; compared after conversion).
+The root label is now the name given to `assemble()` (`SpaceX Raptor 3`), and the STEP names each part's finish.
+STEP bytes differ from the 0.7 exports. GLB files are 3 to 8 times smaller at the converted tolerances
+(Raptor 3 9.9 to 2.9 MB), and showed no faceting in a lit snapshot of the whole model.
+
+Also on 2026-11-20: `tools/model_check.py` on Raptor 3 (25 parts, 360.9 L, ALL OK); `tools/render_check.py`
+(all five views, with a hidden part and the XY section); `tools/start_viewer.py`; `pip check`; 11 of the 13
+project tests pass. The other two (`test_engineering_report.py`: `component_rows` called without its `module`
+argument) have failed since 994fc41 and are not caused by the migration. Not run: the FreeCAD and SolidWorks
+comparisons, `model_check.py` on the other nine models, and regeneration of the engineering reports and
+`model_fidelity.pdf` (their STEP hashes changed, so they need rebuilding).
+
 ## Tsirkon and Oreshnik fidelity upgrade, 2026-10-16
 
 Both models were rebuilt to the fidelity standard: a finish per part, rounded or chamfered turned parts,

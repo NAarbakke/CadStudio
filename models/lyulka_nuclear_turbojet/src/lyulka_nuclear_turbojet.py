@@ -1,3 +1,6 @@
+# /// script
+# dependencies = ["cad[build123d]"]  # lib/ is imported through sys.path, where `cad run` does not look
+# ///
 """OKB-165 (Lyulka) direct-cycle nuclear turbojet with an offset reactor, from a period illustration.
 
 26 parts: 24 in 5 sub-assemblies (GROUPS) plus the shaft tunnel and its steady bearings.
@@ -25,7 +28,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # models/, for the shared lib/
 
-from cadgen import glb, step, stl
+from cad import glb, step, stl
 from lib.materials import finishes, groups, recipes
 from lib.shapes import airfoil_rows, assemble, bearing, duct_stations, flange_bolts, interp, tip_radius, tube_profile
 
@@ -213,11 +216,11 @@ def parts():
     return recipes(SPEC)
 
 
-@glb(out="../GLB/lyulka_nuclear_turbojet.glb", mesh_tolerance=3e-4, mesh_angular_tolerance=0.15)
-@stl(out="../STL/lyulka_nuclear_turbojet.stl")
-@step(out="../STEP/lyulka_nuclear_turbojet.step", materials=MATERIALS)
+@glb("../GLB/lyulka_nuclear_turbojet.glb", tolerance=0.5, angle=8.6)
+@stl("../STL/lyulka_nuclear_turbojet.stl")
+@step("../STEP/lyulka_nuclear_turbojet.step")
 def lyulka_nuclear_turbojet():
-    return assemble(parts(), "lyulka_nuclear_turbojet", GROUPS)
+    return assemble(parts(), "lyulka_nuclear_turbojet", GROUPS, finishes=MATERIALS)
 
 
 if __name__ == "__main__":

@@ -13,22 +13,22 @@ From the CadStudio root. Windows (PowerShell):
 
 ```powershell
 .venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python tools\patch_cadgen_windows.py
-.venv\Scripts\python models\naca_lewis_16in_ramjet\src\naca_lewis_16in_ramjet.py
+cad run models\naca_lewis_16in_ramjet\src\naca_lewis_16in_ramjet.py
 .venv\Scripts\python reports\engineering_report.py models\naca_lewis_16in_ramjet\reports\naca_lewis_16in_ramjet.yaml
 ```
 
-Ubuntu (the engine install is blocked on Linux for now; see [Ubuntu setup](ubuntu.md)):
+Ubuntu (see [Ubuntu setup](ubuntu.md)):
 
 ```bash
 .venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python models/naca_lewis_16in_ramjet/src/naca_lewis_16in_ramjet.py
+cad run models/naca_lewis_16in_ramjet/src/naca_lewis_16in_ramjet.py
 .venv/bin/python reports/engineering_report.py models/naca_lewis_16in_ramjet/reports/naca_lewis_16in_ramjet.yaml
 ```
 
-`patch_cadgen_windows.py` is only needed on Windows.
+Renders are drawn by the `cad` command (`cad step snapshot`, `cad glb snapshot`; the cad server must be
+running), the drawings and measurements by the `cad` library in the venv.
 
-The generator can regenerate the model first with `--build`. By default it
+The generator can regenerate the model first with `--build` (`cad run` of the source). By default it
 reports the saved STEP revision. `--reuse-renders` reuses image files only when
 the STEP, source and manifest hashes match. `--output <path>.pdf` chooses a
 different final destination.
@@ -63,17 +63,17 @@ and `drawings`. Optional fields include `subtitle`, `summary`, `status`,
 `materials` and `part_materials`. Duplicate YAML keys are rejected.
 
 Renders have unique `id` filenames, a `camera` preset or `azimuth:elevation`,
-and a display preset such as `render` or `solid`. A section uses
-`mode: section` and a plane such as `section: XY`. `hide` names actual STEP
-component labels, which are resolved to CAD references before rendering.
+and a display preset such as `render` (the lit preview) or `solid`. A section uses
+`mode: section` and a plane such as `section: XY` (the clip plane normal to Z). `hide` names actual STEP
+component labels; an unknown label stops the report.
 
 A render with `source: glb` is made from the model's GLB (`models/<model>/GLB/<model>.glb`, or
 `model.glb` in the manifest) instead of the STEP: it is much faster and copes with the large engines,
 but cannot hide parts or cut sections. Use it for the exterior and plan views and keep `mode: section`
 and `hide` renders on the STEP. The STEP part listing that `hide` needs is only read when a render hides parts.
 
-Each drawing creates an ISO A-series sheet using cadgen's engineering drawing
-API. Geometry is projected from the saved STEP with hidden-line removal.
+Each drawing creates an ISO A-series sheet using cad's engineering drawing
+API (`cad.eng_drawing`). Geometry is projected from the saved STEP with hidden-line removal.
 The default layout has top, front and right views in third-angle arrangement.
 Custom `views` specify view names and their centre positions `at` in sheet mm.
 `parts` optionally selects named components; no simplified outline replaces
@@ -134,7 +134,7 @@ material evidence in the report's source and assumption notes.
 ```
 
 The generator rejects invalid geometry, unknown components/materials, invalid
-units, duplicate keys, non-finite coordinates and invalid densities. Cadgen
+units, duplicate keys, non-finite coordinates and invalid densities. cad
 checks the vector drawing document and reports annotation/layout notices.
 Page overflow is rejected rather than emitting clipped tables or paragraphs.
 Review the rendered PDF pages after changing a manifest; drawing callout

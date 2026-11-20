@@ -1,3 +1,6 @@
+# /// script
+# dependencies = ["cad[build123d]"]  # lib/ is imported through sys.path, where `cad run` does not look
+# ///
 """NACA Lewis 16-inch ram jet (altitude wind tunnel free-jet engine, 1951), 16 parts in 5 sub-assemblies.
 
 Sources (models/naca_lewis_16in_ramjet/profile/RM-E51C16_16in_ramjet_free_jet_1951.pdf):
@@ -32,7 +35,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # models/, for the shared lib/
 
-from cadgen import glb, step, stl
+from cad import glb, step, stl
 from lib.materials import finishes, groups, recipes
 from lib.shapes import assemble, flange_bolts, interp, tip_radius
 
@@ -197,11 +200,11 @@ def parts():
     return recipes(SPEC)
 
 
-@glb(out="../GLB/naca_lewis_16in_ramjet.glb", mesh_tolerance=6e-4, mesh_angular_tolerance=0.25)
-@stl(out="../STL/naca_lewis_16in_ramjet.stl")
-@step(out="../STEP/naca_lewis_16in_ramjet.step", materials=MATERIALS)
+@glb("../GLB/naca_lewis_16in_ramjet.glb", tolerance=1.0, angle=14.3)
+@stl("../STL/naca_lewis_16in_ramjet.stl")
+@step("../STEP/naca_lewis_16in_ramjet.step")
 def naca_lewis_16in_ramjet():
-    return assemble(parts(), "NACA Lewis 16-inch ramjet", GROUPS)
+    return assemble(parts(), "NACA Lewis 16-inch ramjet", GROUPS, finishes=MATERIALS)
 
 
 if __name__ == "__main__":

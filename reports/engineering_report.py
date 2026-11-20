@@ -29,6 +29,9 @@ from reportlab.pdfgen import canvas
 from reportlab.platypus import Paragraph, Table, TableStyle
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from cadcli import cad_exe, part_labels, snapshot as cad_snapshot  # noqa: E402
+
 NAVY = colors.HexColor("#142C42")
 BLUE = colors.HexColor("#087F9B")
 MUTED = colors.HexColor("#526778")
@@ -110,7 +113,7 @@ def point(values, module):
 
 
 def run(args, **kwargs):
-    print("Running " + " ".join(str(a) for a in args[2:4]), flush=True)
+    print("Running " + " ".join(str(a) for a in args[1:3]), flush=True)
     result = subprocess.run(args, cwd=ROOT, text=True, encoding="utf-8", errors="replace",
                             capture_output=True, **kwargs)
     if result.returncode:
@@ -121,33 +124,24 @@ def run(args, **kwargs):
 def render_views(cfg, step, work):
     """One PNG per manifest render. `source: glb` renders the model's GLB (fast, copes with the big engines; no
     hiding or sections); the default renders the STEP."""
-    refs = {}
-    if any(view.get("hide") for view in cfg["renders"]):
-        listed = json.loads(run([sys.executable, "-m", "cadgen.cli", "step", "snapshot",
-                                 str(step), "--mode", "list"]))
-        refs = {item["name"]: item["ref"] for item in listed}
+    labels = set(part_labels(step)) if any(view.get("hide") for view in cfg["renders"]) else set()
     outputs = {}
     for view in cfg["renders"]:
         target = work / (view["id"] + ".png")
         if view.get("source") == "glb":
             default = Path(cfg["model"]["step"]).parents[1] / "GLB" / (Path(cfg["model"]["step"]).stem + ".glb")
             glb = ROOT / cfg["model"].get("glb", default)
-            run([sys.executable, "-m", "cadgen.cli", "glb", "snapshot", str(glb), str(target),
-                 "--width", "2400", "--height", "1400", "--camera", view.get("camera", "210:20"),
-                 "--display", view.get("display", "render")])
+            cad_snapshot(glb, target, width=2400, height=1400, camera=view.get("camera", "210:20"),
+                         display=view.get("display", "render"))
             outputs[view["id"]] = target
             print(f"Rendered {view['id']} (GLB)", flush=True)
             continue
-        args = [sys.executable, "-m", "cadgen.cli", "step", "snapshot", str(step), str(target),
-                "--width", "2400", "--height", "1400", "--camera", view.get("camera", "210:20"),
-                "--display", view.get("display", "render")]
-        if view.get("mode") == "section":
-            args.extend(["--mode", "section", "--section", view.get("section", "XY")])
-        for name in view.get("hide", []):
-            if name not in refs:
-                raise ValueError(f"Unknown render part: {name}")
-            args.extend(["--hide", refs[name]])
-        run(args)
+        missing = [name for name in view.get("hide", []) if name not in labels]
+        if missing:
+            raise ValueError(f"Unknown render parts: {missing}")
+        cad_snapshot(step, target, width=2400, height=1400, camera=view.get("camera", "210:20"),
+                     display=view.get("display", "render"), hide=view.get("hide", []),
+                     section=view.get("section", "XY") if view.get("mode") == "section" else None)
         outputs[view["id"]] = target
         print(f"Rendered {view['id']}", flush=True)
     return outputs
@@ -184,9 +178,9 @@ def fit_scale(size):
 
 
 def tolerate_degenerate_edges():
-    """Projected edges shorter than the kernel tolerance come out as zero-length entities, which cadgen's drawing check
+    """Projected edges shorter than the kernel tolerance come out as zero-length entities, which cad's drawing check
     rejects. They draw nothing, so they are ignored; every other error still stops the report."""
-    from cadgen import drawing_checks
+    from cad.engine.export import dxf as drawing_checks
     original = drawing_checks.raise_on_error_findings
     if getattr(original, "tolerant", False):
         return
@@ -207,8 +201,8 @@ def make_drawings(cfg, shape, parts, module, output):
         return draw_sheets(cfg, shape, parts, module, output)
     except Exception as error:
         print(f"Projection failed ({str(error)[:80]}); probing the parts one by one", flush=True)
-    from cadgen import build123d as bd
-    from cadgen.eng_drawing import Sheet, eng_drawing
+    import build123d as bd
+    from cad.eng_drawing import Sheet, eng_drawing
 
     def projects(part):
         @eng_drawing(out=str(output.with_name("probe.pdf")))
@@ -244,8 +238,8 @@ def make_drawings(cfg, shape, parts, module, output):
 
 
 def draw_sheets(cfg, shape, parts, module, output, omitted=(), turned=()):
-    from cadgen import build123d as bd
-    from cadgen.eng_drawing import Sheet, eng_drawing
+    import build123d as bd
+    from cad.eng_drawing import Sheet, eng_drawing
     by_label = {part.label: part for part in parts}
     shown = [part for part in parts if part.label not in omitted]
 
@@ -498,11 +492,12 @@ def main():
     cfg = load_config(manifest, require_step=not args.build)
     source, step = (ROOT / cfg["model"][key] for key in ("source", "step"))
     if args.build:
-        run([sys.executable, str(source)])
+        run([cad_exe(), "run", str(source)])
     module = load_model(source)
-    from cadgen import read_step
-    shape = read_step(str(step))
-    parts = list(shape.leaves)
+    from cad import step as cad_step
+    from cad.build123d import leaves
+    shape = cad_step.read(step)
+    parts = leaves(shape)
     if not parts or not shape.is_valid or any(p.volume <= 0 for p in parts):
         raise ValueError("The saved STEP must contain valid, positive-volume components")
     fingerprints = {"STEP SHA256": digest(step), "SOURCE SHA256": digest(source), "MANIFEST SHA256": digest(manifest)}
@@ -521,7 +516,7 @@ def main():
     write_report(cfg, shape, parts, module, renders, body_pdf, fingerprints)
     assemble_pdf(body_pdf, drawing_pdf, output)
     with fitz.open(output) as document:
-        metadata = {"schema_version": 1, "model": source.stem, "cadgen_version": package_metadata.version("cadgen"),
+        metadata = {"schema_version": 1, "model": source.stem, "cad_version": package_metadata.version("cad"),
                     "hashes": fingerprints, "component_count": len(parts), "valid_geometry": True,
                     "volume_mm3": shape.volume, "page_count": document.page_count,
                     "pages_mm": [[round(p.rect.width * 25.4 / 72, 2), round(p.rect.height * 25.4 / 72, 2)] for p in document]}

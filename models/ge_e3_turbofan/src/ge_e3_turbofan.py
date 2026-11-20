@@ -1,3 +1,6 @@
+# /// script
+# dependencies = ["cad[build123d]"]  # lib/ is imported through sys.path, where `cad run` does not look
+# ///
 """GE/NASA Energy Efficient Engine (E3) flight propulsion system: two-spool, long-duct mixed-flow turbofan.
 
 Sources (see models/ge_e3_turbofan/profile/README.md):
@@ -45,7 +48,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # models/, for the shared lib/
 
-from cadgen import glb, step, stl
+from cad import glb, step, stl
 from lib.materials import finishes, groups, recipes
 from lib.shapes import airfoil_rows, assemble, bearing, flange_bolts, interp, segment, tip_radius, tube_profile
 
@@ -348,11 +351,11 @@ def parts():
     return recipes(SPEC)
 
 
-@glb(out="../GLB/ge_e3_turbofan.glb", mesh_tolerance=3e-4, mesh_angular_tolerance=0.15)
-@stl(out="../STL/ge_e3_turbofan.stl")
-@step(out="../STEP/ge_e3_turbofan.step", materials=MATERIALS)
+@glb("../GLB/ge_e3_turbofan.glb", tolerance=0.5, angle=8.6)
+@stl("../STL/ge_e3_turbofan.stl")
+@step("../STEP/ge_e3_turbofan.step")
 def ge_e3_turbofan():
-    return assemble(parts(), "ge_e3_turbofan", GROUPS)
+    return assemble(parts(), "ge_e3_turbofan", GROUPS, finishes=MATERIALS)
 
 
 if __name__ == "__main__":

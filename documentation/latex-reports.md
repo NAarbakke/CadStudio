@@ -98,7 +98,7 @@ The class is a plain `article` with a report-number title block (`\title`,
 `\subtitle`, `\documentid`, `\revision`, `\maketitle`), a running head, a
 two-column `nomenclature` list and `\tablenote{...}`. `siunitx`, `booktabs`,
 `tabularx`, `float` and `multicol` are loaded; references use the standard
-`thebibliography` and `\cite`. To append cadgen drawing sheets, add `\usepackage{pdfpages}` and
+`thebibliography` and `\cite`. To append cad drawing sheets, add `\usepackage{pdfpages}` and
 `\includepdf[pages=-,fitpaper]{drawings.pdf}` to the template.
 
 ## Verify

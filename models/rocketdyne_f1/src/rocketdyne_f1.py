@@ -1,3 +1,6 @@
+# /// script
+# dependencies = ["cad[build123d]"]  # lib/ is imported through sys.path, where `cad run` does not look
+# ///
 """Rocketdyne F-1 (Saturn V S-IC) rocket engine: thrust chamber, nozzle extension, turbopump, ducts.
 
 43 parts in 8 sub-assemblies (GROUPS) plus the injector, turbine exhaust manifold and heat exchanger.
@@ -37,8 +40,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # models/, for the shared lib/
 
-from cadgen import glb, step, stl
-from lib.materials import colour, materials
+from cad import glb, step, stl
+from lib.materials import colour, finishes
 from lib.shapes import assemble, flange_bolts, interp, segment
 
 IN = 25.4  # the sources are in inches; profiles below are written in inches and scaled once
@@ -282,7 +285,7 @@ GROUPS = {}
 for _group, _label, _finish, _ops in SPEC:
     if _group:
         GROUPS.setdefault(_group, []).append(_label)
-MATERIALS = materials({label: finish for _, label, finish, _ in SPEC})
+MATERIALS = finishes(SPEC)
 
 
 def parts():
@@ -290,11 +293,11 @@ def parts():
     return [(label, colour(finish), ops) for _, label, finish, ops in SPEC]
 
 
-@glb(out="../GLB/rocketdyne_f1.glb", mesh_tolerance=6e-4, mesh_angular_tolerance=0.25)
-@stl(out="../STL/rocketdyne_f1.stl")
-@step(out="../STEP/rocketdyne_f1.step", materials=MATERIALS)
+@glb("../GLB/rocketdyne_f1.glb", tolerance=1.0, angle=14.3)
+@stl("../STL/rocketdyne_f1.stl")
+@step("../STEP/rocketdyne_f1.step")
 def rocketdyne_f1():
-    return assemble(parts(), "rocketdyne_f1", GROUPS)
+    return assemble(parts(), "rocketdyne_f1", GROUPS, finishes=MATERIALS)
 
 
 if __name__ == "__main__":

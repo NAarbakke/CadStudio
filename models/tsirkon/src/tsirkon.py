@@ -1,3 +1,6 @@
+# /// script
+# dependencies = ["cad[build123d]"]  # lib/ is imported through sys.path, where `cad run` does not look
+# ///
 """3M22 Tsirkon (Zircon): cutaway display model, as reconstructed from open sources.
 
 34 parts in 5 sub-assemblies (launch_container, nose_section, second_stage, control_section, first_stage).
@@ -33,7 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # models/, for the shared lib/
 
-from cadgen import glb, step, stl
+from cad import glb, step, stl
 from lib.materials import finishes, groups, recipes
 from lib.rocket import motor, ogive, polar_flange, shell, skin_screws, tube
 from lib.shapes import assemble, flange_bolts, interp, tip_radius
@@ -187,11 +190,11 @@ def parts():
     return recipes(SPEC)
 
 
-@glb(out="../GLB/tsirkon.glb", mesh_tolerance=3e-4, mesh_angular_tolerance=0.15)
-@stl(out="../STL/tsirkon.stl")
-@step(out="../STEP/tsirkon.step", materials=MATERIALS)
+@glb("../GLB/tsirkon.glb", tolerance=0.5, angle=8.6)
+@stl("../STL/tsirkon.stl")
+@step("../STEP/tsirkon.step")
 def tsirkon():
-    return assemble(parts(), "3M22 Tsirkon", GROUPS)
+    return assemble(parts(), "3M22 Tsirkon", GROUPS, finishes=MATERIALS)
 
 
 if __name__ == "__main__":

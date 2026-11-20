@@ -128,7 +128,7 @@ def op_axial_pins(name, x, r, dia, length, n, angle=0):
 
 
 def op_loft(name, x, sections, n):
-    """sections: [(r, [(x, r, z) points])] precomputed by freecad_build.py (same points as cadgen)."""
+    """sections: [(r, [(x, r, z) points])] precomputed by freecad_build.py (same points as build123d)."""
     sks = []
     for i, (r, pts) in enumerate(sections):
         sk = sketch(f"{name}Section{i}", App.Placement(V(0, r, 0), App.Rotation(V(1, 0, 0), 90)))  # local (x, y) = global (X, Z)
@@ -168,7 +168,7 @@ def op_fins(name, pts, thick, n, angle=0):
 
 
 def op_pipe(name, pts, dia):
-    """Part::Cylinder per segment + Part::Sphere per elbow, fused (same primitives as cadgen)."""
+    """Part::Cylinder per segment + Part::Sphere per elbow, fused (same primitives as build123d)."""
     objs = []
     for i, (a, b) in enumerate(zip(pts, pts[1:])):
         a, b = V(*a), V(*b)
@@ -195,7 +195,7 @@ def op_sweep(name, segs, dia):
 
 def op_lathe(name, segs, origin, axis):
     """segs: [("line", p, q) | ("arc", p, mid, q)] in model coordinates, precomputed by freecad_build.py
-    (the rounded profile cadgen revolves). A fixed Part::Feature: edit the radius in the model source."""
+    (the rounded profile build123d revolves). A fixed Part::Feature: edit the radius in the model source."""
     edges = [Part.LineSegment(V(*s[1]), V(*s[2])).toShape() if s[0] == "line"
              else Part.Arc(V(*s[1]), V(*s[2]), V(*s[3])).toShape() for s in segs]
     feature = add("Part::Feature", name)

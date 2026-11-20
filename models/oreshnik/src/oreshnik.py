@@ -1,3 +1,6 @@
+# /// script
+# dependencies = ["cad[build123d]"]  # lib/ is imported through sys.path, where `cad run` does not look
+# ///
 """Oreshnik IRBM: cutaway display model, as reconstructed from open sources.
 
 Sources (models/oreshnik/profile/, see its README.md):
@@ -51,7 +54,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # models/, for the shared lib/
 
-from cadgen import glb, step, stl
+from cad import glb, step, stl
 from lib.materials import finishes, groups, recipes
 from lib.rocket import dome, motor, polar_flange, shell, skin_screws, smooth, tube
 from lib.shapes import assemble, flange_bolts, interp
@@ -293,11 +296,11 @@ def parts():
     return recipes(SPEC)
 
 
-@glb(out="../GLB/oreshnik.glb", mesh_tolerance=6e-4, mesh_angular_tolerance=0.25)
-@stl(out="../STL/oreshnik.stl")
-@step(out="../STEP/oreshnik.step", materials=MATERIALS)
+@glb("../GLB/oreshnik.glb", tolerance=1.0, angle=14.3)
+@stl("../STL/oreshnik.stl")
+@step("../STEP/oreshnik.step")
 def oreshnik():
-    return assemble(parts(), "oreshnik", GROUPS)
+    return assemble(parts(), "oreshnik", GROUPS, finishes=MATERIALS)
 
 
 if __name__ == "__main__":

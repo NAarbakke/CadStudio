@@ -30,7 +30,7 @@ from __future__ import annotations
 
 import math
 
-from cadgen import build123d as bd
+import build123d as bd
 
 from lib import castings as C
 from lib import fasteners as F
@@ -347,24 +347,23 @@ def case():
     _INFO["case_rear_fillets"] = (got_r, got_f)
     bead = outline_slab(body_sdfs(0.7), (0.0, -20.0), 303.4, 304.6, s=0.1)
     # drive towers: one per mounted accessory, rising from the base face to the pads
-    # (kept as separate solids: fusing them into the base crashes OCCT 7.9 on Windows with heap corruption)
-    towers = {}
+    towers = []
     for name, fn, c, _, _ in MOUNTS:
         if name == "oil_pump":
             continue
         tw = outline_slab(fn(3.0 + TOWER_GROW), c, Y_BASE - 2.0, Y_B1, s=0.25, n=144)
         tw, _ = C.safe_fillet(tw, _edges_at_y(tw, Y_B1), 4.5, min_r=1.0)
-        towers[name] = tw
+        towers.append(tw)
     ox, oz, ohx, ohz, orr = OIL_TOWER
     otw = outline_slab([sd_rbox(*OIL_TOWER)], (ox, oz), Y_B0 + 1.0, Y_B1, s=0.3, n=144)
     otw, _ = C.safe_fillet(otw, _edges_at_y(otw, Y_B1), 4.5, min_r=1.0)
-    towers["oil_pump"] = otw
+    towers.append(otw)
     # lifting-eye boss on top
     eye_boss = bd.Pos(0, 293.0, 150.0) * bd.Box(46.0, 42.0, 34.0, align=(bd.Align.CENTER, bd.Align.MIN, bd.Align.MIN))
     ee = [e for e in eye_boss.edges() if abs(e.tangent_at(0.5).Z) > 0.99]
     eye_boss, _ = C.safe_fillet(eye_boss, ee, 8.0, min_r=2.0)
     # machined pad bosses (flange + 3 mm), 7 mm proud of the rear face
-    pads = {name: outline_slab(fn(3.0), c, Y_B1 - 1.0, Y_PAD, s=0.25, n=144) for name, fn, c, _, _ in MOUNTS}
+    pads = [outline_slab(fn(3.0), c, Y_B1 - 1.0, Y_PAD, s=0.25, n=144) for _, fn, c, _, _ in MOUNTS]
     # cast stiffening ribs on the rear face, pad to pad
     ribs = []
     for a in RIB_ANG:
@@ -381,13 +380,9 @@ def case():
     # staged fuses: each stage is one multi-operand boolean (fuse_all falls back pairwise if unsound)
     body = _one(C.fuse_all([rear, bead, eye_boss] + ribs + bosses))
     _INFO["t_fuse_base"] = round(time.time() - t0)
-    body = _one(C.fuse_all([body, front]))
-    # each drive tower carries its pad; trimmed to the base so the solids touch without overlapping
-    tw_parts = {}
-    for name, tw in towers.items():
-        tw = _one(C.fuse_all([tw, pads[name]]))
-        tw_parts[name] = _one(C.cut_all(tw, [rear]))
+    body = _one(C.fuse_all([body] + towers))
     _INFO["t_fuse_towers"] = round(time.time() - t0)
+    body = _one(C.fuse_all([body, front] + pads))
     _INFO["t_case_fuse"] = round(time.time() - t0)
     # holes
     tools = []
@@ -396,8 +391,8 @@ def case():
         tools.append(_yhole(x, z, Y_FACE - 1.0, Y_FL + 1.0, 9.0))
     for name, _, _, d, _ in MOUNTS:
         tap = TAP8 if d == 8.0 else TAP6
-        holes = [_yhole(x, z, Y_PAD - 13.0, Y_PAD + 1.0, tap) for (x, z) in mount_studs()[name]]
-        tw_parts[name] = _one(C.cut_all(tw_parts[name], holes))
+        for (x, z) in mount_studs()[name]:
+            tools.append(_yhole(x, z, Y_PAD - 13.0, Y_PAD + 1.0, tap))
     tools.append(_cyl((0, EYE_HOLE_Y, 164.0), (0, EYE_HOLE_Y, 185.0), TAP10))
     for x, z in case_bolt_points():
         tools.append(_yhole(x, z, BOSS_Y[1] - 18.0, BOSS_Y[1] + 1.0, TAP6))
@@ -411,7 +406,7 @@ def case():
     tools.append(bd.Pos(0, 314.0, RAIL_Z) * bd.Box(400.0, 120.0, 60.0, align=(bd.Align.CENTER, bd.Align.CENTER, bd.Align.MAX)))
     body = _one(C.cut_all(body, tools))
     _INFO["t_case"] = round(time.time() - t0)
-    return body, tw_parts
+    return body
 
 
 def _near_pad(e):
@@ -936,10 +931,7 @@ def build() -> list:
     CS, MA, MB, FA, SW, BR, CU, SP, GK = (P.CASE_SILVER, P.MACHINED_ALU, P.MAGNETO_BLACK, P.FASTENER,
                                           P.SAFETY_WIRE, P.BRASS, P.COPPER, P.STEEL_POLISHED, P.GASKET)
     parts = []
-    case_body, tower_parts = case()
-    parts.append(_st(case_body, "accessory:case", CS))
-    for name, tw in tower_parts.items():
-        parts.append(_st(tw, f"accessory:{name}_tower", CS))
+    parts.append(_st(case(), "accessory:case", CS))
     _INFO["t_case_total"] = round(time.time() - t0)
     studs = mount_studs()
     stud8 = {}

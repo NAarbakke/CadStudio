@@ -11,36 +11,31 @@ object's bounding box in pixels (x0,y0,x1,y1), nose/front at x0; the model is fi
 length, so the score measures shape, not scale. Models are Y-up (as in SolidWorks).
 """
 import argparse
-import json
 import pathlib
-import subprocess
-import sys
 
 from PIL import Image, ImageChops, ImageDraw
 
+from cadcli import part_labels, snapshot as cad_snapshot
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-VIEWS = [("iso", ["--camera", "210:20"]), ("rear 3/4", ["--camera", "30:20"]), ("side", ["--camera", "0:90"]),
-         ("top", ["--camera", "0:0"]), ("section (XY)", ["--mode", "section", "--camera", "0:90"])]
+VIEWS = [("iso", {"camera": "210:20"}), ("rear 3/4", {"camera": "30:20"}), ("side", {"camera": "0:90"}),
+         ("top", {"camera": "0:0"}), ("section (XY)", {"camera": "0:90", "section": "XY"})]
 
 
-def snapshot(step, out, args, size=(1600, 1000)):
-    cmd = [sys.executable, "-m", "cadgen.cli", "step", "snapshot", str(step.resolve()), str(out.resolve()),
-           "--width", str(size[0]), "--height", str(size[1]), *args]
-    subprocess.run(cmd, cwd=ROOT / "models", check=True, capture_output=True)
+def snapshot(step, out, view, hide=(), size=(1600, 1000)):
+    cad_snapshot(step, out, width=size[0], height=size[1], hide=hide, **view)
     return Image.open(out).convert("RGB")
 
 
-def hide_args(step, names):
-    """--hide flags for part labels (the snapshot CLI wants occurrence refs such as #o1.1)."""
+def checked_hide(step, names):
+    """Part labels to hide (cad 0.11 takes labels as refs), refused when the model has no such part."""
     if not names:
         return []
-    cmd = [sys.executable, "-m", "cadgen.cli", "step", "snapshot", str(step.resolve()), "--mode", "list"]
-    occ = json.loads(subprocess.run(cmd, cwd=ROOT / "models", check=True, capture_output=True, text=True).stdout)
-    refs = {o["name"]: o["ref"] for o in occ}
-    missing = [n for n in names if n not in refs]
+    labels = part_labels(step)
+    missing = [n for n in names if n not in labels]
     if missing:
-        raise SystemExit(f"unknown parts {missing}; available: {sorted(refs)}")
-    return [flag for n in names for flag in ("--hide", refs[n])]
+        raise SystemExit(f"unknown parts {missing}; available: {labels}")
+    return names
 
 
 def mask(img, box=None, tol=40):
@@ -121,10 +116,10 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     name = args.step.stem
 
-    hide = hide_args(args.step, [n for n in args.hide.split(",") if n])
+    hide = checked_hide(args.step, [n for n in args.hide.split(",") if n])
     tiles = []
     for label, view_args in VIEWS:
-        img = snapshot(args.step, out_dir / f"{name}_{label.split()[0]}.png", view_args + hide)
+        img = snapshot(args.step, out_dir / f"{name}_{label.split()[0]}.png", view_args, hide)
         img.thumbnail((800, 500))
         tile = Image.new("RGB", (800, 530), "white")
         tile.paste(img, (0, 30))
@@ -139,7 +134,7 @@ def main():
 
     if args.ref:
         box = tuple(int(v) for v in args.ref_box.split(",")) if args.ref_box else None
-        side = snapshot(args.step, out_dir / f"{name}_side_wide.png", ["--camera", "0:90", *hide], size=(3200, 900))
+        side = snapshot(args.step, out_dir / f"{name}_side_wide.png", {"camera": "0:90"}, hide, size=(3200, 900))
         ref = Image.open(args.ref).convert("RGB")
         ref = ref.crop(box) if box else ref
         ref = ref.rotate(args.ref_rotate, expand=True) if args.ref_rotate else ref

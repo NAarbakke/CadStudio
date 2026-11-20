@@ -1,5 +1,5 @@
 """Geometry check shared by the native-CAD builders: is a part rebuilt in SolidWorks/FreeCAD the same
-solid as the cadgen part? Compares volume, and volume of the overlap, so a misplaced or flipped
+solid as the cad part? Compares volume, and volume of the overlap, so a misplaced or flipped
 feature fails even when its volume is right.
 """
 import random
@@ -10,11 +10,11 @@ from OCP.BRepGProp import BRepGProp
 from OCP.GProp import GProp_GProps
 from OCP.gp import gp_Pnt
 from OCP.TopAbs import TopAbs_IN
-from OCP.TopTools import TopTools_ListOfShape
+from OCP.collections import List_TopoDS_Shape
 
 TOLERANCE = 0.001  # 0.1 %; a 7° misplaced pin ring in the turbojet liner already costs 0.7 % overlap
 # Lofts: sections are identical, but each kernel interpolates the surface between them its own way
-# (fan blade, 8 stations, ruled in cadgen: one blade 0.006 % volume, slices within 0.5 %, 1.8 % near the tip).
+# (fan blade, 8 stations, ruled in build123d: one blade 0.006 % volume, slices within 0.5 %, 1.8 % near the tip).
 LOFT_TOLERANCE = 0.002
 
 
@@ -27,7 +27,7 @@ def volume(shape, eps=1e-6):
 
 def common_volume(a, b, fuzz=1e-3):
     """Volume of a ∩ b. Fuzzy boolean: the two solids share almost every face, which plain booleans get wrong."""
-    op, args, tools = BRepAlgoAPI_Common(), TopTools_ListOfShape(), TopTools_ListOfShape()
+    op, args, tools = BRepAlgoAPI_Common(), List_TopoDS_Shape(), List_TopoDS_Shape()
     args.Append(a.wrapped)
     tools.Append(b.wrapped)
     op.SetArguments(args)
@@ -56,7 +56,7 @@ def sampled_iou(a, b, n=600, seed=1):
 
 
 def compare(native, cad, lofted):
-    """(good, v_native, v_cad, note) for a native CAD part against its cadgen part."""
+    """(good, v_native, v_cad, note) for a native CAD part against its cad part."""
     v_native, v_cad = volume(native), volume(cad)
     v_common = common_volume(native, cad)
     tolerance = LOFT_TOLERANCE if lofted else TOLERANCE

@@ -10,6 +10,10 @@ counted as well, and its exports rendered where they have been built under WORK/
 what the latest refinement pass (LATEST) changed.
 Renders, the corner figure and the check results come from the saved exports, so build the models
 first. --tex-only skips the LaTeX compile; --no-render leaves out the CAD images.
+
+The baseline and previous commits are cadgen 0.7 code: they are built with cadgen 0.7.19 through uvx
+(CADGEN_07), and their recipes are counted with a stand-in `cadgen` module (legacy_cadgen), since counting
+builds nothing. The current models build on cad 0.11 (`cad run`).
 """
 from __future__ import annotations
 
@@ -30,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "models"))
 from latex_report import GREY, INK, TEXT_WIDTH_IN, build, plot_style, save_figure
+from cadcli import part_labels, snapshot as cad_snapshot
 from model_check import check
 
 BASELINE = "173555b"   # the commit before the upgrade
@@ -124,10 +129,34 @@ def run(args, cwd=ROOT):
     return result.stdout
 
 
+# A 0.7 tree (a baseline or the previous commit) is built with the cadgen it was written for.
+CADGEN_07 = ["uvx", "--no-config", "--managed-python", "--python", "3.13", "--from", "cadgen==0.7.19", "python"]
+
+
+def legacy_cadgen():
+    """A stand-in for 0.7's `cadgen` while a 0.7 source is imported to count its recipes: its build123d proxy is
+    build123d, its file decorators leave the function as it is, srgb passes the colour through."""
+    import types
+    import build123d
+    module = types.ModuleType("cadgen")
+    module.build123d = build123d
+
+    def decorator(*args, **kwargs):
+        return lambda function: function
+    for name in ("step", "glb", "stl", "threemf", "dxf"):
+        setattr(module, name, decorator)
+    module.srgb = lambda colour: colour
+    return module
+
+
 def load(source, name):
     """Import a model source file under its own module name (the baseline and current sources share stems)."""
     for cached in [m for m in sys.modules if m == "lib" or m.startswith("lib.")]:
         del sys.modules[cached]   # each tree brings its own lib/
+    if "from cadgen import" in source.read_text(encoding="utf-8"):
+        sys.modules["cadgen"] = legacy_cadgen()
+    else:
+        sys.modules.pop("cadgen", None)
     sys.path.insert(0, str(source.parent))
     try:
         spec = importlib.util.spec_from_file_location(name, source)
@@ -146,9 +175,16 @@ def source_stats(module):
         "parts": len(parts), "operations": len(ops),
         "fasteners": sum(op[7] for op in ops if op[0] == "hex_circle"),
         "rounded": sum(op[0] == "lathe" for op in ops),
-        "finishes": len(getattr(module, "MATERIALS", {}).get("definitions", {})),
+        "finishes": finish_count(getattr(module, "MATERIALS", {})),
         "groups": len(getattr(module, "GROUPS", {})),
     }
+
+
+def finish_count(materials):
+    """Distinct finishes: 0.7's `materials=` dict ({"definitions": ...}), or the {part label: finish} map since 0.11."""
+    if "definitions" in materials:
+        return len(materials["definitions"])
+    return len(set(materials.values()))
 
 
 def cached(path, newer_than, make):
@@ -162,8 +198,9 @@ def cached(path, newer_than, make):
 
 
 def faces(step):
-    from cadgen import read_step
-    return sum(len(c.faces()) for c in read_step(str(step)).leaves)
+    from cad import step as cad_step
+    from cad.build123d import leaves
+    return sum(len(c.faces()) for c in leaves(cad_step.read(step)))
 
 
 def extract(commit, paths, tree):
@@ -188,7 +225,7 @@ def baseline(model):
             extract(commit, ["models/lib", f"models/{model}/src"], root.parent)
         if not step.is_file():
             print(f"Building {model} at {commit} for comparison", flush=True)
-            run([sys.executable, source], cwd=root.parent)
+            run([*CADGEN_07, source], cwd=root.parent)
     else:
         step, glb = OLD / "STEP" / f"{model}.step", OLD / "GLB" / f"{model}.glb"
         source = OLD / "src" / f"{model}.py"
@@ -198,7 +235,7 @@ def baseline(model):
         subprocess.run(["tar", "-x", "-C", str(OLD.parent)], input=archive.stdout, check=True)
     if not step.is_file():
         print(f"Building {model} at {BASELINE} for comparison", flush=True)
-        run([sys.executable, "-c", f"import sys; sys.path.insert(0, '.'); import {model} as m; m.{model}()"], cwd=source.parent)
+        run([*CADGEN_07, "-c", f"import sys; sys.path.insert(0, '.'); import {model} as m; m.{model}()"], cwd=source.parent)
 
     def measure():
         return {**source_stats(load(source, f"baseline_{model}")), "faces": faces(step),
@@ -209,7 +246,7 @@ def baseline(model):
 
 def previous(model, commit):
     """Recipe statistics of the model at `commit`, the state before the latest pass, and its exports where they
-    have been built (run models/<model>/src/<model>.py inside WORK/previous_<commit>)."""
+    have been built (run models/<model>/src/<model>.py inside WORK/previous_<commit> with CADGEN_07)."""
     root = WORK / f"previous_{commit}" / "models"
     source = root / model / "src" / f"{model}.py"
     if not source.is_file():
@@ -237,10 +274,9 @@ def current(model):
 
 
 def snapshot(step, target, camera, display="solid", size=(2400, 1500)):
-    """Render a saved STEP unless the image is already newer than it."""
+    """Render a saved STEP unless the image is already newer than it ("render" is the lit preview)."""
     if not target.is_file() or target.stat().st_mtime < step.stat().st_mtime:
-        run([sys.executable, "-m", "cadgen.cli", "step", "snapshot", step, target, "--camera", camera,
-             "--display", display, "--width", size[0], "--height", size[1]], cwd=step.parent)
+        cad_snapshot(step, target, camera=camera, display=display, width=size[0], height=size[1])
     return target.name
 
 
@@ -248,23 +284,16 @@ def cutaway(step, target, hide, size=(2400, 1100)):
     """Render a saved STEP in the default display with the named parts hidden (those it has), unless the image
     is already newer than it."""
     if not target.is_file() or target.stat().st_mtime < step.stat().st_mtime:
-        listed = json.loads(run([sys.executable, "-m", "cadgen.cli", "step", "snapshot", step, "--mode", "list"],
-                                cwd=step.parent))
-        refs = {item["name"]: item["ref"] for item in listed}
-        args = [sys.executable, "-m", "cadgen.cli", "step", "snapshot", step, target, "--camera", VIEW,
-                "--display", "solid", "--width", size[0], "--height", size[1]]
-        for name in hide:
-            if name in refs:
-                args += ["--hide", refs[name]]
-        run(args, cwd=step.parent)
+        labels = set(part_labels(step))
+        cad_snapshot(step, target, camera=VIEW, display="solid", width=size[0], height=size[1],
+                     hide=[name for name in hide if name in labels])
     return target.name
 
 
 def glb_snapshot(glb, target, camera, size=(2400, 1500)):
     """Render a saved GLB (fast, display only) unless the image is already newer than it."""
     if not target.is_file() or target.stat().st_mtime < glb.stat().st_mtime:
-        run([sys.executable, "-m", "cadgen.cli", "glb", "snapshot", glb, target, "--camera", camera,
-             "--display", "render", "--width", size[0], "--height", size[1]], cwd=glb.parent)
+        cad_snapshot(glb, target, camera=camera, display="render", width=size[0], height=size[1])
     return target.name
 
 
@@ -369,8 +398,9 @@ def main():
         row["previous"].pop("glb", None)
         row["changes"] = LATEST.get(row["model"], [])
 
-    from cadgen import read_step
-    leaves = list(read_step(str(ROOT / "models" / PILOT / "STEP" / f"{PILOT}.step")).leaves)
+    from cad import step as cad_step
+    from cad.build123d import leaves as placed_leaves
+    leaves = placed_leaves(cad_step.read(ROOT / "models" / PILOT / "STEP" / f"{PILOT}.step"))
     fastener_faces = sum(len(c.faces()) for c in leaves if by_label[c.label][0] == "fastener")
 
     mesh = re.search(r"mesh_tolerance=([\d.e-]+), mesh_angular_tolerance=([\d.]+)",

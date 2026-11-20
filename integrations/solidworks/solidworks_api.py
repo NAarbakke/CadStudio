@@ -493,7 +493,7 @@ class PartBuilder:
     def loft(self, name, x, sections, n):
         """n blades lofted through closed-spline sections [(r, chord, thick, twist°)] on radial planes.
 
-        Section points come from blade_section() in models/lib/shapes.py, the same points cadgen lofts.
+        Section points come from blade_section() in models/lib/shapes.py, the same points build123d lofts.
         """
         from lib.shapes import blade_section  # models/ is on sys.path (see solidworks_build.py)
         self.axis()

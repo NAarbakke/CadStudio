@@ -48,9 +48,10 @@ def separate(a, b):
 
 def check(step, tolerance=1.0):
     """{"parts", "faces", "volume_l", "envelope_mm", "invalid", "pairs_tested", "intersecting", "cleared"} for a STEP file."""
-    from cadgen import read_step
+    from cad import step as cad_step
+    from cad.build123d import leaves as placed_leaves
     from compare import common_volume, volume
-    leaves = list(read_step(str(step)).leaves)
+    leaves = placed_leaves(cad_step.read(step))
     volumes = {c.label: volume(c) for c in leaves}
     # before the booleans below: a fuzzy boolean can raise a shape's tolerance in place and fail it afterwards
     invalid = [c.label for c in leaves if not c.is_valid or volumes[c.label] <= 0]

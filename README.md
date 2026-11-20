@@ -1,7 +1,7 @@
 # CadStudio
 
 Parametric CAD models written as Python code (build123d on the OpenCascade kernel, via the
-[text-to-cad](https://github.com/earthtojake/text-to-cad) `cadgen` package), exported to STEP / STL / GLB
+[text-to-cad](https://github.com/earthtojake/text-to-cad) `cad` package), exported to STEP / STL / GLB
 and pushed into SolidWorks, Fusion or Onshape.
 
 | Model | Source script | What it is | Basis |
@@ -29,7 +29,8 @@ Requires Python 3.11+ (tested on 3.13, Windows 11).
 Commands are shown in Windows PowerShell. On Ubuntu, use `.venv/bin/python` in place of
 `.venv\Scripts\python` and forward slashes in paths. See [Ubuntu setup](documentation/ubuntu.md) for what does and does not work there.
 
-The engine and bundled CAD Viewer are pinned to text-to-cad/cadgen 0.7.19.
+The CAD engine and viewer are text-to-cad 0.11.13 (the `cad` command and its server; migrated from
+cadgen 0.7.19 on 2026-11-20, see [verification](documentation/verification.md)).
 Model dimensions and geometry recipes currently live in Python; see
 [model specification format](documentation/model-specs.md) for the proposed YAML data
 format, material/mass handling and cache-aware migration approach.
@@ -51,34 +52,37 @@ Reports with equations, plots and numbered tables can be typeset with LaTeX inst
 ```
 
 ```powershell
+irm https://www.texttocad.dev/install.ps1 | iex       # the `cad` command and the text-to-cad plugin, in every agent app
+cad doctor                                           # the installation, the CAD kernel and the server
 python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python tools\patch_cadgen_windows.py     # keep background workers hidden on Windows
-.venv\Scripts\python -m playwright install chromium   # used for snapshot renders
-.venv\Scripts\python -m cadgen.cli doctor <path-to-installed-cad-skill>   # checks cadgen + OpenCascade kernel
+.venv\Scripts\python -m pip install -r requirements.txt   # cad (library), integrations, reports, tests
 ```
 
-On Ubuntu, see [Ubuntu setup](documentation/ubuntu.md). The pinned engine does not install on Linux yet.
+`cad` builds the models in its own environment and serves the viewer; `.venv` is for the tools,
+integrations, reports and tests, which import the `cad` library (pinned to the same release) directly.
+On Ubuntu, see [Ubuntu setup](documentation/ubuntu.md).
 
 ## Build
 
-One script per model is the single source of truth. Running it writes every declared format together:
+One script per model is the single source of truth. Running it with `cad run` builds it in the cad server
+(`cad server start` first) and writes every declared format together:
 
 ```powershell
-.venv\Scripts\python models\ge_e3_turbofan\src\ge_e3_turbofan.py    # -> STEP/, STL/, GLB/ beside its src/ (~15 min)
-.venv\Scripts\python models\nasa_lewis_small_turbojet\src\nasa_lewis_small_turbojet.py
-.venv\Scripts\python models\naca_lewis_16in_ramjet\src\naca_lewis_16in_ramjet.py
-.venv\Scripts\python models\lyulka_nuclear_turbojet\src\lyulka_nuclear_turbojet.py
-.venv\Scripts\python models\tsirkon\src\tsirkon.py
-.venv\Scripts\python models\oreshnik\src\oreshnik.py
-.venv\Scripts\python models\rocketdyne_f1\src\rocketdyne_f1.py
-.venv\Scripts\python models\spacex_raptor_1\src\spacex_raptor_1.py
-.venv\Scripts\python models\spacex_raptor_2\src\spacex_raptor_2.py
-.venv\Scripts\python models\spacex_raptor_3\src\spacex_raptor_3.py
+cad run models\ge_e3_turbofan\src\ge_e3_turbofan.py    # -> STEP/, STL/, GLB/ beside its src/ (~15 min cold)
+cad run models\nasa_lewis_small_turbojet\src\nasa_lewis_small_turbojet.py
+cad run models\naca_lewis_16in_ramjet\src\naca_lewis_16in_ramjet.py
+cad run models\lyulka_nuclear_turbojet\src\lyulka_nuclear_turbojet.py
+cad run models\tsirkon\src\tsirkon.py
+cad run models\oreshnik\src\oreshnik.py
+cad run models\rocketdyne_f1\src\rocketdyne_f1.py
+cad run models\spacex_raptor_1\src\spacex_raptor_1.py
+cad run models\spacex_raptor_2\src\spacex_raptor_2.py
+cad run models\spacex_raptor_3\src\spacex_raptor_3.py
 ```
 
-Outputs are cached by cadgen and only rebuilt when the script (or `models/lib/`) changes; add
-`--force` to rebuild anyway. Generated files are git-ignored; rebuild them after cloning.
+The server keeps every kernel operation, so a rerun replays what an edit did not reach (a rerun with no
+change takes under a second); `CAD_ENGINE_MEMO=0 cad run ...` rebuilds without replay. Each run prints the
+model's page in the viewer (`view:`). Generated files are git-ignored; rebuild them after cloning.
 
 ```
 models/
@@ -92,17 +96,17 @@ models/
     profile/        gitignored reference material (source reports, digitized figures, notes)
 reports/          report generators: engineering_report.py, latex_report.py, cadstudio.cls, model_fidelity
 integrations/     solidworks/ (native builder, editor, verify, STEP import), freecad/, fusion/, onshape/
-examples/         text-to-cad example projects (upstream, MIT), source-only until built
+examples/         text-to-cad 0.11.13 example projects (upstream `models/`, MIT), source-only until built
 ```
 
-`examples/` holds the text-to-cad example projects (`f1`, `f14d`, `hypercar`, `falcon_heavy`, `tendon_hand`
-and others; MIT, see `examples/LICENSE-text-to-cad`), catalogued in `examples/README.md`. They have the same
-folder shape with their own `src/lib/` and are source-only until built: run a project's `src/*.py` to
-generate its exports. The viewer launcher serves `models/` only.
+`examples/` holds the text-to-cad example projects (`f1`, `f14d`, `hypercar`, `falcon_heavy`, `tendon_hand`,
+`galatea`, `electronics`, `mujoco` and others; MIT, see `examples/LICENSE-text-to-cad`), copied from upstream's
+`models/` at v0.11.13 and catalogued in `examples/README.md` (which calls the folder `models/`). They are
+source-only until built: `cad run` a project's script. The viewer launcher serves `models/` only.
 
 Tunable dimensions sit as constants and tables at the top of each script (gas-path radii, stage
 positions, blade counts, clearances). Each script's `parts()` returns one recipe per part: a list
-of named ops (revolve, offset revolve, offset ring, spline, cut, blade ring, pins, loft, duct, fins, pipe, sweep; see `lib/shapes.py`; missile helpers: shells, ogives, solid motors in `lib/rocket.py`). cadgen builds the
+of named ops (revolve, offset revolve, offset ring, spline, cut, blade ring, pins, loft, duct, fins, pipe, sweep; see `lib/shapes.py`; missile helpers: shells, ogives, solid motors in `lib/rocket.py`). build123d (through cad) builds the
 STEP/STL/GLB from the recipes and `integrations/solidworks/solidworks_build.py` builds the same recipes as native
 SolidWorks features. Blade rows come from `stage()`, which sizes tips and roots so flat blade
 corners never cut into the casing.
@@ -113,7 +117,8 @@ Every model should read as built hardware, not as a diagram of primitives. A new
 is expected to have:
 
 - **Finishes, not function colours.** Each part takes a named finish from `lib/materials.py` (base
-  colour, roughness, metalness), and the model passes `materials=` to `@step`. Keep base colours mid
+  colour, roughness, metalness), and the model passes `finishes=MATERIALS` to `assemble()`, which gives
+  each part the finish's look as its material (`look()`: a PBR look on physics with no density). Keep base colours mid
   to light and metalness moderate (about 0.35 to 0.6): near 1 the Render display turns large
   surfaces almost black. Finishes are display properties and assign no alloy, density or mass.
 - **Rounded or chamfered edges.** Use the `lathe` op in place of `revolve` for flanges, housings and
@@ -134,9 +139,10 @@ Check the saved STEP after every build. Every part must be a valid solid and no 
 ```
 
 Where the model builds in FreeCAD, run `integrations\freecad\freecad_build.py <model>` as well; that
-comparison has caught a part the kernel silently dropped. Review a snapshot in the Render display
-with the floor moved off the axis (`--display '{"mode":"render","floor":{"placement":"lowest"}}'`).
-`lathe`, `hex_circle`, `pin_circle` and `sweep` (a round duct with real bends) build in cadgen and FreeCAD; the SolidWorks builder does not
+comparison has caught a part the kernel silently dropped. Review a lit snapshot
+(`cad glb snapshot models\<model>\GLB\<model>.glb tmp\look.png --preview`); `cad model interference <id>`
+(the id a run prints) measures every part pair exactly.
+`lathe`, `hex_circle`, `pin_circle` and `sweep` (a round duct with real bends) build in build123d and FreeCAD; the SolidWorks builder does not
 have them, so bring such a model into SolidWorks with `solidworks_import.py`.
 
 `reports\model_fidelity.py` writes `models/model_fidelity.pdf`, which measures each model
@@ -146,27 +152,28 @@ profiles, finishes, file sizes, check results). Status: all ten models meet the 
 parts, 574 fasteners), ramjet (16, 240), small turbojet (26, 174), turbofan (32, 804), nuclear turbojet
 (26, 600), Tsirkon (34, 112), Oreshnik (35, 352) and Raptor 1, 2 and 3 (39, 33 and 25 parts; 304, 192
 and 88 fasteners). Only the F-1, Tsirkon, Oreshnik and Raptor 2 still build natively in FreeCAD; the
-others use cadgen-only ops (`blades`, `bearing`, `helix`, `pin_row`, `box`, ...). All use `lathe` and
+others use build123d-only ops (`blades`, `bearing`, `helix`, `pin_row`, `box`, ...). All use `lathe` and
 bolt-circle ops, so `solidworks_build.py` stops at them.
 
 ## View
 
-- **CAD Viewer** (bundled with cadgen, runs locally in the browser):
+- **CAD Viewer** (text-to-cad's, served by the cad server, in the browser):
   ```powershell
   .venv\Scripts\python tools\start_viewer.py --open
   .venv\Scripts\python tools\start_viewer.py ge_e3_turbofan --open
   ```
-  The launcher serves
-  `models/`, starts or reuses a background viewer, verifies its root and prints
-  the actual URL. Ports can change; use that URL. Expand **STEP** in the file
-  panel and select a model. Opens STEP, STL and GLB; STEP supports topology
-  selection and measurement. See [viewer operation and troubleshooting](documentation/viewer.md).
+  The launcher starts the cad server if it is not running, registers the
+  model's export (STEP by default, `--format GLB` or `STL`) and prints its page,
+  which follows the file as builds rewrite it. Ports can change; use that URL.
+  A `cad run` also prints a page of the model itself (`view:`), which updates on
+  every run. STEP supports topology selection and measurement. See [viewer operation and troubleshooting](documentation/viewer.md).
   Settings provide clipping/sections and display presets.
 - **PyVista** (desktop window, local OpenGL):
   ```powershell
   .venv\Scripts\python -c "import pyvista as pv; p = pv.Plotter(); p.import_gltf('models/ge_e3_turbofan/GLB/ge_e3_turbofan.glb'); p.show()"
   ```
-- **Snapshot to PNG**: `cd models; ..\.venv\Scripts\python -m cadgen.cli step snapshot nasa_lewis_small_turbojet/STEP/nasa_lewis_small_turbojet.step ../tmp/view.png [--mode section] [--camera 200:15]`
+- **Snapshot to PNG**: `cad step snapshot models\nasa_lewis_small_turbojet\STEP\nasa_lewis_small_turbojet.step tmp\view.png [--camera 200:15] [--display '{"mode":"solid","clip":{"axis":"z"}}'] [--preview]`
+  (`tools/cadcli.py` maps 0.7's `--mode section`, `--hide` and `render` options for the tools and reports)
 
 See [local installation and update notes](documentation/local-installation.md) for the
 engine and viewer locations. For a full export-access check:
@@ -217,7 +224,7 @@ No MCP server is needed; plain Python + pywin32 talks to SolidWorks directly.
 # build a model as native parts + assembly -> models/<model>/SolidWorks/
 .venv\Scripts\python integrations\solidworks\solidworks_build.py MODEL [--parts fan nacelle]   # MODEL = folder name in models/
 
-# check the native parts against the cadgen STEP (needs models/<model>/STEP/<model>.step)
+# check the native parts against the model's STEP (needs models/<model>/STEP/<model>.step)
 .venv\Scripts\python integrations\solidworks\solidworks_verify.py ge_e3_turbofan
 
 # inspect and edit any .SLDPRT/.SLDASM (rebuilds, refuses to save on rebuild errors)
@@ -234,7 +241,7 @@ No MCP server is needed; plain Python + pywin32 talks to SolidWorks directly.
 - Blade sections sit on reference planes (hidden) and are fixed geometry; change span and count
   by dimension/global, change airfoil shape in the Python recipe.
 - Free-standing rows (stator vanes) are body patterns; rows on a disk are feature patterns.
-- `solidworks_verify.py` exports each part to STEP and compares it with the cadgen part: volume and the
+- `solidworks_verify.py` exports each part to STEP and compares it with the cad part: volume and the
   overlap volume (fuzzy boolean), plus rebuild errors and fully defined sketches. Tolerance 0.1 %,
   0.2 % for lofted parts (see Known issues). When the overlap boolean fails (nothing or a partial overlap
   from cone tips, many nearly coincident faces or differently placed seams) it falls back to classifying
@@ -248,13 +255,13 @@ No MCP server is needed; plain Python + pywin32 talks to SolidWorks directly.
 ## Native parametric FreeCAD
 
 `integrations/freecad/freecad_build.py` builds the same recipes as a parametric FreeCAD document
-(`models/<model>/FreeCAD/<model>.FCStd`, git-ignored) and checks every part against the cadgen STEP:
+(`models/<model>/FreeCAD/<model>.FCStd`, git-ignored) and checks every part against the model's STEP:
 
 ```powershell
 .venv\Scripts\python integrations\freecad\freecad_build.py tsirkon          # add --no-verify to skip the check
 ```
 
-- The venv evaluates the model's `parts()` into JSON (FreeCAD's own Python has no cadgen), then
+- The venv evaluates the model's `parts()` into JSON (FreeCAD's own Python has no cad), then
   `freecadcmd` runs `integrations/freecad/freecad_builder.py`. Default FreeCAD path is
   `%LOCALAPPDATA%\Programs\FreeCAD 1.1\bin\freecadcmd.exe`; override with `FREECADCMD`.
 - Part workbench features, editable in FreeCAD: revolve and fin profiles are fully constrained
@@ -328,8 +335,9 @@ Checks run with `read_step` on the saved STEP files (rerun with the snippet belo
   blades, so it is checked by volume and radial slices instead).
 
 ```python
-from cadgen import read_step
-parts = {c.label: c for c in read_step("models/nasa_lewis_small_turbojet/STEP/nasa_lewis_small_turbojet.step").leaves}
+from cad import step
+from cad.build123d import leaves
+parts = {c.label: c for c in leaves(step.read("models/nasa_lewis_small_turbojet/STEP/nasa_lewis_small_turbojet.step"))}
 print(parts["rotor"].distance_to(parts["compressor_casing"]))   # clearance, mm
 print(parts["rotor"] & parts["compressor_casing"])              # None = no interference
 ```
@@ -339,17 +347,12 @@ confirm a zero with the intersection check above.
 
 ## Known issues
 
-- **Console windows on Windows**: cadgen's background build daemon starts worker processes that each
-  open a console window. Local fix: `CREATE_NO_WINDOW` added to the four `subprocess.Popen` calls in
-  `.venv/Lib/site-packages/cadgen/daemon/{pool,executors,artifacts,housekeeping}.py`.
-  Run `.venv\Scripts\python tools\patch_cadgen_windows.py` after reinstalling cadgen;
-  the helper validates the 0.7.19 launch sites and preserves this local fix.
 - The turbofan build takes ~15 min and its STEP is ~80 MB (≈3,300 airfoil solids at the design counts).
 - **Twisted lofts**: a loft between two ellipses has no defined start point, so with twist the
   kernels pair the wrong points (OpenCascade pinched the old fan blades to ~0.9 L, SolidWorks
   bulged them). Blade sections are now closed splines through matched points (`blade_section()`),
   eight stations root to tip. The sections are identical in both kernels, but OpenCascade's smooth
-  loft overshoots ~12 % next to the end sections, so cadgen lofts ruled (straight between stations);
+  loft overshoots ~12 % next to the end sections, so the recipe lofts ruled (straight between stations);
   that matches SolidWorks' smooth loft to 0.006 % in blade volume, slices within 0.5 % (1.8 % near
   the tip).
 - **Volumes of spline solids**: build123d's `.volume` is ~10 % off on the lofted fan (132.9 vs
@@ -357,12 +360,12 @@ confirm a zero with the intersection check above.
 - **SolidWorks loft from an on-axis circle**: SOLIDWORKS 2026 refuses to loft from a full circle
   centred on the engine axis when the next section moves off-axis (1 mm off works). `solidworks_api`
   draws on-axis duct stations as two semicircles; arcs everywhere breaks other stations instead.
-- Plain booleans between two nearly identical solids (e.g. SolidWorks export vs cadgen part) can
+- Plain booleans between two nearly identical solids (e.g. SolidWorks export vs cad part) can
   return nothing; use a fuzzy boolean (`common_volume()` in `integrations/compare.py`). Even the fuzzy one
   fails on some very thin lofted vanes (turbojet stators), which `compare()` then reports as partial overlap.
 - FreeCAD's MultiFuse silently leaves a `Part::Torus` unfused when the torus seam lies on a
   `Part::Revolution` seam (both in the XY plane); `op_torus` turns the torus seam 45° about the axis
   (same solid). Found on the ramjet cooling coil, where 60 rings came out as separate solids.
 - The `pipe` op (F-1 ducts, ramjet fuel bars) and `fins` with an `angle` (ramjet connecting gutters) build in
-  cadgen and FreeCAD only; `solidworks_build.py` stops at them, so bring the F-1 and the ramjet into
+  build123d and FreeCAD only; `solidworks_build.py` stops at them, so bring the F-1 and the ramjet into
   SolidWorks with `solidworks_import.py`.

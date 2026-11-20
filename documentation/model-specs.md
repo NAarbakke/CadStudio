@@ -19,7 +19,7 @@ Place future specifications in `models/specs/<model>.yaml`. Store named,
 independent dimensions and measured profile tables there. Keep interpolation,
 trigonometry, unit conversion, geometry operations and calculated dimensions
 in Python. Do not embed executable Python expressions or CAD operation recipes
-in YAML. Both cadgen and the native integrations must consume the same parsed
+in YAML. Both the cad build and the native integrations must consume the same parsed
 specification through the model's geometry factories.
 
 Use explicit units, references and evidence status for each physical quantity.
@@ -82,7 +82,7 @@ Cadgen 0.7.10 tracks files opened by a model automatically; an explicit
 invalidate the build when migrating a model.
 Pass the validated values into ordinary Python factories; avoid mutable global
 configuration. The native integrations can use the same loader outside a
-cadgen build.
+cad build.
 
 ```python
 from pathlib import Path

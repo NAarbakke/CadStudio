@@ -1,3 +1,6 @@
+# /// script
+# dependencies = ["cad[build123d]"]  # lib/ is imported through sys.path, where `cad run` does not look
+# ///
 """SpaceX Raptor 1 (2019-21) sea-level engine: full-flow staged combustion methane/oxygen engine.
 
 The first flight generation, shown with its gimbal mount plate and block on a thrust frame, bolted flange
@@ -29,7 +32,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # models/, for the shared lib/
 
-from cadgen import glb, step, stl
+from cad import glb, step, stl
 from lib.materials import finishes, groups, recipes
 from lib.raptor import spec, top_gimbal
 from lib.shapes import assemble
@@ -53,11 +56,11 @@ def parts():
     return recipes(SPEC)
 
 
-@glb(out="../GLB/spacex_raptor_1.glb", mesh_tolerance=6e-4, mesh_angular_tolerance=0.25)
-@stl(out="../STL/spacex_raptor_1.stl")
-@step(out="../STEP/spacex_raptor_1.step", materials=MATERIALS)
+@glb("../GLB/spacex_raptor_1.glb", tolerance=1.0, angle=14.3)
+@stl("../STL/spacex_raptor_1.stl")
+@step("../STEP/spacex_raptor_1.step")
 def spacex_raptor_1():
-    return assemble(parts(), "SpaceX Raptor 1", GROUPS)
+    return assemble(parts(), "SpaceX Raptor 1", GROUPS, finishes=MATERIALS)
 
 
 if __name__ == "__main__":

@@ -23,7 +23,7 @@
   \VAR{pilot.before.parts} parts in a flat list, \VAR{pilot.after.fasteners} fasteners where it had
   none, \VAR{pilot.after.rounded} profiles with rounded or chamfered corners, and
   \VAR{pilot.after.finishes} named finishes. No two parts intersect, and every part rebuilt in
-  FreeCAD from the same recipes matches the cadgen part.
+  FreeCAD from the same recipes matches the cad part.
   \BLOCK{if pending}
   \VAR{upgraded|length} of \VAR{rows|length} models have been upgraded at this revision.
   \BLOCK{else}
@@ -148,8 +148,8 @@ the pilot model is measured in section~\ref{sec:results} against the model as it
 Each part previously carried one flat colour and no surface properties, so the viewer's Render
 display and the GLB export showed every part as matt plastic. Parts are now assigned a named
 finish from one palette, \code{models/lib/materials.py}, which sets base colour, roughness and
-metalness (table~\ref{tab:finishes}). The model declares the assignment once and cadgen writes it
-to the STEP sidecar and into the GLB materials.
+metalness (table~\ref{tab:finishes}). The model declares the assignment once; each part carries its
+finish as its material (a look with no density), which the STEP names and the GLB draws.
 
 Two rules came out of the first renders. Base colours are kept mid to light, because the dark
 greys used before hid the form of the nozzle. Metalness is kept moderate, because with values
@@ -291,7 +291,7 @@ must be a valid solid of positive volume, and every pair of parts whose bounding
 intersected with a fuzzy boolean and must share no more than
 \qty{\VAR{"%.0f"|format(pilot.after.check.tolerance_mm3)}}{\milli\metre\cubed}.
 Table~\ref{tab:checks} gives the results. Where a FreeCAD comparison is listed, the model was
-rebuilt in FreeCAD from the same recipes and each part compared with the cadgen part by volume and
+rebuilt in FreeCAD from the same recipes and each part compared with the cad part by volume and
 overlap.
 
 \begin{table}[!htb]
@@ -362,9 +362,9 @@ Table~\ref{tab:models} lists all models against their state before the upgrade: 
     shows base colours with plain shading.
   \item The models lie along the $x$ axis through the origin, so the Render display's floor at
     $z = 0$ cuts through them. The renders here place the floor at the lowest point of the model.
-  \item The operations of the upgrade build in cadgen and FreeCAD; the SolidWorks builder does not
+  \item The operations of the upgrade build in build123d and FreeCAD; the SolidWorks builder does not
     have them. The operations of the latest pass (blade rows, bearings, mixer, helix, pin rows, boxes,
-    hex bosses) build in cadgen only, so of the \VAR{rows|length} models only
+    hex bosses) build in build123d only, so of the \VAR{rows|length} models only
     \BLOCK{for row in native_freecad}\VAR{row.title}\VAR{", " if loop.revindex > 2 else (" and " if loop.revindex == 2 else "")}\BLOCK{endfor}
     still build natively in FreeCAD.
 \end{itemize}

@@ -1,7 +1,7 @@
 """Shared factories for axisymmetric engine models. Axis = +X, profiles are (x, r) in mm.
 
 Parts are described as recipes: a list of ops applied in order (each op is added, "cut" removes).
-build() turns a recipe into a cadgen solid; integrations/solidworks/solidworks_api.py PartBuilder.build() turns the
+build() turns a recipe into a build123d solid; integrations/solidworks/solidworks_api.py PartBuilder.build() turns the
 same recipe into native SolidWorks features, so both outputs come from one set of numbers.
 
     ("revolve", name, points)                               closed (x, r) polygon revolved about X
@@ -17,9 +17,9 @@ same recipe into native SolidWorks features, so both outputs come from one set o
     ("offset_ring", name, points, axis_y, n)                n copies of an offset_revolve around X (e.g. a ring of cones)
     ("fins", name, points, thick, n, angle=0)               n flat fins: (x, r) planform polygon, thickness thick, first fin at +Y
     ("pipe", name, points, dia)                             solid round pipe along a 3D polyline [(x, y, z)], spherical elbows
-                                                            (cadgen and FreeCAD only; the SolidWorks builder raises)
+                                                            (build123d and FreeCAD only; the SolidWorks builder raises)
     ("sweep", name, points, dia, radius)                    solid round duct along a 3D polyline whose corners are arcs of
-                                                            `radius` (see sweep_path); cadgen and FreeCAD only
+                                                            `radius` (see sweep_path); build123d and FreeCAD only
     ("lathe", name, points, radius, origin=(0, 0, 0), axis=(1, 0, 0), chamfer=False)
                                                             closed (a, r) polygon revolved about any axis through origin,
                                                             a along the axis; corners rounded to `radius` (see round_profile),
@@ -28,7 +28,7 @@ same recipe into native SolidWorks features, so both outputs come from one set o
                                                             n hex prisms (nuts, bolt heads) on a circle of radius r about the
                                                             axis, each along the axis and centred on the plane through origin
     ("pin_circle", name, origin, axis, r, dia, length, n, angle=0)   the same with round pins (studs)
-                                                            (these three: cadgen and FreeCAD only)
+                                                            (these three: build123d and FreeCAD only)
 
     ("blades", name, x, sections, n, angle=0)               n cambered blades ruled through double-circular-arc sections
                                                             [(r, chord, thick, stagger°, camber°)] (see dca_section)
@@ -37,18 +37,18 @@ same recipe into native SolidWorks features, so both outputs come from one set o
     ("ball_circle", name, origin, axis, r, dia, n, angle=0) n balls on a circle about the axis (bearing balls)
     ("mixer", name, x0, x1, r0, crest, valley, n, wall)     lobed (daisy) mixer shell: a circle of radius r0 at x0 ruled to an
                                                             n-lobe contour between radii valley and crest at x1
-                                                            (these five: cadgen only)
+                                                            (these five: build123d only)
     ("helix", name, x0, x1, r, tube_r, turns)               round tube wound about X from x0 to x1 on radius r (a coil);
-                                                            both ends at +Z; cadgen only
-    ("pin_row", name, start, step, n, axis, dia, length)    n cylinders along `axis`, centred on start + i * step; cadgen only
+                                                            both ends at +Z; build123d only
+    ("pin_row", name, start, step, n, axis, dia, length)    n cylinders along `axis`, centred on start + i * step; build123d only
     ("cut_<op>", name, ...)                                 any op above removed from everything before it instead of added
-                                                            (e.g. cut_pins for radial holes, cut_ring for slots); cadgen only
+                                                            (e.g. cut_pins for radial holes, cut_ring for slots); build123d only
 
 `name` becomes the SolidWorks feature name; `angle` rotates the whole ring about X (degrees).
 """
 from math import acos, cos, pi, radians, sin, sqrt, tan
 
-from cadgen import build123d as bd
+import build123d as bd
 
 
 def revolved(points, spline=False):
@@ -418,7 +418,7 @@ def exact_volume(shape, eps=1e-6):
 
 
 def build(ops):
-    """cadgen solid from a recipe (see module docstring)."""
+    """build123d solid from a recipe (see module docstring)."""
     part = bd.Part()
     for kind, name, *args in ops:
         if kind == "cut":
@@ -435,23 +435,27 @@ def build(ops):
     return part
 
 
-def labelled(shape, label, color):
-    from cadgen import srgb
+def labelled(shape, label, color, finish=None):
+    """Label the part and give it its finish (lib/materials.py look()), or a plain sRGB hex colour."""
     shape.label = label
-    shape.color = srgb(color)
+    if finish is not None:
+        from lib.materials import look
+        shape.material = look(finish)
+    shape.color = color
     return shape
 
 
-def assemble(parts, label, groups=None):
+def assemble(parts, label, groups=None, finishes=None):
     """Compound of labelled parts from [(label, color, ops), ...].
 
     `groups` {group label: [part labels]} nests those parts under a sub-assembly, placed where its
-    first part stands in the list; parts in no group stay at the top level.
+    first part stands in the list; parts in no group stay at the top level. `finishes` {part label:
+    finish id} gives each part its finish's look (lib/materials.py); parts without one get `color` alone.
     """
     owner = {name: group for group, names in (groups or {}).items() for name in names}
     children, nested = [], {}
     for name, color, ops in parts:
-        shape, group = labelled(build(ops), name, color), owner.get(name)
+        shape, group = labelled(build(ops), name, color, (finishes or {}).get(name)), owner.get(name)
         if group is None:
             children.append(shape)
         elif group in nested:

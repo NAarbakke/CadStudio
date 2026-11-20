@@ -1,3 +1,6 @@
+# /// script
+# dependencies = ["cad[build123d]"]  # lib/ is imported through sys.path, where `cad run` does not look
+# ///
 """NASA Lewis small expendable turbojet (1976-77), from its design report and published cross-section.
 
 Sources (models/nasa_lewis_small_turbojet/profile/README.md):
@@ -33,7 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # models/, for the shared lib/
 
-from cadgen import glb, step, stl
+from cad import glb, step, stl
 from lib.materials import finishes, groups, recipes
 from lib.rocket import shell
 from lib.shapes import assemble, bearing, flange_bolts, interp, tip_radius, x_half
@@ -222,11 +225,11 @@ def parts():
     return recipes(SPEC)
 
 
-@glb(out="../GLB/nasa_lewis_small_turbojet.glb", mesh_tolerance=3e-4, mesh_angular_tolerance=0.15)
-@stl(out="../STL/nasa_lewis_small_turbojet.stl")
-@step(out="../STEP/nasa_lewis_small_turbojet.step", materials=MATERIALS)
+@glb("../GLB/nasa_lewis_small_turbojet.glb", tolerance=0.5, angle=8.6)
+@stl("../STL/nasa_lewis_small_turbojet.stl")
+@step("../STEP/nasa_lewis_small_turbojet.step")
 def nasa_lewis_small_turbojet():
-    return assemble(parts(), "nasa_lewis_small_turbojet", GROUPS)
+    return assemble(parts(), "nasa_lewis_small_turbojet", GROUPS, finishes=MATERIALS)
 
 
 if __name__ == "__main__":

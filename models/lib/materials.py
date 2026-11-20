@@ -4,7 +4,12 @@ These are visual finishes for the viewer's Render display and for GLB export (ba
 metalness). Metalness is kept moderate: near 1 the default Render lighting turns large surfaces almost
 black. They are not physical material assignments: no alloy, density or mass is implied
 (documentation/model-specs.md). Colours are kept mid to light so shape stays readable with plain shading too.
+
+`look(finish)` gives a finish as the native material build123d parts carry (cad 0.11): a bd_materials
+`FinishedMaterial` whose physics is an empty `SolidMaterial` (no density, so no part gets a mass) and whose
+appearance is a scalar PBR look, as cad itself upgrades a 0.7 document's appearance-only materials.
 """
+from dataclasses import MISSING, fields
 
 FINISHES = {
     "machined_steel": {"name": "Machined steel", "baseColor": "#C3C7CC", "roughness": 0.38, "metalness": 0.55},
@@ -39,16 +44,22 @@ def colour(finish):
     return FINISHES[finish]["baseColor"]
 
 
-def materials(assigned):
-    """`materials=` value for the cadgen decorators from {part label: finish id}."""
-    used = sorted(set(assigned.values()))
-    return {"definitions": {f: FINISHES[f] for f in used},
-            "assignments": [{"targets": [f"#{label}" for label, g in assigned.items() if g == f], "material": f}
-                            for f in used]}
+def look(finish):
+    """The finish as a native material: a scalar PBR look on physics with no values (no density, no mass)."""
+    from bd_materials import FinishedMaterial
+    from bd_materials.core import SolidMaterial
+    from threejs_materials import PbrProperties
+
+    f = FINISHES[finish]
+    values = {field.name: field.default if field.default is not MISSING else "" if field.name == "hardness_scale" else None
+              for field in fields(SolidMaterial)}
+    values.update(name=f["name"], density=None)
+    pbr = PbrProperties.create(f["name"], color=f["baseColor"], metalness=f["metalness"], roughness=f["roughness"])
+    return FinishedMaterial(SolidMaterial(**values), pbr=pbr)
 
 
 # A model lists its parts as [(sub-assembly or None, part label, finish, ops)]; these turn that list into
-# what assemble(), the native CAD builders and the cadgen decorators take.
+# what assemble() and the native CAD builders take.
 def recipes(spec):
     """[(label, colour, ops)]"""
     return [(label, colour(finish), ops) for _, label, finish, ops in spec]
@@ -64,5 +75,5 @@ def groups(spec):
 
 
 def finishes(spec):
-    """`materials=` value for the cadgen decorators."""
-    return materials({label: finish for _, label, finish, _ in spec})
+    """{part label: finish id}, for assemble()."""
+    return {label: finish for _, label, finish, _ in spec}
