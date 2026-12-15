@@ -2,7 +2,8 @@
 
 Parametric CAD models written as Python code (build123d on the OpenCascade kernel, via the
 [text-to-cad](https://github.com/earthtojake/text-to-cad) `cad` package), exported to STEP / STL / GLB
-and pushed into SolidWorks, Fusion or Onshape.
+and pushed into SolidWorks, Fusion or Onshape. [Blender](documentation/blender.md) turns the GLBs
+into editable scenes with named parts, material finishes and studio lighting.
 
 | Model | Source script | What it is | Basis |
 |---|---|---|---|
@@ -21,6 +22,12 @@ All engine models are display/study models: the envelope and flowpath follow the
 (flat, elliptical or double-circular-arc sections) and internal structure are simplified. Blade counts are the published design
 counts for the turbojet and turbofan and assumed for the nuclear turbojet. The three Raptor models share one layout: their overall size is from published figures and their main proportions from photographs, the rest is assumed. Units are mm (the F-1 and ramjet
 are written in inches, as their sources are, and scaled once); the engine axis is +X.
+
+Five more models come from SystemsAnalysisTool, ported to build123d scripts in the same layout: `models/ss_27`,
+`models/burevestnik`, `models/goldfish_x12` and `models/goldfish_x12_autonomous` (both from `models/lib/goldfish.py`)
+and `models/razorbill_farm_drone`, which reads its committed SolidWorks export in `source/` and adds finishes. The
+first four are exterior-only display models. They are not yet held to the [fidelity standard](#model-fidelity-standard):
+no FreeCAD build, engineering report or fidelity figures.
 
 ## Setup
 
@@ -90,12 +97,13 @@ models/
   <model>/
     src/            the model script, <model>.py (edit this)
     STEP/ STL/ GLB/ generated exports
+    Blender/        generated scene and optional PNG preview (blender_build.py)
     FreeCAD/        generated: <model>.FCStd (freecad_build.py)
     SolidWorks/     generated: native parts (solidworks_build.py), imported/ (solidworks_import.py)
     reports/        report definition (.yaml), LaTeX report script and template; generated PDFs
     profile/        gitignored reference material (source reports, digitized figures, notes)
 reports/          report generators: engineering_report.py, latex_report.py, cadstudio.cls, model_fidelity
-integrations/     solidworks/ (native builder, editor, verify, STEP import), freecad/, fusion/, onshape/
+integrations/     solidworks/ (native builder, editor, verify, STEP import), freecad/, fusion/, onshape/, blender/
 examples/         text-to-cad 0.11.13 example projects (upstream `models/`, MIT), source-only until built
 ```
 
@@ -181,6 +189,22 @@ engine and viewer locations. For a full export-access check:
 ```powershell
 .venv\Scripts\python tools\start_viewer.py --check-all
 ```
+
+## Blender
+
+After building the model, run the following from the project root with Blender 5.2 installed.
+
+```powershell
+.venv\Scripts\python integrations\blender\blender_build.py ge_e3_turbofan --view quarter --draft
+```
+
+Open `models/ge_e3_turbofan/Blender/ge_e3_turbofan.blend` to edit the scene. The PNG beside it
+is a half-size preview. See the [Blender workflow](documentation/blender.md) for batch imports,
+other camera angles and full-size renders.
+
+The [local comparison gallery](documentation/fidelity.html) shows the eight revised
+scenes, their original renders and the engine reference images. Use `--weathered`
+for editable surface textures in a new scene.
 
 ## CAD platform integrations
 

@@ -38,10 +38,12 @@ Assumed, not taken from the sources:
     ±20 mm), liner dilution holes, the plug wall thickness;
   - the nacelle contour between the Table I dimensions (elliptical lip and forebody, boat-tail), the stations
     where its four sections meet, their skin thickness, the separate lip skin and bevelled joint lines, the
-    pylon stub outline (Figure 20 shows a pylon; its size here is nominal), and the finishes (lib/materials.py).
+    pylon stub outline, the access panel and its circular recess. Figure 20 shows the silhouette
+    and panel location. The sweep, taper, panel dimensions and relief depths are visual estimates.
+    Finishes are from lib/materials.py.
 Fasteners are a nut and stud end standing on a face; no holes are cut.
 """
-from math import cos, radians
+from math import cos, radians, sin
 
 import sys
 from pathlib import Path
@@ -141,9 +143,36 @@ def nacelle_lip():
 
 
 def pylon():
-    """Pylon stub on top of the nacelle (Figure 20): a slab trimmed to the nacelle's outer surface."""
-    return [("fins", "Pylon", [(-900, 1000), (-250, 1560), (3400, 1560), (4200, 820), (4200, 600), (-900, 600)], 280, 1),
+    """Swept pylon with a narrow leading fairing, following the silhouette in Figure 20."""
+    outline = (bezier((-1120, 1210), (-810, 1365), (300, 1560), 12)
+               + [(3400, 1560), (4200, 820), (4200, 600), (-1120, 600)])
+    # In plan view the two cheeks broaden from the front to the parallel stub.
+    cheek = [(-1140, 12), (-600, 84), (220, 140), (220, 185), (-1140, 185)]
+    return [("fins", "Pylon", outline, 280, 1),
+            ("cut_fins", "FairingTaper", cheek, 3400, 2, 90),
             ("cut", "PylonNacelleTrim", NAC_OUTER + [(NAC_EXIT[0], 0), (-1590, 0)])]
+
+
+def frame_cowl():
+    """Trace the single lower-side panel from Figure 20 on the curved outer skin."""
+    ops = nacelle_section("FanFrameCowl", *NAC_JOINTS[1:3])
+    left, right = 365, 820
+    top, bottom = 96, 116
+
+    def on_skin(x, angle):
+        return (x, NAC_MAX_R * cos(radians(angle)), NAC_MAX_R * sin(radians(angle)))
+
+    # Start and finish on the straight run. Splitting the arcs limits the chord
+    # error to less than 0.4 mm on this 14 mm skin.
+    half = (left + right) / 2
+    path = ([on_skin(half, top)]
+            + [on_skin(right, a) for a in range(top, bottom + 1, 2)]
+            + [on_skin(left, a) for a in range(bottom, top - 1, -2)]
+            + [on_skin(half, top)])
+    ops += [("cut_sweep", "AccessPanelSeam", path, 14, 38),
+            ("cut_pins", "LatchRecess", half, NAC_MAX_R - 8, NAC_MAX_R + 1, 63, 1, 100),
+            ("pins", "LatchFace", half, NAC_MAX_R - 9, NAC_MAX_R - 1, 42, 1, 100)]
+    return ops
 
 
 def fan():
@@ -288,7 +317,7 @@ def spec():
     return [
         ("nacelle", "inlet_lip", "polished_alloy", nacelle_lip()),
         ("nacelle", "inlet", "paint_grey", nacelle_section("Inlet", *NAC_JOINTS[0:2])),
-        ("nacelle", "fan_frame_cowl", "composite", nacelle_section("FanFrameCowl", *NAC_JOINTS[1:3])),
+        ("nacelle", "fan_frame_cowl", "composite", frame_cowl()),
         ("nacelle", "reverser", "paint_grey", nacelle_section("Reverser", *NAC_JOINTS[2:4])),
         ("nacelle", "tailpipe", "nozzle_alloy", nacelle_section("Tailpipe", NAC_JOINTS[3], NAC_EXIT[0])),
         ("nacelle", "pylon", "paint_grey", pylon()),

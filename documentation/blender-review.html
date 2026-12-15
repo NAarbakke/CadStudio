@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CadStudio · Blender review</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; background: #f6f5f0; color: #192830; font: 16px/1.55 system-ui,sans-serif }
+  main { max-width: 1210px; padding: 2rem 5% 4rem; margin: auto }
+  header, nav, .links { display: flex; flex-wrap: wrap; align-items: baseline; gap: 1.2rem }
+  header { justify-content: space-between; padding-bottom: 1rem; border-bottom: 2px solid }
+  span, small { font: 600 .78rem/1.5 ui-monospace,Consolas,monospace; letter-spacing: .1em; text-transform: uppercase }
+  small { color: #9a4520 }
+  h1 { font-size: clamp(2.5rem,6vw,4.7rem); letter-spacing: -.055em; line-height: 1.05; margin: 2.4rem 0 1rem }
+  h2 { font-size: 1.7rem; letter-spacing: -.03em; margin: 2.75rem 0 1rem }
+  h3 { font-size: 1.25rem; margin: .3rem 0 .4rem; letter-spacing: -.02em }
+  a { font-size: .9rem; font-weight: 600; color: #165864; text-underline-offset: .24rem }
+  a:hover, a:focus-visible { color: #ac4c22 }
+  p { margin: 0 0 1rem; max-width: 74ch; color: #41555d }
+  section { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2.35rem 1.5rem }
+  article { display: flex; flex-direction: column; break-inside: avoid }
+  .still { display: block; background: #1b2632; margin-bottom: 1rem; color: white }
+  img { width: 100%; aspect-ratio: 16/9; object-fit: contain; display: block; color: white }
+  .links { margin-top: auto }
+  footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid #bac1bf }
+  @media(max-width: 720px) { section { grid-template-columns: 1fr } }
+</style>
+</head>
+<body>
+<main>
+<header><span>CadStudio &nbsp; / &nbsp; Blender 5.2</span>
+<nav><a href="fidelity.html">Compare revisions</a><a href="#engines">Engines</a><a href="#exteriors">Exterior views</a></nav></header>
+<h1>Eight models in Blender</h1>
+<p>Use the CAD source for dimensions and part geometry. Use Blender to judge how the shape, finishes and lighting read together. Each view fits its own frame, so the images use different scales.</p>
+<p>Select an image to see the full preview. Each scene also opens in Blender for editing.</p>
+<h2 id="engines">Engines</h2>
+<section>
+<article>
+  <a class="still" href="../models/nasa_lewis_small_turbojet/Blender/nasa_lewis_small_turbojet.png"><img src="../models/nasa_lewis_small_turbojet/Blender/nasa_lewis_small_turbojet.png" alt="NASA Lewis · Small turbojet studio preview"></a>
+  <small>01 &nbsp; / &nbsp; Studio</small>
+  <h3>NASA Lewis · Small turbojet</h3>
+  <p>The fasteners catch the light, but the dark rectangular housing above them has very sharp edges. I’d soften those edges in the display mesh and give the cast housing a finer surface texture than the polished rings.</p>
+  <div class="links"><a href="../models/nasa_lewis_small_turbojet/Blender/nasa_lewis_small_turbojet.blend">Blender scene</a><a href="../models/nasa_lewis_small_turbojet/Blender/nasa_lewis_small_turbojet.png">PNG preview</a></div>
+</article>
+<article>
+  <a class="still" href="../models/ge_e3_turbofan/Blender/ge_e3_turbofan.png"><img src="../models/ge_e3_turbofan/Blender/ge_e3_turbofan.png" alt="GE E3 · Turbofan studio preview"></a>
+  <small>02 &nbsp; / &nbsp; Front three-quarter</small>
+  <h3>GE E3 · Turbofan</h3>
+  <p>The side view mostly showed broad bands of colour. Moving the camera closer to the centreline brings the fan into view. Next I’d give the fan a soft frontal reflection and soften the hard transition at the top of the cowling.</p>
+  <div class="links"><a href="../models/ge_e3_turbofan/Blender/ge_e3_turbofan.blend">Blender scene</a><a href="../models/ge_e3_turbofan/Blender/ge_e3_turbofan.png">PNG preview</a></div>
+</article>
+<article>
+  <a class="still" href="../models/lyulka_nuclear_turbojet/Blender/lyulka_nuclear_turbojet.png"><img src="../models/lyulka_nuclear_turbojet/Blender/lyulka_nuclear_turbojet.png" alt="Lyulka · Turbojet concept studio preview"></a>
+  <small>03 &nbsp; / &nbsp; Studio</small>
+  <h3>Lyulka · Turbojet concept</h3>
+  <p>The green finish makes the raised section easy to read. The dark lower span nearly disappears against its shadow. I’d add a low, narrow reflection along that edge and keep the concept label visible when presenting it.</p>
+  <div class="links"><a href="../models/lyulka_nuclear_turbojet/Blender/lyulka_nuclear_turbojet.blend">Blender scene</a><a href="../models/lyulka_nuclear_turbojet/Blender/lyulka_nuclear_turbojet.png">PNG preview</a></div>
+</article>
+<article>
+  <a class="still" href="../models/naca_lewis_16in_ramjet/Blender/naca_lewis_16in_ramjet.png"><img src="../models/naca_lewis_16in_ramjet/Blender/naca_lewis_16in_ramjet.png" alt="NACA Lewis · 16-inch ramjet studio preview"></a>
+  <small>04 &nbsp; / &nbsp; Studio</small>
+  <h3>NACA Lewis · 16-inch ramjet</h3>
+  <p>The copper windings already give this model a distinct silhouette. At thumbnail size the highlights merge into stripes. I’d keep the current framing and use a full-resolution render for close viewing.</p>
+  <div class="links"><a href="../models/naca_lewis_16in_ramjet/Blender/naca_lewis_16in_ramjet.blend">Blender scene</a><a href="../models/naca_lewis_16in_ramjet/Blender/naca_lewis_16in_ramjet.png">PNG preview</a></div>
+</article>
+</section>
+<h2 id="exteriors">Exterior views</h2>
+<section>
+<article>
+  <a class="still" href="../models/burevestnik/Blender/burevestnik.png"><img src="../models/burevestnik/Blender/burevestnik.png" alt="Burevestnik studio preview"></a>
+  <small>05 &nbsp; / &nbsp; Studio</small>
+  <h3>Burevestnik</h3>
+  <p>The red paint reads well against slate, but the strongest reflection washes the top surface toward pink. I’d soften that reflection before changing the colour of the paint.</p>
+  <div class="links"><a href="../models/burevestnik/Blender/burevestnik.blend">Blender scene</a><a href="../models/burevestnik/Blender/burevestnik.png">PNG preview</a></div>
+</article>
+<article>
+  <a class="still" href="../models/ss_27/Blender/ss_27.png"><img src="../models/ss_27/Blender/ss_27.png" alt="SS-27 studio preview"></a>
+  <small>06 &nbsp; / &nbsp; Portrait</small>
+  <h3>SS-27</h3>
+  <p>In a wide frame the upright model occupied a thin strip down the middle. Portrait framing gives it more space on screen. I’d use a lighter backdrop for small thumbnails to keep the olive silhouette clear.</p>
+  <div class="links"><a href="../models/ss_27/Blender/ss_27.blend">Blender scene</a><a href="../models/ss_27/Blender/ss_27.png">PNG preview</a></div>
+</article>
+<article>
+  <a class="still" href="../models/oreshnik/Blender/oreshnik.png"><img src="../models/oreshnik/Blender/oreshnik.png" alt="Oreshnik studio preview"></a>
+  <small>07 &nbsp; / &nbsp; Studio</small>
+  <h3>Oreshnik</h3>
+  <p>The light grey and tan areas are easy to distinguish. The large pale area looks flat near the centre. I’d move the long reflection off-centre to make the curvature clearer.</p>
+  <div class="links"><a href="../models/oreshnik/Blender/oreshnik.blend">Blender scene</a><a href="../models/oreshnik/Blender/oreshnik.png">PNG preview</a></div>
+</article>
+<article>
+  <a class="still" href="../models/tsirkon/Blender/tsirkon.png"><img src="../models/tsirkon/Blender/tsirkon.png" alt="Tsirkon studio preview"></a>
+  <small>08 &nbsp; / &nbsp; Studio</small>
+  <h3>Tsirkon</h3>
+  <p>The bright grey areas merge in the upper highlight, while the lower edge blends into the floor. I’d use a softer overhead light and a little more reflected light from below.</p>
+  <div class="links"><a href="../models/tsirkon/Blender/tsirkon.blend">Blender scene</a><a href="../models/tsirkon/Blender/tsirkon.png">PNG preview</a></div>
+</article>
+</section>
+<footer><p>These are visual studies. The review covers the appearance of the supplied models. It does not establish dimensional accuracy or real-world performance.</p>
+<p>Images and scenes are generated locally. On a fresh checkout, see the <a href="blender.md">Blender workflow</a> to create them.</p></footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CadStudio · Surface and form</title>
+<style>
+  * { box-sizing:border-box }
+  :root { color-scheme:dark; --paper:#f0eee7; --soft:#b5c2c7; --line:#354249; --accent:#f5ba7e }
+  body { margin:0; color:var(--paper); background:#10171b; font:16px/1.52 system-ui,sans-serif }
+  main { max-width:1440px; margin:auto; padding:1.6rem 4% 3rem }
+  header,nav,.row,.bar,.files { display:flex; flex-wrap:wrap; gap:.8rem; align-items:center }
+  header,.bar,.row { justify-content:space-between }
+  header { padding:0 0 1.2rem; border-bottom:1px solid var(--line) }
+  .kicker,.tag { font:600 .77rem/1.4 Consolas,monospace; text-transform:uppercase; letter-spacing:.11em }
+  .kicker { color:var(--accent) }
+  header strong { font-weight:650; letter-spacing:-.04em; font-size:1.3rem }
+  a { color:#d9e5e7; text-underline-offset:.25rem }
+  a:hover,a:focus-visible { color:var(--accent) }
+  nav { margin:1.3rem 0 1.6rem; gap:.38rem }
+  button,a { font-size:.88rem }
+  button { cursor:pointer; color:var(--soft); background:transparent; border:1px solid var(--line); padding:.54rem .8rem; border-radius:5px; font-family:inherit }
+  button:hover { border-color:var(--accent); color:var(--paper) }
+  button[aria-pressed=true] { background:var(--paper); color:#111b23; border-color:var(--paper) }
+  h1 { margin:.35rem 0 1.35rem; font-weight:560; font-size:clamp(2rem,4vw,3.6rem); line-height:1.05; letter-spacing:-.045em }
+  .grid { display:grid; grid-template-columns:minmax(0,2.45fr) minmax(17rem,1fr); gap:2rem; align-items:start }
+  figure { margin:0 }
+  #stage { --split:42%; background:#182127; position:relative; width:100%; aspect-ratio:16/10; overflow:hidden }
+  #stage img,input { width:100%; height:100%; left:0; top:0; position:absolute; object-fit:contain; margin:0 }
+  #before { clip-path:inset(0 calc(100% - var(--split)) 0 0) }
+  .tag { position:absolute; top:1rem; padding:.32rem .62rem; background:#10171bda; font-size:.71rem }
+  #left { left:1rem } #right { right:1rem }
+  #rule { position:absolute; left:var(--split); height:100%; border-left:2px solid #fff }
+  #rule:after { content:'↔'; display:grid; place-items:center; position:absolute; bottom:10%; left:-1px; transform:translateX(-50%); background:white; color:#141a1d; border-radius:50%; width:38px; height:38px; font-size:1.28rem }
+  input { opacity:0; cursor:ew-resize; touch-action:pan-y }
+  #stage:focus-within { outline:2px solid var(--accent); outline-offset:4px }
+  .bar { margin:1rem 0 0; color:var(--soft); font-size:.85rem }
+  .bar div { display:flex; gap:.3rem }
+  .bar button { padding:.35rem .65rem }
+  p { color:var(--soft); margin:.55rem 0 1.15rem }
+  h2 { font-size:1.14rem; font-weight:600; margin:.05rem 0 .45rem; letter-spacing:-.02em }
+  .block { padding-top:1.05rem; margin-top:1.1rem; border-top:1px solid var(--line) }
+  .files { gap:.75rem 1.15rem; padding-top:1.1rem; border-top:1px solid var(--line) }
+  .files a { font-weight:650; color:var(--accent) }
+  #source a { display:flex; gap:.9rem; align-items:center }
+  #source img { width:5.25rem; height:5.25rem; background:#fff; object-fit:contain }
+  footer { color:#96a6ae; margin-top:2rem; font-size:.85rem; max-width:92ch }
+  @media(max-width:840px) { .grid { grid-template-columns:1fr; gap:1.3rem } nav { gap:.3rem } button { padding:.35rem .55rem } }
+</style>
+</head>
+<body>
+<main>
+<header><strong>CadStudio &nbsp; / &nbsp; Visual comparison</strong><a href="blender-review.html">Original gallery</a></header>
+<nav id="models" aria-label="Choose a model"></nav>
+<div class="row"><span class="kicker" id="scope"></span><span id="number" class="kicker"></span></div>
+<h1 id="title"></h1>
+<div class="grid">
+  <figure>
+    <div id="stage">
+      <img id="after" alt="Revised render">
+      <img id="before" alt="Original render">
+      <span id="left" class="tag">Before</span><span id="right" class="tag">Revised</span>
+      <div id="rule"></div>
+      <input id="wipe" aria-label="Original image coverage" type="range" min="0" max="100" value="42">
+    </div>
+    <figcaption class="bar"><span>Drag across the image or use the arrow keys.</span>
+      <div id="controls"><button data-at="100">Before</button><button data-at="42">Compare</button><button data-at="0">Revised</button></div>
+    </figcaption>
+  </figure>
+  <aside>
+    <h2 id="change"></h2><p id="note"></p>
+    <div class="block" id="evidence"><h2>Reference</h2><div id="source"></div><p id="estimate"></p></div>
+    <div class="block"><h2>Materials</h2><p id="surface"></p></div>
+    <div class="files" id="downloads"></div>
+  </aside>
+</div>
+<footer>Camera and lighting match within each pair. The scenes preserve the original colours as shader inputs. Wear is an artistic interpretation. For a clean finish, set Wear to zero in that material’s CadStudio node. The images are individually framed and cannot be compared for scale.</footer>
+<noscript>Enable JavaScript to use the comparison slider.</noscript>
+</main>
+<script>
+const models = [
+  {id:'ge_e3_turbofan', short:'GE E3', title:'GE E3 turbofan', change:'A swept silhouette',
+   note:'Follow the top outline from the front. The fairing narrows towards the inlet. The lower side of the brown panel now has a recessed outline and circular latch.',
+   ref:'1981 E3 report · Figure 20', picture:'E3_energy_efficient_engine_1981_p60.png',
+   estimate:'The drawing shows the sweep and panel. I estimated the taper, panel size and depth of the recess.',
+   surface:'The lip has a fine directional grain. The rougher composite band scatters reflections more broadly than the metal.'},
+  {id:'nasa_lewis_small_turbojet', short:'NASA Lewis', title:'NASA Lewis small turbojet', change:'A layered cover',
+   note:'Look at the dark housing on top. A thin overhanging cover, bevelled edges and recessed side panels replace the plain rectangular shape.',
+   ref:'NASA TM X-3392 · Figure 3', picture:'TMX-3392_fig03_inlet.png',
+   estimate:'The drawing and photograph informed the stepped silhouette and side relief. The proportions and cover screw layout are estimates.',
+   surface:'The casting has a fine grain, the hardware retains sharper highlights, and the exposed sheet metal has a patchy warm tint.'},
+  {id:'naca_lewis_16in_ramjet', short:'NACA Lewis', title:'NACA Lewis 16-inch ramjet', change:'Wind-tunnel supports',
+   note:'The slender support at the left now meets a tapered hanger and a round pivot. The larger pedestal has a projecting cross-stud.',
+   ref:'NACA RM E51C16 · Figure 1', picture:'NACA_RM_E51C16_fig1_16in_ramjet.png',
+   estimate:'The drawing faces the opposite way to this view. It shows the support outline, with no precise widths or edge radii.',
+   surface:'Cool streaks on the silver finish contrast with muted colour variation across the copper windings.'},
+  {id:'lyulka_nuclear_turbojet', short:'Lyulka', title:'Lyulka concept', change:'Surface study',
+   note:'Compare the painted green area with the adjacent metal. The shape and part placements are unchanged.',
+   art:'OKB Lyukola offset reactor nuclear turbojet design.jpg',
+   estimate:'The archived illustration is monochrome. It gives a broad tonal reference, but cannot establish the colour or degree of wear.',
+   surface:'The satin paint has subtle tonal variation. The exposed metal carries a warmer, less uniform patina.'},
+  {id:'tsirkon', short:'Tsirkon', title:'Tsirkon', change:'Surface study',
+   note:'The original view is the second lighting study. The comparison keeps that framing and the existing display geometry.',
+   surface:'The long reflection now breaks into finer streaks. The matte paint stays much more uniform than the metallic areas.'},
+  {id:'burevestnik', short:'Burevestnik', title:'Burevestnik', change:'Surface study',
+   note:'Look at the broad reflections in the red paint. The underlying display geometry is unchanged.',
+   surface:'Fine texture breaks up the highlights. The low-contrast tint keeps the existing red visible.'},
+  {id:'ss_27', short:'SS-27', title:'SS-27', change:'Surface study',
+   note:'The same upright display model is shown in both views. Compare the vertical highlights.',
+   surface:'Muted paint variation and a streaked metallic finish soften the uniform studio reflections.'},
+  {id:'oreshnik', short:'Oreshnik', title:'Oreshnik', change:'Surface study',
+   note:'The existing display geometry is unchanged. Compare the pale grey and brown surfaces.',
+   surface:'Small variations in gloss and colour break up the broad light bands across the neutral finishes.'}
+]
+const el = id => document.getElementById(id)
+function link(parent, url, text) {
+  const a = document.createElement('a')
+  a.href = url
+  a.textContent = text
+  el(parent).append(a)
+  return a
+}
+function split(value) {
+  const v = Number(value)
+  el('stage').style.setProperty('--split', v + '%')
+  el('wipe').value = v
+  el('wipe').setAttribute('aria-valuetext', v+'% original, '+(100-v)+'% revised')
+  el('left').hidden = v < 23
+  el('right').hidden = v > 77
+  el('rule').hidden = v === 0 || v === 100
+  for (const b of el('controls').children) b.setAttribute('aria-pressed', Number(b.dataset.at) === (v===0 || v===100 ? v : 42))
+}
+function choose(i) {
+  const m = models[i]
+  const dir = '../models/'+m.id+'/'
+  const file = dir+'Blender/refined/'+m.id
+  el('number').textContent = '0'+(i+1)+' / 08'
+  el('scope').textContent = m.ref ? 'CAD + materials' : 'Materials only'
+  for (const field of ['title','change','note','surface']) el(field).textContent = m[field]
+  el('before').src = dir+'Blender/'+m.id+(m.id==='tsirkon' ? '_studio' : '')+'.png'
+  el('after').src = file+'.png'
+  el('stage').style.aspectRatio = m.id==='ss_27' ? '1 / 1' : m.id==='ge_e3_turbofan' ? '1.28' : '16 / 9'
+  el('evidence').hidden = !m.ref && !m.art
+  el('source').replaceChildren()
+  el('downloads').replaceChildren()
+  link('downloads',file+'.blend','Blender scene')
+  link('downloads',file+'.png','Revised PNG')
+  if (m.ref || m.art) {
+    const path = dir+'profile/'+(m.art || ('figures/'+m.picture))
+    const a = link('source',path,m.ref || 'Archived concept illustration')
+    const img = document.createElement('img')
+    img.alt = ''
+    img.src = path
+    a.prepend(img)
+    el('estimate').textContent = m.estimate
+    if (m.ref) link('downloads',dir+'STEP/'+m.id+'_refined.step','STEP assembly')
+  }
+  for (const [index,b] of [...el('models').children].entries()) b.setAttribute('aria-pressed', index===i)
+  split(42)
+}
+models.forEach((m,i)=>{
+  const btn = document.createElement('button')
+  btn.textContent = m.short
+  btn.onclick = ()=>choose(i)
+  el('models').append(btn)
+})
+el('wipe').oninput = e=>split(e.target.value)
+for (const b of el('controls').children) b.onclick=()=>split(b.dataset.at)
+choose(Math.max(0,models.findIndex(m=>m.id===location.hash.slice(1))))
+</script>
+</body>
+</html>

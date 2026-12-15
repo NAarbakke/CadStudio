@@ -29,6 +29,8 @@ Axis = +X from the nose tip. Units mm.
 Assumed for appearance, not taken from the sources: every bolt circle (counts, sizes, radii) at the inlet
 flange, the five casing joints, the casing split flanges, the trunnion pads and the stub shaft, edge chamfers on the castings and flanges, the bearings' corner radius, the
 igniter bosses and the split of each igniter into a boss and a plug, and the finishes (lib/materials.py).
+Figure 3b/c shows a stepped cover, side relief and cylindrical detail on the upper housing.
+Their proportions, edge breaks and the cover screw pattern are cosmetic estimates.
 Fasteners are a nut and stud end standing on a flange face; no holes are cut.
 """
 import sys
@@ -117,6 +119,27 @@ def rotor():
             *rows("R", C_OUTER, C_HUB, "Comp"), *rows("R", T_OUTER, T_HUB, "Turb")]
 
 
+def control_housing():
+    """Exterior relief on the previously plain box, after TM X-3392 Figure 3."""
+    ops = [("box", "ControlBody", (285, 162.5, 0), (200, 41, 98))]
+    for side, sign in (("Near", 1), ("Far", -1)):
+        # Bevel the longitudinal edges but keep the original flat mounting face.
+        for edge, y in (("Base", 142), ("Shoulder", 183)):
+            ops.append(("cut_box", f"{side}{edge}", (285, y, sign * 49), (210, 6, 6), (45, 0, 0)))
+        ops += [("cut_box", f"{side}Panel", (302, 163, sign * 49), (102, 26, 7)),
+                ("lathe", f"{side}Relief", [(0, 0), (0, 10), (9, 10), (9, 8), (78, 8),
+                                             (78, 6), (86, 6), (86, 0)], 1.1, (259, 163, sign * 46))]
+    return ops + [
+        ("box", "CoverLand", (285, 183.5, 0), (192, 2, 88)),
+        ("box", "CoverPlate", (285, 185.25, 0), (198, 1.5, 94)),
+        ("pin_row", "NearCoverHeads", (197, 187, 40), (88, 0, 0), 3, (0, 1, 0), 6, 2.4),
+        ("pin_row", "FarCoverHeads", (197, 187, -40), (88, 0, 0), 3, (0, 1, 0), 6, 2.4),
+        ("axial_pins", "PumpHousing", 405, 160, 34, 60, 1),
+        ("axial_pins", "GovernorCap", 170, 164, 26, 30, 1),
+        ("box", "ValveBlock", (300, 191, 20), (80, 10, 32)),
+        ("pins", "SpeedSelector", 240, 186, 198, 16, 1)]
+
+
 def spec():
     """[(sub-assembly, part label, finish, ops)]: one entry per part (see lib/shapes.py for the op format)."""
     stators = [r for r in ROWS if r[1] == "S" and r[0].startswith("Comp")]
@@ -138,12 +161,7 @@ def spec():
         ("inlet", "trunnion_pad_bolts", "fastener",
          flange_bolts("TrunnionPad", (205, 0, 0), (0, 0, 1), 31.1, 4, 4, [(142, 1), (-142, -1)], 45)),
         ("inlet", "inlet_flange_bolts", "fastener", bolts("InletFlange", 113, 4, 12, [(140, -1)])),
-        ("inlet", "fuel_control", "dark_steel", [   # fuel pump and control bolted on the top pad (p. 12, Figure 3c photograph)
-            ("box", "ControlBody", (285, 164, 0), (200, 44, 100)),
-            ("axial_pins", "PumpHousing", 405, 160, 34, 60, 1),
-            ("axial_pins", "GovernorCap", 170, 164, 26, 30, 1),
-            ("box", "ValveBlock", (300, 191, 20), (80, 10, 40)),
-            ("pins", "SpeedSelector", 240, 186, 198, 16, 1)]),
+        ("inlet", "fuel_control", "dark_steel", control_housing()),
         ("externals", "oil_mist_lines", "polished_alloy", [   # Figure 14: oil mist to the gearbox up the lower strut, and aft to the rear bearing
             ("sweep", "FrontOilMist", [(205, -130, 0), (205, -165, 0), (262, -165, 0)], 6, 12),
             ("sweep", "RearOilMist", [(262, -165, 0), (852, -165, 0), (852, -131.6, 0)], 6, 12)]),

@@ -21,7 +21,9 @@ stand in for the corrugation the photograph shows; the scallop size and pitch ar
 two short tubes at the outer rim. The cooling coil is wound as four helices at 1 in pitch over the turns drawn
 in Figure 1, with a radial water stub at each end (stub size assumed; Figure 1 draws curved pipes there). The
 pedestal under the spool and the swing link under the diffuser are the tunnel mounts Figure 1 draws; their
-sizes are read from it at about ±1 in. Not modelled: rakes, pressure lines, pilot air elbows and spark plug,
+sizes are read from it at about ±1 in. The swing link's tapered hanger, round pivot
+and the projecting pedestal studs follow that drawing. Their widths and edge breaks
+are display estimates. Not modelled: rakes, pressure lines, pilot air elbows and spark plug,
 fuel lines outside the shell.
 Assumed for appearance, not taken from the sources: the bolt circles (24 x 5/16 in on a 9 in radius at each
 of the five flange joints), flange edge chamfers, the collar's corner radius, elliptical strut sections in
@@ -184,9 +186,17 @@ def spec():
             ("pins", "Pedestal", 68.75 * IN, 7 * IN, 22 * IN, 4.5 * IN, 1, 180),
             ("pins", "PedestalFlange", 68.75 * IN, 21.5 * IN, 22 * IN, 8 * IN, 1, 180),
             ("cut", "PedestalSeat", mm([(66, 0), (71.5, 0), (71.5, w), (66, w)])),
-            ("pins", "SwingLink", 24.6 * IN, 5 * IN, 18 * IN, 1.0 * IN, 1, 180),
-            ("pins", "LinkEye", 24.6 * IN, 17 * IN, 18.5 * IN, 1.8 * IN, 1, 180),
-            ("cut", "LinkSeat", mm([(23, 0), (26.2, 0), (26.2, interp(SHELL_ID, 26.2) + WALL), (23, interp(SHELL_ID, 23) + WALL)]))]),
+            ("pin_circle", "PedestalStuds", (68.75 * IN, -10.4 * IN, 0), (1, 0, 0), 0,
+             0.55 * IN, 7.1 * IN, 1),
+            ("fins", "Hanger", mm([(23.1, 5.6), (26.1, 5.6), (25.45, 8.2),
+                                     (23.75, 8.2)]), 1.55 * IN, 1, 180),
+            ("lathe", "Pivot", mm([(-1.35, 0), (-1.35, .36), (-1.04, .36), (-1.04, .9),
+                                    (1.04, .9), (1.04, .36), (1.35, .36), (1.35, 0)]),
+             .06 * IN, (24.6 * IN, -8.1 * IN, 0), (0, 0, 1)),
+            ("fins", "SwingLink", mm([(23.95, 8.1), (25.25, 8.1), (25.25, 18.5),
+                                       (23.95, 18.5)]), .8 * IN, 1, 180),
+            ("cut", "LinkSeat", mm([(22.9, 0), (26.3, 0), (26.3, interp(SHELL_ID, 26.3) + WALL),
+                                     (22.9, interp(SHELL_ID, 22.9) + WALL)]))]),
     ]
 
 
