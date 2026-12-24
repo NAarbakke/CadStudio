@@ -11,6 +11,8 @@ into editable scenes with named parts, material finishes and studio lighting.
 | Turbojet | `models/nasa_lewis_small_turbojet/src/nasa_lewis_small_turbojet.py` | NASA Lewis small expendable turbojet: two-strut inlet housing with square mounting pads, gearbox and front bearing, fuel control, welded 4-stage drum with cambered airfoils at the design counts, casing halves with vane lock nuts and split-flange bolts, snout combustor with liner hole and slot rows, snout windows, swirler holders, manifold, 12 nozzles and igniters, hollow mainshaft, one-piece 35-vane turbine stator, 57-blade rotor with bolted stub shaft, ball and roller bearings with their elements, strutted exhaust, convergent nozzle, fuel and oil mist lines, bolted casing joints; 26 parts in 7 sub-assemblies | Design report NASA TM X-3392: Figure 1 cross-section, airfoil tables (`models/nasa_lewis_small_turbojet/profile/`) |
 | Nuclear turbojet | `models/lyulka_nuclear_turbojet/src/lyulka_nuclear_turbojet.py` | OKB-165 (Lyulka) direct-cycle nuclear turbojet: offset reactor above the axis with a core bored for 37 coolant channels and four control rods, S-ducts from the compressor and to the turbine, long shaft in a tunnel on saddles with steady bearings, 12-strut intake, cambered blade rows on web disks, accessory gearbox under the compressor, flanged and bolted casing, duct, vessel and nozzle joints, vessel bands and control drive housings; 26 parts in 5 sub-assemblies | Layout from a period illustration, scaled to the AL-7 (`models/lyulka_nuclear_turbojet/profile/`) |
 | Tsirkon | `models/tsirkon/src/tsirkon.py` | 3M22 Tsirkon (Zircon) cutaway: launch shroud, radome, seeker, electronics, payload placeholder, two solid motors (case, grain, igniter, nozzle) with closure rings and bolted nozzle flanges, extended gas duct with fin actuators and bracing spokes, folding fins, raceways, jet vanes, bolted joint frames and skin screw rows, hinge fairings, raceway panels and aft band; 34 parts in 5 sub-assemblies | Luftlage "Not quite a diamond" reconstruction (8.5 m × Ø0.67 m) + KNDISE side-view sketch (`models/tsirkon/profile/`) |
+| Tsirkon, complete exterior | `models/tsirkon_complete/src/tsirkon_complete.py` | 3M22 Tsirkon as new, outside only and in more detail than the cutaway: front section (dark tip, white nose cone, grey band with screw rows, wound casing with 24 studs), the rear section from `models/tsirkon_debris` with its four fins deployed, and the launch booster below; 179 parts, 8.39 m long. The launch cap is a model of its own in `tsirkon_front.py` (30 parts), because the fins are still folded while it is on | Luftlage "Not quite a diamond" figures 1, 3 and 4, a photograph of the wreck, launch photographs and patent RU2776123; wall thicknesses, screw sizes and the depth of the cap's openings are assumed (`models/tsirkon_complete/profile/`, `models/tsirkon_debris/profile/`) |
+| Tsirkon launch booster | `models/tsirkon_booster/src/tsirkon_booster.py` | The first stage, outside only: collar matching the rear section's four lands, tapered case, four raceways with white panels, aft skirt, nozzle shroud with four jet vanes and the drums on their shafts; 44 parts, 2.61 m long | Luftlage figures 1 and 3, checked against a launch photograph; the base is mostly assumed, since no picture shows it from behind (`models/tsirkon_booster/profile/`) |
 | Oreshnik | `models/oreshnik/src/oreshnik.py` | Oreshnik IRBM cutaway: nose fairing, six payload cones on a plate, post-boost stage layout, instrumentation compartment, two solid motors (case, grain, igniter, nozzle), aft skirt, bolted joint frames and skin screw rows, nose cap ring and band port; 35 parts | Luftlage "The missile that came in from the cold" reconstruction (13 m × Ø1.61 m), with further references recorded in the source (`models/oreshnik/profile/`) |
 | F-1 | `models/rocketdyne_f1/src/rocketdyne_f1.py` | Rocketdyne F-1 (Saturn V S-IC) rocket engine: gimbal, hollow LOX dome, baffled injector, regeneratively cooled tube-bundle chamber with hatbands and fuel manifold, Rao bell to 10:1, double-walled nozzle extension to 16:1, turbine exhaust manifold, turbopump, heat exchanger, gas generator, valves, flat-topped LOX dome with ring manifold and elbow inlets, four high-pressure ducts, bolted flanges, the tubes shown as 178 and 356 ribs on the bundle, injector ring grooves and two fuel inlet elbows; 43 parts in 8 sub-assemblies | R-3896-1 technical manual Fig 2-22 envelope dimensions + performance data, heroicrelics section drawings (`models/rocketdyne_f1/profile/`) |
 | Ramjet | `models/naca_lewis_16in_ramjet/src/naca_lewis_16in_ramjet.py` | NACA Lewis 16-inch ram jet (1951 altitude-wind-tunnel engine): translating spike, sharp-lip conical diffuser, three-strut centre body with pilot cup, four dual-arc fuel bars with 16 upstream nozzles, gutter-grid flame holder, water-cooled Ø16 in chamber with a helical copper cooling coil and water stubs, scalloped gutters, convergent nozzle, movable tail plug on two strut rings, five bolted flange joints, tunnel mounts; 16 parts in 5 sub-assemblies | NACA RM E51C16 Table I coordinates, Figures 1-3 and text; RM E52D08 (`models/naca_lewis_16in_ramjet/profile/`) |
@@ -27,7 +29,8 @@ Five more models come from SystemsAnalysisTool, ported to build123d scripts in t
 `models/burevestnik`, `models/goldfish_x12` and `models/goldfish_x12_autonomous` (both from `models/lib/goldfish.py`)
 and `models/razorbill_farm_drone`, which reads its committed SolidWorks export in `source/` and adds finishes. The
 first four are exterior-only display models. They are not yet held to the [fidelity standard](#model-fidelity-standard):
-no FreeCAD build, engineering report or fidelity figures.
+no FreeCAD build, engineering report or fidelity figures. The same goes for `models/tsirkon_complete` and
+`models/tsirkon_booster`.
 
 ## Setup
 
@@ -80,6 +83,8 @@ cad run models\nasa_lewis_small_turbojet\src\nasa_lewis_small_turbojet.py
 cad run models\naca_lewis_16in_ramjet\src\naca_lewis_16in_ramjet.py
 cad run models\lyulka_nuclear_turbojet\src\lyulka_nuclear_turbojet.py
 cad run models\tsirkon\src\tsirkon.py
+cad run models\tsirkon_complete\src\tsirkon_front.py       # the front section and the launch cap
+cad run models\tsirkon_complete\src\tsirkon_complete.py    # the whole missile; builds the booster and rear section too
 cad run models\oreshnik\src\oreshnik.py
 cad run models\rocketdyne_f1\src\rocketdyne_f1.py
 cad run models\spacex_raptor_1\src\spacex_raptor_1.py
@@ -206,6 +211,21 @@ other camera angles and full-size renders.
 The [local comparison gallery](documentation/fidelity.html) shows the eight revised
 scenes, their original renders and the engine reference images. Use `--weathered`
 for editable surface textures in a new scene.
+
+The detailed Tsirkon models have render scripts of their own, with the camera, lights, materials and quality set in
+the script. Build both `tsirkon_complete` scripts first, then:
+
+```powershell
+$blender = "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe"
+& $blender --background --factory-startup --python-exit-code 1 --python models\tsirkon_complete\render\complete.py
+& $blender --background --factory-startup --python-exit-code 1 --python models\tsirkon_complete\render\complete.py -- --nose
+```
+
+The first writes `complete.png` and an editable `complete.blend` to `models/tsirkon_complete/Blender/` (about 6 minutes
+on a 2 GB graphics card). After `--`, use `--nose` for a close-up, `--capped` for the nose with its launch cap on, `--flat` for side
+views without perspective, or `--draft` for a quick half-size check. The booster (`models/tsirkon_booster/render/booster.py`) and
+rear section (`models/tsirkon_debris/render/clean.py`, or `weathered.py` for the wreck) have their own scripts; run the
+model's `src` script first. Each lists its options at the top.
 
 ## CAD platform integrations
 
