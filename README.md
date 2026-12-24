@@ -2,7 +2,7 @@
 
 Parametric CAD models written as Python code (build123d on the OpenCascade kernel, via the
 [text-to-cad](https://github.com/earthtojake/text-to-cad) `cad` package), exported to STEP / STL / GLB
-and pushed into SolidWorks, Fusion or Onshape. [Blender](documentation/blender.md) turns the GLBs
+and pushed into SolidWorks, SolidCraft, Fusion or Onshape. [Blender](documentation/blender.md) turns the GLBs
 into editable scenes with named parts, material finishes and studio lighting.
 
 | Model | Source script | What it is | Basis |
@@ -100,10 +100,11 @@ models/
     Blender/        generated scene and optional PNG preview (blender_build.py)
     FreeCAD/        generated: <model>.FCStd (freecad_build.py)
     SolidWorks/     generated: native parts (solidworks_build.py), imported/ (solidworks_import.py)
+    SolidCraft/     generated: <model>.sc and optional PNG preview (solidcraft_import.py)
     reports/        report definition (.yaml), LaTeX report script and template; generated PDFs
     profile/        gitignored reference material (source reports, digitized figures, notes)
 reports/          report generators: engineering_report.py, latex_report.py, cadstudio.cls, model_fidelity
-integrations/     solidworks/ (native builder, editor, verify, STEP import), freecad/, fusion/, onshape/, blender/
+integrations/     solidworks/ (native builder, editor, verify, STEP import), freecad/, solidcraft/, fusion/, onshape/, blender/
 examples/         text-to-cad 0.11.13 example projects (upstream `models/`, MIT), source-only until built
 ```
 
@@ -214,12 +215,16 @@ non-parametric (dumb-solid) import. Edit the script, rebuild, re-import.
 | Script | Platform | How it connects | Status |
 |---|---|---|---|
 | `integrations/solidworks/solidworks_import.py` | SolidWorks (Windows) | COM API via pywin32; imports STEP, saves `.SLDASM` + one `.SLDPRT` per part to `models/<name>/SolidWorks/imported/` | Tested with SOLIDWORKS 2026 SP3 (3DEXPERIENCE): all three engines import and save; the reopened ramjet assembly resolves all 6 parts from the output folder |
+| `integrations/solidcraft/solidcraft_import.py` | SolidCraft | `solidcraft-cli`, headless; imports STEP with nested components, part names and finishes, saves `models/<name>/SolidCraft/<name>.sc` | Tested with SolidCraft 0.27.1 on 16 models: 14 match their STEP part by part; Oreshnik's `post_boost_stage` and the F-1's `chamber_jacket` import as open bodies with wrong geometry |
 | `integrations/fusion/` | Autodesk Fusion | Fusion script (runs inside Fusion only): file picker, imports each STEP into a new design | Not tested (Fusion not installed here) |
 | `integrations/onshape/onshape_import.py` | Onshape | REST API (`/translations`), API-key basic auth; creates or reuses a document | Not tested (needs API keys) |
 
 ```powershell
 # SolidWorks: open SolidWorks and log in first (the 3DEXPERIENCE edition cannot be started over COM)
 .venv\Scripts\python integrations\solidworks\solidworks_import.py models\ge_e3_turbofan\STEP\ge_e3_turbofan.step [more.step ...] [--close] [--out DIR]
+
+# SolidCraft: runs headless, the app need not be open
+.venv\Scripts\python integrations\solidcraft\solidcraft_import.py ge_e3_turbofan [MODEL or .step ...] [--preview] [--force] [--out DIR]
 
 # Onshape: keys from https://dev-portal.onshape.com/keys
 $env:ONSHAPE_ACCESS_KEY = "..."; $env:ONSHAPE_SECRET_KEY = "..."
@@ -233,6 +238,13 @@ Notes:
 - SolidWorks loads STEP through 3D Interconnect (parts land in a temp folder); the script saves parts
   first, then the assembly, so references point into the output folder. Paths are made absolute
   because SolidWorks resolves relative paths against its own working directory.
+- SolidCraft gets each part's finish (colour, metalness, roughness) from the GLB beside the STEP, so build
+  both together. The script then exports the design back to STEP and compares every part's volume and
+  centroid (`--no-verify` skips it). It will not replace an existing `.sc` without `--force`, which discards
+  edits made in SolidCraft. The check takes under a minute on small models and about 15 on the turbofan.
+- SolidCraft 0.27.1 writes some correctly imported parts wrongly when it exports STEP (Burevestnik, nuclear
+  turbojet, Goldfish X12 autonomous, Tsirkon debris; the check prints a note naming them). Take STEP files from
+  `models/<name>/STEP/`, not from SolidCraft. Masses shown there are not meaningful: bodies get SolidCraft's default density.
 - Re-importing creates new documents; none of the platforms keeps downstream features on a dumb
   import across changes, so do detailing (drawings, fillets on imported bodies) only on a frozen model.
 - `solidworks_import.py` uses `solidworks_api.py` (typed COM wrappers) and default import options; retested
