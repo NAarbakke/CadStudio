@@ -1,9 +1,10 @@
-"""Render the existing GLB with procedural wear using Blender 5.2.
+"""Render the wreck's GLB with procedural wear using Blender 5.2. render/clean.py shows the part as new.
 
 From the project root, run
     blender --background --factory-startup --python-exit-code 1 --python models/tsirkon_debris/render/weathered.py
 This writes Blender/weathered.blend and Blender/weathered.png under the model folder.
 Append -- --draft to write only Blender/weathered_draft.png at half resolution.
+The camera is the one solved from profile/pravda_debris.jpg, so the picture can be laid over the photograph.
 The saved scene needs no external textures.
 """
 import math
@@ -11,7 +12,7 @@ from pathlib import Path
 import sys
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 MODEL = Path(__file__).resolve().parents[1]
 ROOT = MODEL.parents[1]
@@ -20,6 +21,13 @@ sys.path.append(str(ROOT / ".venv/Lib/site-packages"))
 sys.path.extend(str(path) for path in (ROOT / ".venv/lib").glob("python*/site-packages"))
 from cad.blender import load
 from scene import light_stage
+
+
+# camera of the photograph in the model's frame (metres; right, up and back are its axes), 690 x 526 px
+PHOTO = {"at": (1.2446, -1.0711, 0.4551), "right": (0.84257, 0.52853, -0.10362), "up": (-0.129, 0.38483, 0.91393),
+         "back": (0.52292, -0.75668, 0.39242), "lens": 39.2}
+# up from the ground: assumed, so that the section's aft end and the loose fin both touch it; the camera looks down 33°
+GROUND = Vector((-0.157, -0.35, 0.923)).normalized()
 
 
 def weather(material, stand):
@@ -105,7 +113,7 @@ def weather(material, stand):
     if black:
         intensity, metalness, limits = 0.025, 0.12, (0.96, 0.70)
     elif dark:
-        intensity, metalness, limits = 0.62, 0.54, (0.73, 0.24)
+        intensity, metalness, limits = 0.26, 0.30, (0.85, 0.45)
     else:
         intensity, metalness, limits = 0.44, 0.68, (0.58, 0.21)
     mask = remap("Broken scuffs", scratches, (0.535, 0.68), (0, intensity), -670, 940)
@@ -125,7 +133,23 @@ def weather(material, stand):
     link(combined.outputs[0], exposed.inputs[0])
     link(ramp.outputs[0], exposed.inputs[1])
     exposed.inputs[2].default_value = (0.76, 0.75, 0.72, 1)
-    link(exposed.outputs[0], colour)
+    last = exposed.outputs[0]
+
+    def tint(source, amount, rgb, x):
+        n = node("MixRGB", x, 1040, "Stain")
+        link(amount, n.inputs[0])
+        link(source, n.inputs[1])
+        n.inputs[2].default_value = (*rgb, 1)
+        return n.outputs[0]
+
+    if dark and not black:       # chalky ash left on the scorched parts
+        ash = noise("Ash", position, 7, 12, -1260, 2100)
+        last = tint(last, remap("Ash patches", ash, (0.55, 0.67), (0, 0.42), -910, 2100), (0.50, 0.51, 0.49), -200)
+    elif base[0] - base[2] > 0.08:   # heat tint wandering over the strip plates: brown, then blue-grey
+        for scale, bounds, rgb, x in ((6, (0.50, 0.68), (0.20, 0.115, 0.06), -200), (8.5, (0.55, 0.70), (0.17, 0.18, 0.20), -30)):
+            heat = noise("Heat tint", position, scale, 6, -1260, 2100 + 40 * scale)
+            last = tint(last, remap("Tint patches", heat, bounds, (0, 0.62), -910, 2100 + 40 * scale), rgb, x)
+    link(last, colour)
     shader.inputs["Metallic"].default_value = metalness
     variation = layers(wear, rub, 0.46, -640, -80)
     roughness = remap("Patchy reflections", variation, (0.38, 0.62), limits, -370, -70)
@@ -144,6 +168,67 @@ def weather(material, stand):
     link(bump.outputs[0], shader.inputs["Normal"])
 
 
+def earth(plane):
+    """Dry trampled soil under the wreck."""
+    tree = plane.active_material.node_tree
+    shader = tree.nodes["Principled BSDF"]
+    coords = tree.nodes.new("ShaderNodeTexCoord")
+    coarse, fine = tree.nodes.new("ShaderNodeTexNoise"), tree.nodes.new("ShaderNodeTexNoise")
+    for n, scale in ((coarse, 9), (fine, 70)):
+        n.inputs["Scale"].default_value, n.inputs["Detail"].default_value = scale, 8
+        n.inputs["Roughness"].default_value = 0.7
+        tree.links.new(coords.outputs["Object"], n.inputs["Vector"])
+    ramp = tree.nodes.new("ShaderNodeValToRGB")
+    ramp.color_ramp.elements[0].position, ramp.color_ramp.elements[1].position = 0.32, 0.72
+    ramp.color_ramp.elements[0].color = (0.035, 0.028, 0.018, 1)
+    ramp.color_ramp.elements[1].color = (0.23, 0.19, 0.13, 1)
+    tree.links.new(coarse.outputs["Fac"], ramp.inputs[0])
+    tree.links.new(ramp.outputs[0], shader.inputs["Base Color"])
+    shader.inputs["Roughness"].default_value = 0.95
+    bump = tree.nodes.new("ShaderNodeBump")
+    bump.inputs["Distance"].default_value = 0.02
+    tree.links.new(fine.outputs["Fac"], bump.inputs["Height"])
+    tree.links.new(bump.outputs[0], shader.inputs["Normal"])
+
+
+def cycles(scene, samples):
+    """Cycles on the first GPU backend this machine has, else on the CPU."""
+    scene.render.engine = "CYCLES"
+    scene.cycles.samples = samples
+    prefs = bpy.context.preferences.addons["cycles"].preferences
+    for kind in ("OPTIX", "CUDA", "HIP", "ONEAPI"):
+        try:
+            prefs.compute_device_type = kind
+        except TypeError:
+            continue
+        prefs.get_devices()
+        if any(d.type == kind for d in prefs.devices):
+            for d in prefs.devices:
+                d.use = d.type == kind
+            scene.cycles.device = "GPU"
+            break
+    scene.cycles.use_denoising = True
+    scene.cycles.max_bounces = 4
+    scene.render.compositor_device = "CPU"
+
+
+def save(scene, path, center, size):
+    """Save the scene, opening on its camera; its own render goes beside it."""
+    bpy.ops.object.select_all(action="DESELECT")
+    bpy.context.view_layer.objects.active = None
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            if area.type == "VIEW_3D":
+                space = area.spaces.active
+                space.overlay.show_overlays = False
+                space.shading.color_type = "MATERIAL"
+                space.region_3d.view_location = center
+                space.region_3d.view_distance = size
+                space.region_3d.view_perspective = "CAMERA"
+    scene.render.filepath = "//" + path.stem + ".png"
+    bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True, relative_remap=False)
+
+
 def render(draft):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     scene = bpy.context.scene
@@ -158,38 +243,32 @@ def render(draft):
     for mat in bpy.data.materials:
         if mat.users and mat.node_tree:
             weather(mat, stand)
-    stand.rotation_euler.x = math.radians(22)
     bpy.context.view_layer.update()
-    floor = min((obj.matrix_world @ v.co).z for obj in model.nodes.values()
-                if obj.type == "MESH" for v in obj.data.vertices)
+    # stand everything on level ground: turn the model and the photograph's camera together
+    level = GROUND.rotation_difference(Vector((0, 0, 1))).to_matrix().to_4x4()
+    stand.matrix_world = level
+    bpy.context.view_layer.update()
+    center = level @ center
+    floor = min((obj.matrix_world @ v.co).z for name, obj in model.nodes.items()
+                if obj.type == "MESH" and not obj.name.startswith("fin_") for v in obj.data.vertices)
     light_stage(scene, studio, center, size, floor)
-    # A broad neutral sky and a pale floor lift the lower reflections like daylight.
     sky = scene.world.node_tree.nodes["Background"]
     sky.inputs["Color"].default_value = (0.90, 0.94, 1.0, 1)
-    sky.inputs["Strength"].default_value = 0.51
-    floor_shader = studio.objects["Backdrop"].active_material.node_tree.nodes["Principled BSDF"]
-    floor_shader.inputs["Base Color"].default_value = (0.155, 0.15, 0.14, 1)
+    sky.inputs["Strength"].default_value = 0.55
+    earth(studio.objects["Backdrop"])
     studio.objects["Overhead strip"].data.size_y *= 2.4
-    studio.objects["Overhead strip"].data.energy *= 1.55
+    studio.objects["Overhead strip"].data.energy *= 1.3
     studio.objects["Edge strip"].data.color = (0.90, 0.95, 1)
-    studio.objects["Softbox"].data.energy *= 1.75
+    studio.objects["Softbox"].data.energy *= 1.5
     camera = bpy.data.objects.new("Photo angle", bpy.data.cameras.new("Photo angle"))
     studio.objects.link(camera)
-    direction = Vector((0.49, -1, 0.49)).normalized()
-    camera.location = center + 2.52 * direction
-    camera.rotation_euler = (-direction).to_track_quat("-Z", "Y").to_euler()
-    camera.rotation_euler.rotate_axis("Z", math.radians(-4.5))
-    camera.data.lens = 57
-    camera.data.shift_x = 0.002
-    camera.data.shift_y = -0.016
+    axes = Matrix((PHOTO["right"], PHOTO["up"], PHOTO["back"])).transposed()
+    camera.matrix_world = level @ Matrix.Translation(PHOTO["at"]) @ axes.to_4x4()
+    camera.data.lens, camera.data.sensor_width, camera.data.clip_start = PHOTO["lens"], 36, 0.01
     scene.camera = camera
-    scene.render.engine = "CYCLES"
-    scene.cycles.samples = 8 if draft else 32
-    scene.cycles.use_denoising = True
-    scene.cycles.max_bounces = 4
-    scene.render.compositor_device = "CPU"
+    cycles(scene, 8 if draft else 32)
     scene.view_settings.look = "AgX - Medium High Contrast"
-    scene.render.resolution_x, scene.render.resolution_y = 1920, 1280
+    scene.render.resolution_x, scene.render.resolution_y = 1920, 1464
     scene.render.resolution_percentage = 50 if draft else 100
     scene.render.image_settings.file_format = "PNG"
     out = MODEL / "Blender"
@@ -197,19 +276,7 @@ def render(draft):
     name = "weathered_draft" if draft else "weathered"
     scene.render.filepath = str(out / (name + ".png"))
     if not draft:
-        bpy.ops.object.select_all(action="DESELECT")
-        bpy.context.view_layer.objects.active = None
-        for screen in bpy.data.screens:
-            for area in screen.areas:
-                if area.type == "VIEW_3D":
-                    space = area.spaces.active
-                    space.overlay.show_overlays = False
-                    space.shading.color_type = "MATERIAL"
-                    space.region_3d.view_location = center
-                    space.region_3d.view_distance = size
-                    space.region_3d.view_perspective = "CAMERA"
-        scene.render.filepath = "//weathered.png"
-        bpy.ops.wm.save_as_mainfile(filepath=str(out / "weathered.blend"), compress=True, relative_remap=False)
+        save(scene, out / "weathered.blend", center, size)
     bpy.ops.render.render(write_still=True)
 
 
