@@ -25,12 +25,15 @@ All engine models are display/study models: the envelope and flowpath follow the
 counts for the turbojet and turbofan and assumed for the nuclear turbojet. The three Raptor models share one layout: their overall size is from published figures and their main proportions from photographs, the rest is assumed. Units are mm (the F-1 and ramjet
 are written in inches, as their sources are, and scaled once); the engine axis is +X.
 
-Five more models come from SystemsAnalysisTool, ported to build123d scripts in the same layout: `models/ss_27`,
-`models/burevestnik`, `models/goldfish_x12` and `models/goldfish_x12_autonomous` (both from `models/lib/goldfish.py`)
-and `models/razorbill_farm_drone`, which reads its committed SolidWorks export in `source/` and adds finishes. The
-first four are exterior-only display models. They are not yet held to the [fidelity standard](#model-fidelity-standard):
-no FreeCAD build, engineering report or fidelity figures. The same goes for `models/tsirkon_complete` and
+Two more models come from SystemsAnalysisTool, ported to build123d scripts in the same layout: `models/ss_27`, an
+exterior-only display model, and `models/razorbill_farm_drone`, which reads its committed SolidWorks export in `source/`
+and adds finishes. `models/burevestnik` is an 8 m exterior model measured from a video, with wings that fold back,
+two side boosters and a launch booster. They are not yet held to the [fidelity standard](#model-fidelity-standard): no
+FreeCAD build, engineering report or fidelity figures. The same goes for `models/tsirkon_complete` and
 `models/tsirkon_booster`.
+
+`models/goldfish_x-12_autonomous` is a boat modelled directly in Blender: edit `blend/goldfish_x-12_autonomous.blend`,
+or run the scripts in its `src/` inside Blender. It has no build123d script and no STEP, STL or GLB.
 
 ## Setup
 
@@ -262,8 +265,8 @@ Notes:
   both together. The script then exports the design back to STEP and compares every part's volume and
   centroid (`--no-verify` skips it). It will not replace an existing `.sc` without `--force`, which discards
   edits made in SolidCraft. The check takes under a minute on small models and about 15 on the turbofan.
-- SolidCraft 0.27.1 writes some correctly imported parts wrongly when it exports STEP (Burevestnik, nuclear
-  turbojet, Goldfish X12 autonomous, Tsirkon debris; the check prints a note naming them). Take STEP files from
+- SolidCraft 0.27.1 writes some correctly imported parts wrongly when it exports STEP (nuclear
+  turbojet, Tsirkon debris; the check prints a note naming them). Take STEP files from
   `models/<name>/STEP/`, not from SolidCraft. Masses shown there are not meaningful: bodies get SolidCraft's default density.
 - Re-importing creates new documents; none of the platforms keeps downstream features on a dumb
   import across changes, so do detailing (drawings, fillets on imported bodies) only on a frozen model.

@@ -83,7 +83,7 @@ def point(x,t,d,side):
 def run():
     scene=bpy.context.scene
     if not scene.objects.get('Forebody • continuous strakes'):
-        raise ValueError('Open X12_Compact.blend first.')
+        raise ValueError('Open goldfish_x-12_autonomous.blend first.')
     changes=[]
     def queue(name,points):
         mesh=scene.objects[name].data

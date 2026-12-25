@@ -1,4 +1,4 @@
-"""Open the supplied X12_Compact.blend, then run this file in Blender's Text Editor.
+"""Open the supplied goldfish_x-12_autonomous.blend, then run this file in Blender's Text Editor.
 Change the values below and run again. Nothing is saved automatically.
 """
 import bpy
@@ -127,7 +127,7 @@ def apply():
     scene = bpy.context.scene
     root = next((o for o in scene.objects if o.type=='EMPTY' and o.name.startswith('X12')),None)
     if not root or not collection(9).name.endswith('Compact aerials'):
-        raise RuntimeError('Open X12_Compact.blend first.')
+        raise RuntimeError('Open goldfish_x-12_autonomous.blend first.')
     if REBUILD_ANTENNAS:
         build_antennas(root)
     for i in (4,5,8,9):
