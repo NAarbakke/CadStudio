@@ -43,6 +43,15 @@ class DisplayRefinements(unittest.TestCase):
         self.assertFalse(pylon.is_inside((-600, 1280, 110)))
         self.assertTrue(pylon.is_inside((350, 1280, 110)))
 
+    def test_e3_mixer_faces_outward(self):
+        """The quick .volume has the wrong sign on this skin, which once turned the solid inside out in the exports."""
+        mixer = part(model("ge_e3_turbofan"), "mixer")
+        from lib.shapes import exact_volume
+        from OCP.TopAbs import TopAbs_REVERSED
+        solid = mixer.solids()[0]
+        self.assertGreater(exact_volume(solid, 1e-4), 5e6)
+        self.assertNotEqual(solid.wrapped.Orientation(), TopAbs_REVERSED)
+
     def test_lewis_housing_has_relief_and_lid(self):
         housing = part(model("nasa_lewis_small_turbojet"), "fuel_control")
         self.assertFalse(housing.is_inside((320, 174, 48)))

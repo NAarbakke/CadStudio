@@ -34,7 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "models"))
 from latex_report import GREY, INK, TEXT_WIDTH_IN, build, plot_style, save_figure
-from cadcli import part_labels, snapshot as cad_snapshot
+from cadcli import part_labels, row_members, snapshot as cad_snapshot
 from model_check import check
 
 BASELINE = "173555b"   # the commit before the upgrade
@@ -106,7 +106,10 @@ TITLES = {"rocketdyne_f1": "Rocketdyne F-1", "naca_lewis_16in_ramjet": "NACA Lew
           "spacex_raptor_1": "SpaceX Raptor 1", "spacex_raptor_2": "SpaceX Raptor 2", "spacex_raptor_3": "SpaceX Raptor 3"}
 # Engines whose latest changes are inside a casing: the latest-changes figures show them with these parts hidden.
 CUTAWAY = {
-    "ge_e3_turbofan": ["inlet_lip", "inlet", "fan_frame_cowl", "reverser", "tailpipe", "pylon", "core_cowl"],
+    "ge_e3_turbofan": ["inlet_lip", "inlet", "fan_frame_cowl", "reverser", "tailpipe", "pylon", "core_cowl",
+                       # since the 2026-12-25 rebuild
+                       "inlet_lip_bulkhead", "inlet_outer_barrel", "inlet_inner_barrel", "inlet_flange", "inlet_bolt",
+                       "reverser_sleeve", "reverser_cascade", "blocker_door", "blocker_door_link", "fan_case", "containment_wrap"],
     "nasa_lewis_small_turbojet": ["compressor_casing", "combustor_housing", "turbine_casing", "exhaust_casing",
                                   "casing_split_bolts", "compressor_joint_bolts", "housing_aft_bolts",
                                   "exhaust_fwd_bolts", "inlet_joint_bolts", "compressor_stators"],
@@ -173,7 +176,9 @@ def source_stats(module):
     ops = [op for _, _, part_ops in parts for op in part_ops]
     return {
         "parts": len(parts), "operations": len(ops),
-        "fasteners": sum(op[7] for op in ops if op[0] == "hex_circle"),
+        "fasteners": sum(op[7] for op in ops if op[0] == "hex_circle") + sum(
+            places[0] if isinstance(places, tuple) else len(places) for label, places in getattr(module, "REPEATS", {}).items()
+            if module.MATERIALS.get(label) == "fastener"),
         "rounded": sum(op[0] == "lathe" for op in ops),
         "finishes": finish_count(getattr(module, "MATERIALS", {})),
         "groups": len(getattr(module, "GROUPS", {})),
@@ -286,7 +291,7 @@ def cutaway(step, target, hide, size=(2400, 1100)):
     if not target.is_file() or target.stat().st_mtime < step.stat().st_mtime:
         labels = set(part_labels(step))
         cad_snapshot(step, target, camera=VIEW, display="solid", width=size[0], height=size[1],
-                     hide=[name for name in hide if name in labels])
+                     hide=row_members(hide, labels))
     return target.name
 
 

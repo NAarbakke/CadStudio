@@ -41,11 +41,14 @@ same recipe into native SolidWorks features, so both outputs come from one set o
     ("helix", name, x0, x1, r, tube_r, turns)               round tube wound about X from x0 to x1 on radius r (a coil);
                                                             both ends at +Z; build123d only
     ("pin_row", name, start, step, n, axis, dia, length)    n cylinders along `axis`, centred on start + i * step; build123d only
+    ("part", name, make, *args)                             whatever make(*args) returns: a solid that ops cannot describe
+                                                            (e.g. a blade from lib/airfoils.py); build123d only
     ("cut_<op>", name, ...)                                 any op above removed from everything before it instead of added
                                                             (e.g. cut_pins for radial holes, cut_ring for slots); build123d only
 
 `name` becomes the SolidWorks feature name; `angle` rotates the whole ring about X (degrees).
 """
+from copy import copy
 from math import acos, cos, pi, radians, sin, sqrt, tan
 
 import build123d as bd
@@ -296,9 +299,11 @@ def round_profile(points, radius, chamfer=False):
     length at most 0.4 of it). Corners on the axis (r = 0) and bends under 12 degrees (points along
     a curve) stay as they are. chamfer=True joins the tangent points with a line instead: use it for a
     small radius on a large diameter, where a rounded edge meshes into a very large number of triangles.
+    `radius` may be a function of the corner (a, r), e.g. to leave the corners that a later cut crosses sharp.
     """
-    n, cut = len(points), []
+    n, cut, pick = len(points), [], radius if callable(radius) else lambda corner: radius
     for i, v in enumerate(points):
+        radius = pick(v)
         p, q = points[i - 1], points[(i + 1) % n]
         u, w = (p[0] - v[0], p[1] - v[1]), (q[0] - v[0], q[1] - v[1])
         lu, lw = sqrt(u[0] ** 2 + u[1] ** 2), sqrt(w[0] ** 2 + w[1] ** 2)
@@ -405,7 +410,8 @@ def tube(x0, x1, r_in, r_out):
 OPS = {"revolve": revolved, "offset_revolve": offset_revolve, "duct": duct, "fins": fins, "offset_ring": offset_ring, "spline": lambda pts: revolved(pts, spline=True), "torus": torus,
        "ring": blade_ring, "pins": pins, "axial_pins": axial_pins, "loft": loft_ring, "pipe": pipe, "sweep": sweep,
        "lathe": lathe, "hex_circle": hex_circle, "pin_circle": pin_circle, "blades": blades, "radial_hex": radial_hex,
-       "box": box, "ball_circle": ball_circle, "mixer": mixer, "helix": helix, "pin_row": pin_row}
+       "box": box, "ball_circle": ball_circle, "mixer": mixer, "helix": helix, "pin_row": pin_row,
+       "part": lambda make, *args: make(*args)}
 
 
 def exact_volume(shape, eps=1e-6):
@@ -430,7 +436,7 @@ def build(ops):
         base, part = part, part + OPS[kind](*args)
         # the kernel can return an inside-out or partial solid without an error; `.volume` is the cheap test,
         # confirmed by integration because it also drops when a spline loft is added to a sound solid
-        if part.volume < 0.999 * base.volume and exact_volume(part) < 0.999 * exact_volume(base):
+        if part.volume < 0.999 * base.volume and exact_volume(part) < 0.999 * (exact_volume(base) if base else 0.0):
             raise ValueError(f"{name}: adding this {kind} lost material (boolean failure); move or reshape it")
     return part
 
@@ -445,17 +451,33 @@ def labelled(shape, label, color, finish=None):
     return shape
 
 
-def assemble(parts, label, groups=None, finishes=None):
+def row(shape, label, places):
+    """Compound `label` of copies `<label>_001`... of a part turned about X. `places` is (n, first angle) for n evenly
+    spaced copies, or a list of angles. The copies share one geometry, so STEP and GLB files store it once."""
+    angles = [places[1] + 360 / places[0] * i for i in range(places[0])] if isinstance(places, tuple) else places
+    copies = []
+    for i, angle in enumerate(angles, 1):
+        c = copy(shape)
+        c.locate(bd.Rot(angle, 0, 0) * shape.location)
+        c.label = f"{label}_{i:03d}"
+        copies.append(c)
+    return bd.Compound(children=copies, label=label)
+
+
+def assemble(parts, label, groups=None, finishes=None, repeats=None):
     """Compound of labelled parts from [(label, color, ops), ...].
 
     `groups` {group label: [part labels]} nests those parts under a sub-assembly, placed where its
     first part stands in the list; parts in no group stay at the top level. `finishes` {part label:
     finish id} gives each part its finish's look (lib/materials.py); parts without one get `color` alone.
+    `repeats` {part label: places} stands copies of that part round the axis (see row()).
     """
     owner = {name: group for group, names in (groups or {}).items() for name in names}
     children, nested = [], {}
     for name, color, ops in parts:
         shape, group = labelled(build(ops), name, color, (finishes or {}).get(name)), owner.get(name)
+        if name in (repeats or {}):
+            shape = row(shape, name, repeats[name])
         if group is None:
             children.append(shape)
         elif group in nested:

@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -47,6 +48,15 @@ def part_labels(step) -> list[str]:
     for material in summary.get("materials") or []:
         paths.update(material.get("parts") or [])
     return sorted({p.rsplit("/", 1)[-1] for p in paths})
+
+
+def row_members(names, labels) -> list[str]:
+    """The part labels that `names` stand for: a label itself, or for a row of copies (lib/shapes.py row()) all of its
+    <name>_001, <name>_002... A name that is neither is left out."""
+    found = []
+    for name in names:
+        found += [name] if name in labels else sorted(l for l in labels if re.fullmatch(re.escape(name) + r"_\d{3,}", l))
+    return found
 
 
 def snapshot_args(src, out, *, camera=None, display="solid", width=None, height=None, hide=(), section=None):

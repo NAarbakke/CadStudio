@@ -7,7 +7,7 @@ into editable scenes with named parts, material finishes and studio lighting.
 
 | Model | Source script | What it is | Basis |
 |---|---|---|---|
-| Turbofan | `models/ge_e3_turbofan/src/ge_e3_turbofan.py` | GE/NASA Energy Efficient Engine (E3): two-spool, long-duct mixed-flow turbofan; fan disk with 32 cambered, twisted blades and the 50 %-span shroud, booster drum, 64 bypass OGVs, hollow fan frame hub with core struts and sump cones, every core row at its design airfoil count as cambered blades on web disks with drum spacers (stators banded and shrouded), five main bearings, thin core casing with bolted flanges, variable-stator spindles and unison rings on the IGV and stators 1-6, clearance-control tube rings, fuel manifold, double-annular combustor with 30 nozzles per ring, 12-strut rear frame, 18-lobe mixer, hollow plug, core cowl, accessory gearbox and control unit, hollow nacelle in four sections with a pylon stub; 32 parts in 7 sub-assemblies | Dimensions and flowpath from the E3 NASA report, counts from the E3 component design reports (`models/ge_e3_turbofan/profile/`) |
+| Turbofan | `models/ge_e3_turbofan/src/ge_e3_turbofan.py` (modules `e3_*.py`) | GE/NASA Energy Efficient Engine (E3): two-spool, long-duct mixed-flow turbofan, every blade, vane, bolt and bearing element a part of its own; 32 fan blades with part-span shrouds, quarter-stage booster, 64 swept inner and 34 bypass vanes, ten-stage compressor with dovetailed blades, variable vanes with levers and unison rings, double-annular combustor with 30 dual-tip nozzles and 60 swirl cups, two-stage HP and five-stage LP turbine with fir-tree roots, five main bearings, clearance-control tubes, 12-strut rear frame, 18-lobe mixer, plug, gearbox and accessories, long-duct nacelle with cascade reverser; 232 distinct parts, 5,127 in place, in 12 sub-assemblies | Airfoil tables, counts and gas path from the E3 component design reports; disks, casings and nacelle read from their cross-sections, about ±3 mm in the core and ±10 mm on the nacelle (`models/ge_e3_turbofan/profile/`) |
 | Turbojet | `models/nasa_lewis_small_turbojet/src/nasa_lewis_small_turbojet.py` | NASA Lewis small expendable turbojet: two-strut inlet housing with square mounting pads, gearbox and front bearing, fuel control, welded 4-stage drum with cambered airfoils at the design counts, casing halves with vane lock nuts and split-flange bolts, snout combustor with liner hole and slot rows, snout windows, swirler holders, manifold, 12 nozzles and igniters, hollow mainshaft, one-piece 35-vane turbine stator, 57-blade rotor with bolted stub shaft, ball and roller bearings with their elements, strutted exhaust, convergent nozzle, fuel and oil mist lines, bolted casing joints; 26 parts in 7 sub-assemblies | Design report NASA TM X-3392: Figure 1 cross-section, airfoil tables (`models/nasa_lewis_small_turbojet/profile/`) |
 | Nuclear turbojet | `models/lyulka_nuclear_turbojet/src/lyulka_nuclear_turbojet.py` | OKB-165 (Lyulka) direct-cycle nuclear turbojet: offset reactor above the axis with a core bored for 37 coolant channels and four control rods, S-ducts from the compressor and to the turbine, long shaft in a tunnel on saddles with steady bearings, 12-strut intake, cambered blade rows on web disks, accessory gearbox under the compressor, flanged and bolted casing, duct, vessel and nozzle joints, vessel bands and control drive housings; 26 parts in 5 sub-assemblies | Layout from a period illustration, scaled to the AL-7 (`models/lyulka_nuclear_turbojet/profile/`) |
 | Tsirkon | `models/tsirkon/src/tsirkon.py` | 3M22 Tsirkon (Zircon) cutaway: launch shroud, radome, seeker, electronics, payload placeholder, two solid motors (case, grain, igniter, nozzle) with closure rings and bolted nozzle flanges, extended gas duct with fin actuators and bracing spokes, folding fins, raceways, jet vanes, bolted joint frames and skin screw rows, hinge fairings, raceway panels and aft band; 34 parts in 5 sub-assemblies | Luftlage "Not quite a diamond" reconstruction (8.5 m × Ø0.67 m) + KNDISE side-view sketch (`models/tsirkon/profile/`) |
@@ -21,7 +21,8 @@ into editable scenes with named parts, material finishes and studio lighting.
 | Raptor 3 | `models/spacex_raptor_3/src/spacex_raptor_3.py` | The integrated engine: flanged oxygen inlet studded onto smooth dark welded housings, housing bosses, methane pump dropping straight onto the coolant manifold, one thin service line, bare dark bell with a joint band, the large side duct into the ring around the chamber, a pipe from that ring to the coolant manifold, a machined valve block, no visible oxygen line; 25 parts in 5 sub-assemblies | As Raptor 1; throat scaled from thrust over chamber pressure |
 
 All engine models are display/study models: the envelope and flowpath follow the sources, but airfoils
-(flat, elliptical or double-circular-arc sections) and internal structure are simplified. Blade counts are the published design
+(flat, elliptical or double-circular-arc sections) and internal structure are simplified, except on the turbofan, whose
+airfoils follow the tables of its design reports. Blade counts are the published design
 counts for the turbojet and turbofan and assumed for the nuclear turbojet. The three Raptor models share one layout: their overall size is from published figures and their main proportions from photographs, the rest is assumed. Units are mm (the F-1 and ramjet
 are written in inches, as their sources are, and scaled once); the engine axis is +X.
 
@@ -81,7 +82,7 @@ One script per model is the single source of truth. Running it with `cad run` bu
 (`cad server start` first) and writes every declared format together:
 
 ```powershell
-cad run models\ge_e3_turbofan\src\ge_e3_turbofan.py    # -> STEP/, STL/, GLB/ beside its src/ (~15 min cold)
+cad run models\ge_e3_turbofan\src\ge_e3_turbofan.py    # -> STEP/, STL/, GLB/ beside its src/ (~23 min cold)
 cad run models\nasa_lewis_small_turbojet\src\nasa_lewis_small_turbojet.py
 cad run models\naca_lewis_16in_ramjet\src\naca_lewis_16in_ramjet.py
 cad run models\lyulka_nuclear_turbojet\src\lyulka_nuclear_turbojet.py
@@ -101,7 +102,7 @@ model's page in the viewer (`view:`). Generated files are git-ignored; rebuild t
 
 ```
 models/
-  lib/              shared factories: revolve profiles, blade rows, clearances (shapes.py)
+  lib/              shared factories: revolve profiles, blade rows, clearances (shapes.py), blades from design tables (airfoils.py)
   <model>/
     src/            the model script, <model>.py (edit this)
     STEP/ STL/ GLB/ generated exports
@@ -166,7 +167,7 @@ have them, so bring such a model into SolidWorks with `solidworks_import.py`.
 against its state before the upgrade (commit `173555b`; the Raptors against `8c4dafd`, where they were
 added) and counts the recipes at the last commit to show the latest pass (parts, fasteners, rounded
 profiles, finishes, file sizes, check results). Status: all ten models meet the standard: the F-1 (43
-parts, 574 fasteners), ramjet (16, 240), small turbojet (26, 174), turbofan (32, 804), nuclear turbojet
+parts, 574 fasteners), ramjet (16, 240), small turbojet (26, 174), turbofan (232 distinct parts, 1,062 fasteners), nuclear turbojet
 (26, 600), Tsirkon (34, 112), Oreshnik (35, 352) and Raptor 1, 2 and 3 (39, 33 and 25 parts; 304, 192
 and 88 fasteners). Only the F-1, Tsirkon, Oreshnik and Raptor 2 still build natively in FreeCAD; the
 others use build123d-only ops (`blades`, `bearing`, `helix`, `pin_row`, `box`, ...). All use `lathe` and
@@ -383,9 +384,9 @@ Checks run with `read_step` on the saved STEP files (rerun with the snippet belo
   clearances ≥ 1.0 mm by construction (`tip_radius`, `GAP`), 0.4 mm in the real engine.
 - F-1: no two parts intersect (the turbine exhaust manifold was moved to the Fig 2-22 centre, x 141.5 / r 62.5,
   which also cleared an overlap with the exit flange).
-- Turbofan (E3): envelope x −1590…4580 mm, Ø2489 mm (matches Table I); fan tip clearance ≥ 7.1 mm;
-  LP spool clears casing 2.99 mm, frame hub/plug 5 mm, stators ≥ 12 mm; HP spool clears casing 2.19 mm, HPC stators 2.38 mm, frame hub 4.34 mm;
-  LP–HP spool gap 20 mm.
+- Turbofan (E3): nacelle x −1626…4640 mm, Ø2489 mm (Table I); 6306 mm long with the centre vent tube. Compressor blade
+  tips clear the casing by 0.6 mm as drawn, and neither rotor touches a fixed part or the other spool outside the bearings
+  (`documentation/verification.md`).
 - Ramjet: no two parts intersect; exit area 74 % of the chamber area open, 51 % with the plug's Ø7.67 in
   section at the exit (the report's range); flame-holder blockage 54 % of the annulus (the report's value).
 - Native SolidWorks vs cadgen (`solidworks_verify.py`): every part of the three engines has fully defined
@@ -406,7 +407,8 @@ confirm a zero with the intersection check above.
 
 ## Known issues
 
-- The turbofan build takes ~15 min and its STEP is ~80 MB (≈3,300 airfoil solids at the design counts).
+- The turbofan takes ~23 min to build cold and 6 to 9 min after an edit. Its STEP is 270 MB, its GLB 97 MB and its STL
+  500 MB: STEP and GLB store a repeated blade once, STL cannot. Keep 10 GB of memory and 2 GB of disk free for the build.
 - **Twisted lofts**: a loft between two ellipses has no defined start point, so with twist the
   kernels pair the wrong points (OpenCascade pinched the old fan blades to ~0.9 L, SolidWorks
   bulged them). Blade sections are now closed splines through matched points (`blade_section()`),

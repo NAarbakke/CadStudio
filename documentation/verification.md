@@ -1,5 +1,40 @@
 # Verification record
 
+## Turbofan rebuilt from the design tables, 2026-12-25
+
+`models/ge_e3_turbofan` was modelled again from NASA's component design reports (sources and remaining departures:
+`models/ge_e3_turbofan/profile/README.md`). It has 232 distinct parts, 5,127 in place, in 12 sub-assemblies.
+
+| Check | Result |
+|---|---|
+| Every distinct part one valid solid | 232 of 232 |
+| `tools/model_check.py` on the saved STEP | no overlap above 1 mm³ in 4,993 of 43,389 neighbouring pairs (up to six copies of each row); six false alarms cleared |
+| Mixer and vane bushes against everything near them, all 1,991 differing positions, second boolean setting | largest common volume 0.008 mm³ |
+| Overlaps, mesh booleans over all copies of the 414 kinds of neighbouring pair, before the two repairs below | only the bushes, wrongly taken for touching faces; the mixer nuts were missed |
+| Turning parts against fixed parts and the other spool, as (x, r) silhouettes | no contact outside the bearings |
+| Compressor blade tip clearance, exact, stages 1 to 10 | 0.59 to 0.60 mm (0.6 drawn) |
+| Every mesh in the GLB faces outward | 232 of 232 |
+| Project tests | 33 passed |
+
+The silhouettes are drawn on a 0.5 mm grid, so gaps below about 1 mm were not measured this way, except at the compressor tips.
+The mesh booleans work on meshes within 0.04 mm of the surface (0.4 mm on the nacelle, fan case, mixer and plug).
+
+The exact check found two real faults, both repaired: the 72 mixer nuts stood in the lobed skin (it now starts inside the
+bolt circle, 4.5 mm clear of the nuts), and the necks of the vane bushes sank up to 0.9 mm into the sloping compressor casing.
+
+`common_volume()` in `integrations/compare.py`, which `model_check.py` uses, let OpenCascade alter the shapes it was given. Parts
+read from STEP and tested many times then took gigabytes, and a planted 0.5 mm overlap was missed. It now leaves its inputs
+alone (`tests/test_overlap.py`), and a hit counts only if it shows at two of three boolean settings. **Overlap results in this
+file from before 2026-12-25 come from the old version and have not been repeated**, so they may have missed something.
+
+Changes to shared code: `lib/airfoils.py` is new; `lib/shapes.py` can place rows of copies (`row()`, `repeats=`) and take
+a finished solid (`part`). Raptor 2, the small turbojet and the ramjet were built with the old and the new `shapes.py`: all 75 parts
+have the same volume, faces and bounds. `tools/model_check.py` measures copies once, tests a sample of each row (`--copies`) and
+can share the work between processes (`--jobs`); it gives the same result as before on Oreshnik and the small turbojet.
+
+Not redone for the new geometry: the FreeCAD, SolidWorks and SolidCraft copies, `ge_e3_turbofan_refined.step`, `Blender/refined/`
+and `models/model_fidelity.pdf`, which all still show the earlier model.
+
 ## Migration to text-to-cad 0.11.13, 2026-11-20
 
 The text-to-cad plugin, the vendored skills (`.claude/skills/`, now the eight 0.11 skills), the example

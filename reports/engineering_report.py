@@ -15,6 +15,7 @@ from importlib import metadata as package_metadata
 import json
 import math
 from pathlib import Path
+import re
 import subprocess
 import sys
 from xml.sax.saxutils import escape
@@ -29,8 +30,8 @@ from reportlab.pdfgen import canvas
 from reportlab.platypus import Paragraph, Table, TableStyle
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "tools"))
-from cadcli import cad_exe, part_labels, snapshot as cad_snapshot  # noqa: E402
+sys.path[:0] = [str(ROOT / "tools"), str(ROOT / "integrations")]
+from cadcli import cad_exe, part_labels, row_members, snapshot as cad_snapshot  # noqa: E402
 
 NAVY = colors.HexColor("#142C42")
 BLUE = colors.HexColor("#087F9B")
@@ -136,11 +137,11 @@ def render_views(cfg, step, work):
             outputs[view["id"]] = target
             print(f"Rendered {view['id']} (GLB)", flush=True)
             continue
-        missing = [name for name in view.get("hide", []) if name not in labels]
+        missing = [name for name in view.get("hide", []) if not row_members([name], labels)]
         if missing:
             raise ValueError(f"Unknown render parts: {missing}")
         cad_snapshot(step, target, width=2400, height=1400, camera=view.get("camera", "210:20"),
-                     display=view.get("display", "render"), hide=view.get("hide", []),
+                     display=view.get("display", "render"), hide=row_members(view.get("hide", []), labels),
                      section=view.get("section", "XY") if view.get("mode") == "section" else None)
         outputs[view["id"]] = target
         print(f"Rendered {view['id']}", flush=True)
@@ -249,10 +250,10 @@ def draw_sheets(cfg, shape, parts, module, output, omitted=(), turned=()):
         for definition in cfg["drawings"]:
             selected = bd.Compound(children=shown) if omitted or turned else shape
             if definition.get("parts"):
-                missing = set(definition["parts"]) - by_label.keys()
+                missing = {name for name in definition["parts"] if not row_members([name], by_label)}
                 if missing:
                     raise ValueError(f"Unknown drawing parts: {sorted(missing)}")
-                selected = bd.Compound(children=[by_label[name] for name in definition["parts"] if name not in omitted])
+                selected = bd.Compound(children=[by_label[name] for name in row_members(definition["parts"], by_label) if name not in omitted])
             scale = definition["scale"]
             if scale == "auto":
                 scale = fit_scale(selected.bounding_box().size)
@@ -371,17 +372,41 @@ def assembly_of(module):
     return {label: group for group, labels in getattr(module, "GROUPS", {}).items() for label in labels}
 
 
-def component_rows(cfg, parts, module):
+def component_of(label, module):
+    """The component a part belongs to: the row of copies (blade_003 -> blade), or the part itself."""
+    name = re.sub(r"_\d{3,}$", "", label)
+    return name if name in getattr(module, "REPEATS", {}) else label
+
+
+def exact_volumes(parts):
+    """volume(part) by adaptive integration (build123d's quick `.volume` is off on spline skins, and can even have the wrong
+    sign), measured once for the copies that share a geometry."""
+    from compare import volume
+    from model_check import geometry
+    known = {}
+
+    def measure(part):
+        key = geometry(part)
+        if key not in known:
+            known[key] = volume(part)
+        return known[key]
+    return measure
+
+
+def component_rows(cfg, parts, module, volume_of=lambda part: part.volume):
     owner = assembly_of(module)
     has_material = bool(cfg.get("part_materials"))
     rows = [["Component", "Sub-assembly", "Length / mm", "Volume / L"] + (["Material", "Mass / kg"] if has_material else [])]
     assigned = cfg.get("part_materials", {})
     materials = cfg.get("materials", {})
-    known_labels = {part.label for part in parts}
+    components = {}
+    for part in parts:                                        # copies in a row share one geometry: one line for the row
+        components.setdefault(component_of(part.label, module), []).append(part)
+    known_labels = components.keys()
     if set(assigned) - known_labels:
         raise ValueError("Material assignment names a missing component")
-    for part in parts:
-        material_id = assigned.get(part.label)
+    for label, copies in components.items():
+        part, material_id = copies[0], assigned.get(label)
         material = materials.get(material_id) if material_id else None
         if material_id and material is None:
             raise ValueError(f"Unknown material ID: {material_id}")
@@ -389,27 +414,28 @@ def component_rows(cfg, parts, module):
         if density is not None and (isinstance(density, bool) or not isinstance(density, (int, float))
                                     or not math.isfinite(density) or density <= 0):
             raise ValueError("Material density must be finite and positive in kg/m3")
-        row = [part.label.replace("_", " "), owner.get(part.label, "").replace("_", " "),
-               f"{part.bounding_box().size.X:.1f}", f"{part.volume / 1e6:.3f}"]
+        volume = volume_of(part) * len(copies)
+        row = [label.replace("_", " ") + (f" x {len(copies)}" if len(copies) > 1 else ""), owner.get(label, "").replace("_", " "),
+               f"{part.bounding_box().size.X:.1f}", f"{volume / 1e6:.3f}"]
         if has_material:
             row += [material.get("name", material_id) if material else "Unknown",
-                    f"{part.volume * density * 1e-9:.3f}" if density else "Unknown"]
+                    f"{volume * density * 1e-9:.3f}" if density else "Unknown"]
         rows.append(row)
     return rows
 
 
-def assembly_rows(parts, module):
+def assembly_rows(parts, module, volume_of=lambda part: part.volume):
     owner = assembly_of(module)
     totals = {}
     for part in parts:
-        name = owner.get(part.label, "(ungrouped)")
+        name = owner.get(component_of(part.label, module), "(ungrouped)")
         count, volume = totals.get(name, (0, 0.0))
-        totals[name] = (count + 1, volume + part.volume)
+        totals[name] = (count + 1, volume + volume_of(part))
     return [["Sub-assembly", "Parts", "Volume / L"]] + [[name.replace("_", " "), str(c), f"{v / 1e6:.2f}"]
                                                      for name, (c, v) in totals.items()]
 
 
-def write_report(cfg, shape, parts, module, renders, output, fingerprints):
+def write_report(cfg, shape, parts, module, renders, output, fingerprints, volume_of):
     report = Report(output, cfg)
     y = report.start(cfg["title"], cfg.get("subtitle", ""))
     y = report.paragraph(cfg.get("summary", ""), MARGIN, y)
@@ -447,10 +473,10 @@ def write_report(cfg, shape, parts, module, renders, output, fingerprints):
         y = report.table(rows, [BODY_WIDTH * .39, BODY_WIDTH * .22, BODY_WIDTH * .39], y)
     if getattr(module, "GROUPS", None):
         y = report.paragraph("Sub-assemblies", MARGIN, y, size=12, colour=BLUE)
-        y = report.table(assembly_rows(parts, module), [BODY_WIDTH * .6, BODY_WIDTH * .15, BODY_WIDTH * .25], y)
+        y = report.table(assembly_rows(parts, module, volume_of), [BODY_WIDTH * .6, BODY_WIDTH * .15, BODY_WIDTH * .25], y)
     y = report.paragraph("Component inventory", MARGIN, y, size=12, colour=BLUE)
     widths = (.30, .22, .12, .12, .14, .10) if cfg.get("part_materials") else (.38, .28, .17, .17)
-    y = report.table(component_rows(cfg, parts, module), [BODY_WIDTH * w for w in widths], y)
+    y = report.table(component_rows(cfg, parts, module, volume_of), [BODY_WIDTH * w for w in widths], y)
     report.paragraph("Volumes describe the simplified CAD solids. Mass is calculated only when a component has "
                      "an explicit material density; no material or mass is assigned to these display models.", MARGIN, y, size=9, colour=MUTED)
     report.end()
@@ -498,7 +524,8 @@ def main():
     from cad.build123d import leaves
     shape = cad_step.read(step)
     parts = leaves(shape)
-    if not parts or not shape.is_valid or any(p.volume <= 0 for p in parts):
+    volume_of = exact_volumes(parts)
+    if not parts or not shape.is_valid or any(volume_of(p) <= 0 for p in parts):
         raise ValueError("The saved STEP must contain valid, positive-volume components")
     fingerprints = {"STEP SHA256": digest(step), "SOURCE SHA256": digest(source), "MANIFEST SHA256": digest(manifest)}
     key = hashlib.sha256(json.dumps(fingerprints, sort_keys=True).encode()).hexdigest()[:16]
@@ -513,12 +540,12 @@ def main():
     if output.suffix.lower() != ".pdf":
         raise ValueError("Report output must have a .pdf extension")
     output.parent.mkdir(parents=True, exist_ok=True)
-    write_report(cfg, shape, parts, module, renders, body_pdf, fingerprints)
+    write_report(cfg, shape, parts, module, renders, body_pdf, fingerprints, volume_of)
     assemble_pdf(body_pdf, drawing_pdf, output)
     with fitz.open(output) as document:
         metadata = {"schema_version": 1, "model": source.stem, "cad_version": package_metadata.version("cad"),
                     "hashes": fingerprints, "component_count": len(parts), "valid_geometry": True,
-                    "volume_mm3": shape.volume, "page_count": document.page_count,
+                    "volume_mm3": sum(volume_of(p) for p in parts), "page_count": document.page_count,
                     "pages_mm": [[round(p.rect.width * 25.4 / 72, 2), round(p.rect.height * 25.4 / 72, 2)] for p in document]}
     output.with_suffix(".json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
     print(f"Report: {output} ({metadata['page_count']} pages)", flush=True)

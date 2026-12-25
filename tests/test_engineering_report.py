@@ -6,7 +6,7 @@ import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "reports"))
 import yaml
-from engineering_report import UniqueLoader, component_rows, point, scalar
+from engineering_report import UniqueLoader, assembly_rows, component_rows, point, row_members, scalar
 
 
 class ReportDataTests(unittest.TestCase):
@@ -37,6 +37,17 @@ class ReportDataTests(unittest.TestCase):
         self.assertEqual(header[-2:], ["Material", "Mass / kg"])
         self.assertEqual(known, ["test", "core unit", "100.0", "1.000", "Test steel", "7.800"])
         self.assertEqual(unknown, ["other", "", "100.0", "1.000", "Unknown", "Unknown"])
+
+    def test_copies_in_a_row_share_one_line(self):
+        size = SimpleNamespace(size=SimpleNamespace(X=20))
+        parts = [SimpleNamespace(label=name, volume=1_000_000, bounding_box=lambda: size)
+                 for name in ("hub", "blade_001", "blade_002", "stage_010")]
+        model = SimpleNamespace(GROUPS={"rotor": ["hub", "blade"]}, REPEATS={"blade": (2, 0.0)})
+        self.assertEqual(component_rows({}, parts, model)[1:],
+                         [["hub", "rotor", "20.0", "1.000"], ["blade x 2", "rotor", "20.0", "2.000"], ["stage 010", "", "20.0", "1.000"]])
+        self.assertEqual(assembly_rows(parts, model)[1:], [["rotor", "3", "3.00"], ["(ungrouped)", "1", "1.00"]])
+        labels = [part.label for part in parts]
+        self.assertEqual(row_members(["blade", "hub", "stage", "bla"], labels), ["blade_001", "blade_002", "hub", "stage_010"])
 
     def test_material_columns_left_out_without_materials(self):
         part = SimpleNamespace(label="test", volume=1_000_000,
