@@ -33,6 +33,7 @@ def common_volume(a, b, fuzz=1e-3):
     op.SetArguments(args)
     op.SetTools(tools)
     op.SetFuzzyValue(fuzz)
+    op.SetNonDestructive(True)      # else it alters a and b, and later tests of the same part grow slow and miss overlaps
     op.Build()
     return volume(op.Shape())
 
