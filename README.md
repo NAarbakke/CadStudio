@@ -19,6 +19,7 @@ into editable scenes with named parts, material finishes and studio lighting.
 | Raptor 1 | `models/spacex_raptor_1/src/spacex_raptor_1.py` | SpaceX Raptor 1 sea-level engine: mount plate and gimbal block on a thrust frame, oxygen pump and preburner on the chamber axis, Ø870 hot-gas manifold disc on the main injector, methane turbopump beside the chamber (studded inlet head above the disc; turbine, preburner and pump under it), jacketed chamber with a coolant collector, heat-tinted throat, coolant manifold just below it fed by a duct wrapped around the chamber, short wide bell, swept ducts, thirteen small lines in two layers, two engine controllers with wiring, valves with actuators, torch igniter, sensor ports, a truss plate on the side of the powerhead, bolted flanges throughout; 39 parts in 5 sub-assemblies | Published envelope (3.1 m long, Ø1.3 m exit, 34.34:1 expansion); stations and diameters of the main masses read from SpaceX photographs at about ±5 % (`models/spacex_raptor_1/profile/`); the rest is assumed (`models/lib/raptor.py`) |
 | Raptor 2 | `models/spacex_raptor_2/src/spacex_raptor_2.py` | The same layout simplified: oxygen inlet bellows on the axis, wider throat, welded preburners, a band clamp on the wrapped duct, a thin pipe into the coolant manifold, three small lines, one engine controller and five wiring bundles, green-grey oxidised bell, no igniter or sensor ports; 33 parts in 5 sub-assemblies | As Raptor 1; throat scaled from thrust over chamber pressure |
 | Raptor 3 | `models/spacex_raptor_3/src/spacex_raptor_3.py` | The integrated engine: flanged oxygen inlet studded onto smooth dark welded housings, housing bosses, methane pump dropping straight onto the coolant manifold, one thin service line, bare dark bell with a joint band, the large side duct into the ring around the chamber, a pipe from that ring to the coolant manifold, a machined valve block, no visible oxygen line; 25 parts in 5 sub-assemblies | As Raptor 1; throat scaled from thrust over chamber pressure |
+| F-16C | `models/f16/src/f16.py` | F-16C in flight, exterior only: blended body with strakes, chin intake with splitter, duct and engine face, one-piece canopy over a furnished cockpit with pilot, wing and tail control surfaces with real slots, wing-tip launchers and missiles, petalled nozzle, panel lines, antennas and lights; 91 parts in 9 groups, 15.06 m long, 9.96 m span | Wing, tails, length and span from published dimensions; body outlines from the US Air Force three-view (public domain); cross-sections between them, cockpit, panel lines and missiles assumed |
 
 All engine models are display/study models: the envelope and flowpath follow the sources, but airfoils
 (flat, elliptical or double-circular-arc sections) and internal structure are simplified, except on the turbofan, whose
@@ -30,8 +31,8 @@ Two more models come from SystemsAnalysisTool, ported to build123d scripts in th
 exterior-only display model, and `models/razorbill_farm_drone`, which reads its committed SolidWorks export in `source/`
 and adds finishes. `models/burevestnik` is an 8 m exterior model measured from a video, with wings that fold back,
 two side boosters and a launch booster. They are not yet held to the [fidelity standard](#model-fidelity-standard): no
-FreeCAD build, engineering report or fidelity figures. The same goes for `models/tsirkon_complete` and
-`models/tsirkon_booster`.
+FreeCAD build, engineering report or fidelity figures. The same goes for `models/tsirkon_complete`,
+`models/tsirkon_booster` and `models/f16`.
 
 `models/goldfish_x-12_autonomous` is a boat modelled directly in Blender: edit `blend/goldfish_x-12_autonomous.blend`,
 or run the scripts in its `src/` inside Blender. It has no build123d script and no STEP, STL or GLB.
@@ -94,6 +95,7 @@ cad run models\rocketdyne_f1\src\rocketdyne_f1.py
 cad run models\spacex_raptor_1\src\spacex_raptor_1.py
 cad run models\spacex_raptor_2\src\spacex_raptor_2.py
 cad run models\spacex_raptor_3\src\spacex_raptor_3.py
+cad run models\f16\src\f16.py
 ```
 
 The server keeps every kernel operation, so a rerun replays what an edit did not reach (a rerun with no

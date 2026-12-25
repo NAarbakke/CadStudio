@@ -73,6 +73,14 @@ FINISHES = {
     "band_ivory": {"name": "Ivory paint", "baseColor": "#E2DEC6", "roughness": 0.50, "metalness": 0.05},
     "marking_white": {"name": "White marking", "baseColor": "#EFEFEA", "roughness": 0.55, "metalness": 0.0},
     "sensor_window": {"name": "Sensor window", "baseColor": "#1B2733", "roughness": 0.05, "metalness": 0.30},
+    # F-16: the three greys are after FS 36118, 36270 and 36375
+    "gunship_grey": {"name": "Gunship grey paint", "baseColor": "#666D74", "roughness": 0.58, "metalness": 0.05},
+    "medium_grey": {"name": "Medium grey paint", "baseColor": "#8F969C", "roughness": 0.58, "metalness": 0.05},
+    "ghost_grey": {"name": "Light ghost grey paint", "baseColor": "#AEB5BB", "roughness": 0.58, "metalness": 0.05},
+    "radome_grey": {"name": "Radome grey", "baseColor": "#7F868C", "roughness": 0.66, "metalness": 0.0},
+    "cockpit_grey": {"name": "Cockpit grey", "baseColor": "#5A6066", "roughness": 0.70, "metalness": 0.05},
+    "seam_grey": {"name": "Panel line", "baseColor": "#474D53", "roughness": 0.75, "metalness": 0.0},
+    "canopy_glass": {"name": "Tinted canopy", "baseColor": "#5B5A4C", "roughness": 0.05, "metalness": 0.10, "opacity": 0.38},
     # heat tint, in the order the oxide colours appear with rising temperature
     "tint_straw": {"name": "Heat tint, straw", "baseColor": "#CDAA5A", "roughness": 0.36, "metalness": 0.55},
     "tint_bronze": {"name": "Heat tint, bronze", "baseColor": "#B0764A", "roughness": 0.36, "metalness": 0.55},
@@ -82,7 +90,8 @@ FINISHES = {
 
 
 def colour(finish):
-    return FINISHES[finish]["baseColor"]
+    f = FINISHES[finish]
+    return f["baseColor"] + (f"{round(f['opacity'] * 255):02X}" if "opacity" in f else "")
 
 
 def look(finish):
@@ -96,6 +105,8 @@ def look(finish):
               for field in fields(SolidMaterial)}
     values.update(name=f["name"], density=None)
     pbr = PbrProperties.create(f["name"], color=f["baseColor"], metalness=f["metalness"], roughness=f["roughness"])
+    if "opacity" in f:
+        pbr = pbr.override(opacity=f["opacity"], transparent=True)
     return FinishedMaterial(SolidMaterial(**values), pbr=pbr)
 
 
