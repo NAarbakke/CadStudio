@@ -1,5 +1,44 @@
 # Verification record
 
+## Oreshnik exterior after the drawing, 2026-12-25
+
+`models/oreshnik` was reviewed against the Luftlage drawing (`profile/article/fig01.jpeg`) and its outside rebuilt: smooth nose,
+triangle rows, blisters, dashed joint rings, alignment marks, ring notches, port, silver line and dark finishes. It has 41 parts
+in 6 sub-assemblies. Measured stations and remaining departures: `models/oreshnik/profile/README.md`. The payload,
+post-boost system, instruments and motors are still simplified placeholders; only the repairs below changed them.
+
+Faults found in the earlier model and repaired: four actuator blocks of `post_boost_stage` touched nothing (they now stand on
+brackets), both nozzle flanges ended 6 to 7 mm short of the nozzle, and the notes gave the closure rings 12 x M16 bolts where the
+model has 16 x M12. The four guide pins on the aft face of the same part broke into its rounded edge, a face SolidCraft could not
+close; they moved 3 mm outward, to radius 718.
+
+The two blisters were first one arc turned about its own chord. The project's volume comparison passed in SolidCraft, but its
+preview drew each as a whole ring, and FreeCAD's nose cap differed by 1.7 L. They now have ball-shaped ends of radius 12 and come
+through right in both, so look at the SolidCraft preview as well as the comparison.
+
+| Check | Result |
+|---|---|
+| Saved STEP of the earlier model against its source, part by part | 35 of 35 the same |
+| Nose outline against nine points read from the drawing | within 8 mm (one pixel is 12 mm) |
+| Side outline against the drawing, shared area | 0.983 (earlier model 0.982, same settings) |
+| `tools/model_check.py` on the saved STEP | 41 of 41 parts valid, no overlap above 1 mm³ in 136 of 136 neighbouring pairs |
+| Every part, and one piece of every row, touches another part | 67 of 67 parts and rows |
+| FreeCAD build against the STEP | 41 of 41 parts, 100.00 % overlap |
+| SolidCraft import against the STEP | 41 of 41 parts by volume and centroid; four are reported as open bodies; the preview looks right |
+| Project tests | 34 passed |
+
+`model_check.py` does not look for loose pieces, so the contact check was a separate script; on the earlier model it finds the
+floating blocks.
+
+Outline score: `render_check.py`'s `overlay` with box 228,212,1306,362, flipped, reference tolerance 8 and a model tolerance of 3.
+With the tool's own model tolerance of 40 the score is 0.970, because the ivory band is taken for the light background.
+
+`cad step snapshot` returned an earlier picture of this STEP path after a rebuild. The report's section view was therefore drawn
+again from a copy under a new name; its other two views were compared with fresh ones and were current.
+
+Changes to shared code: `lib/shapes.py` has two new ops, `contour` (a profile of lines and arcs) and `tiles` (pieces of a thin layer
+on a curved skin). The FreeCAD builder has both, and also `cut_<op>`.
+
 ## Turbofan rebuilt from the design tables, 2026-12-25
 
 `models/ge_e3_turbofan` was modelled again from NASA's component design reports (sources and remaining departures:

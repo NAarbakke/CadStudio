@@ -52,6 +52,18 @@ class DisplayRefinements(unittest.TestCase):
         self.assertGreater(exact_volume(solid, 1e-4), 5e6)
         self.assertNotEqual(solid.wrapped.Orientation(), TopAbs_REVERSED)
 
+    def test_oreshnik_nose_is_smooth_and_its_tiles_lie_on_it(self):
+        o = model("oreshnik")
+        fairing = part(o, "nose_fairing")
+        self.assertLess(len(fairing.faces()), 20)          # one arc, not a stack of cones
+        from lib.shapes import build
+        row = next(ops for name, _, ops in o.parts() if name == "fairing_tiles")[0]
+        tile = build([(*row[:4], 1, row[5])]).solids()[0]  # one tile of the first row
+        self.assertLess(fairing.distance_to(tile), 1e-4)
+        self.assertLess(sum(s.volume for s in (fairing & tile or ())), 1e-3)
+        x = tile.center().X
+        self.assertAlmostEqual(math.hypot(tile.center().Y, tile.center().Z), o.nose_r(x), delta=8)
+
     def test_lewis_housing_has_relief_and_lid(self):
         housing = part(model("nasa_lewis_small_turbojet"), "fuel_control")
         self.assertFalse(housing.is_inside((320, 174, 48)))

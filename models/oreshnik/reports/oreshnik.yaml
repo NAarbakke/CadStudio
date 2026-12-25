@@ -2,13 +2,14 @@ schema_version: 1
 title: Oreshnik IRBM
 subtitle: Cutaway display model reconstructed from open sources
 document_id: CS-ORESHNIK
-revision: B
+revision: C
 status: Open-source reconstruction. Station positions are read from a side view; internals are estimates.
 summary: >-
-  A 35-part cutaway of the Oreshnik intermediate-range missile in 5 sub-assemblies: nose section with six payload
-  cones on a plate, instrumentation compartment with a lattice end plate, post-boost vehicle with its gas-generator
-  control system, and two solid motors (case, closure ring, grain, igniter, bolted nozzle flange, nozzle), with
-  bolted joint frames and skin screw rows at the section joints. Length 13 m, diameter 1.61 m.
+  A 41-part model of the Oreshnik intermediate-range missile in 6 sub-assemblies. The outside follows the Luftlage
+  drawing: smooth nose with rows of dark triangles and two blisters, black cases, ivory instrumentation band with its
+  round port, notched silver ring, dashed joint rings and alignment marks. Inside are simplified placeholders: six
+  payload cones on a plate, the instrumentation drum, the post-boost stage and two solid motors, with bolted joint
+  frames and skin screw rows at the section joints. Length 13 m, diameter 1.61 m.
 model:
   source: models/oreshnik/src/oreshnik.py
   step: models/oreshnik/STEP/oreshnik.step
@@ -25,7 +26,7 @@ renders:
     source: glb
     camera: "0:90"
     display: render
-    caption: The axis is +X from the nose tip; the sections are separated by the joint bands and screw rows.
+    caption: The axis is +X from the nose tip. White dashed rings mark the two joints of the lower and upper stage.
   - id: longitudinal_section
     title: Longitudinal section / XY plane
     mode: section
@@ -77,11 +78,12 @@ sources:
     title: Patents RU2743670 and RU2703556.
     locator: Post-boost gas generator (end-burning charge, cover with nozzle blocks) and two-outlet gas valve. models/oreshnik/profile/patents/.
 assumptions:
-  - "The orange ring over the nose cap joint and the round port on the instrumentation band follow the Luftlage side view; their sizes are assumed. The payload, post-boost system and motor internals remain placeholders and were not developed further."
+  - "Colours, joint rings, notches, triangles, alignment marks, port and blisters follow the side of the missile the Luftlage drawing shows; rings and triangle rows are repeated round the body, marks and port are not. How far they stand off the skin and the notch depth are assumed, and the drawing does not say whether the triangles are tiles or a pattern."
+  - "The payload, post-boost system and motor internals remain placeholders and were not developed further."
   - "Station positions are read from the Luftlage side view at about +/-50 mm; no source gives wall thickness (15 mm assumed), frame depths, motor dome depths (400 mm), grain bores or nozzle throats and bell angles."
   - "Post-boost control system sizes are fig02 proportions scaled to its 1.58 m ring; the forward-firing nozzles are drawn axial where fig02 cants them outward."
   - "The lattice end plate is 30 mm ribs at 110 mm pitch; the instrumentation contents, reentry-vehicle frame and the six cones are placeholders."
-  - "Closure rings, nozzle flanges (12 x M16), joint-frame bolt circles (36 x M14), 48-head screw rows, corner radii and chamfers are assumed for appearance; no holes are cut."
+  - "Closure rings, nozzle flanges (16 x M12), joint-frame bolt circles (36 x M14), 48-head screw rows, corner radii and chamfers are assumed for appearance; no holes are cut."
   - "Display finishes are not material assignments; no physical material or density has been inferred from them."
 drawings:
   - title: ORESHNIK IRBM / GENERAL ARRANGEMENT

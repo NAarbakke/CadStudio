@@ -29,6 +29,12 @@ same recipe into native SolidWorks features, so both outputs come from one set o
                                                             axis, each along the axis and centred on the plane through origin
     ("pin_circle", name, origin, axis, r, dia, length, n, angle=0)   the same with round pins (studs)
                                                             (these three: build123d and FreeCAD only)
+    ("contour", name, segs, origin=(0, 0, 0), axis=(1, 0, 0))
+                                                            closed profile of lines and arcs, ("line", p, q) or ("arc", p, mid, q)
+                                                            in (a, r), revolved like a lathe: smooth curves without facets
+    ("tiles", name, segs, planform, n, angle=0)             n pieces cut from the thin layer that a contour profile encloses:
+                                                            `planform` is their outline seen from outside, [(x, sideways)]
+                                                            (these two: build123d and FreeCAD only)
 
     ("blades", name, x, sections, n, angle=0)               n cambered blades ruled through double-circular-arc sections
                                                             [(r, chord, thick, stagger°, camber°)] (see dca_section)
@@ -44,7 +50,8 @@ same recipe into native SolidWorks features, so both outputs come from one set o
     ("part", name, make, *args)                             whatever make(*args) returns: a solid that ops cannot describe
                                                             (e.g. a blade from lib/airfoils.py); build123d only
     ("cut_<op>", name, ...)                                 any op above removed from everything before it instead of added
-                                                            (e.g. cut_pins for radial holes, cut_ring for slots); build123d only
+                                                            (e.g. cut_pins for radial holes, cut_ring for slots); in FreeCAD only
+                                                            where the op itself works there, and not in SolidWorks
 
 `name` becomes the SolidWorks feature name; `angle` rotates the whole ring about X (degrees).
 """
@@ -329,13 +336,29 @@ def round_profile(points, radius, chamfer=False):
 
 def lathe(points, radius, origin=(0, 0, 0), axis=(1, 0, 0), chamfer=False):
     """Revolve a closed (a, r) profile with rounded (or chamfered) corners about the axis through origin."""
+    return contour(round_profile(points, radius, chamfer), origin, axis)
+
+
+def contour(segs, origin=(0, 0, 0), axis=(1, 0, 0)):
+    """Revolve a closed (a, r) profile of ("line", p, q) and ("arc", p, mid, q) about the axis through origin."""
     x, _, z = frame(axis)
 
     def at(p):
         return bd.Vector(origin) + z * p[0] + x * p[1]
     edges = [bd.Edge.make_line(at(s[1]), at(s[2])) if s[0] == "line"
-             else bd.Edge.make_three_point_arc(at(s[1]), at(s[2]), at(s[3])) for s in round_profile(points, radius, chamfer)]
+             else bd.Edge.make_three_point_arc(at(s[1]), at(s[2]), at(s[3])) for s in segs]
     return bd.revolve(bd.Face(bd.Wire(edges)), bd.Axis(origin, tuple(z)))
+
+
+def tiles(segs, planform, n, angle=0):
+    """n copies about X of the piece of a thin revolved layer inside `planform` [(x, sideways)], seen along the radius at
+    +Y: markings and tiles that follow a curved skin."""
+    high = max(p[1] for s in segs for p in s[1:]) + 10
+    prism = bd.extrude(bd.Face(bd.Wire.make_polygon([(x, 0, w) for x, w in planform], close=True)), amount=high, dir=(0, 1, 0))
+    seed = (contour(segs) & prism).solids()
+    if len(seed) != 1:
+        raise ValueError(f"a tile came out as {len(seed)} pieces")
+    return _around(seed[0], n, angle)
 
 
 def _circle(seed, origin, axis, r, n, angle):
@@ -409,7 +432,7 @@ def tube(x0, x1, r_in, r_out):
 
 OPS = {"revolve": revolved, "offset_revolve": offset_revolve, "duct": duct, "fins": fins, "offset_ring": offset_ring, "spline": lambda pts: revolved(pts, spline=True), "torus": torus,
        "ring": blade_ring, "pins": pins, "axial_pins": axial_pins, "loft": loft_ring, "pipe": pipe, "sweep": sweep,
-       "lathe": lathe, "hex_circle": hex_circle, "pin_circle": pin_circle, "blades": blades, "radial_hex": radial_hex,
+       "lathe": lathe, "contour": contour, "tiles": tiles, "hex_circle": hex_circle, "pin_circle": pin_circle, "blades": blades, "radial_hex": radial_hex,
        "box": box, "ball_circle": ball_circle, "mixer": mixer, "helix": helix, "pin_row": pin_row,
        "part": lambda make, *args: make(*args)}
 

@@ -67,6 +67,11 @@ FINISHES = {
     "solar_cell": {"name": "Solar cells", "baseColor": "#24365C", "roughness": 0.10, "metalness": 0.20},
     "haze_grey": {"name": "Haze grey paint", "baseColor": "#8B9298", "roughness": 0.55, "metalness": 0.05},
     "canister_olive": {"name": "Canister composite", "baseColor": "#636B59", "roughness": 0.60, "metalness": 0.05},
+    # Oreshnik, after the Luftlage drawing; the case is kept charcoal so its shape stays readable
+    "case_black": {"name": "Black wound case", "baseColor": "#454340", "roughness": 0.52, "metalness": 0.08},
+    "tile_black": {"name": "Black fairing tile", "baseColor": "#262524", "roughness": 0.62, "metalness": 0.05},
+    "band_ivory": {"name": "Ivory paint", "baseColor": "#E2DEC6", "roughness": 0.50, "metalness": 0.05},
+    "marking_white": {"name": "White marking", "baseColor": "#EFEFEA", "roughness": 0.55, "metalness": 0.0},
     "sensor_window": {"name": "Sensor window", "baseColor": "#1B2733", "roughness": 0.05, "metalness": 0.30},
     # heat tint, in the order the oxide colours appear with rising temperature
     "tint_straw": {"name": "Heat tint, straw", "baseColor": "#CDAA5A", "roughness": 0.36, "metalness": 0.55},

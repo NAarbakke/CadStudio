@@ -27,6 +27,11 @@ FREECADCMD = os.environ.get("FREECADCMD", FREECADCMD_DEFAULT)
 
 def recipes(model):
     from lib.shapes import blade_section, frame, round_profile, sweep_path
+
+    def placed(segs, origin=(0, 0, 0), axis=(1, 0, 0)):
+        """The lines and arcs of a profile, moved from (a, r) to model coordinates; and the axis direction."""
+        x, _, z = (tuple(v) for v in frame(axis))
+        return [(s[0], *[tuple(o + z[i] * a + x[i] * r for i, o in enumerate(origin)) for a, r in s[1:]]) for s in segs], z
     parts = []
     for label, color, ops in importlib.import_module(model).parts():
         out = []
@@ -36,10 +41,15 @@ def recipes(model):
                 op = (kind, name, x, [(s[0], blade_section(x, *s)) for s in sections], n)
             elif op[0] == "lathe":  # the rounded profile as lines and arcs in model coordinates
                 kind, name, points, radius, origin, axis, chamfer = (*op, *((0, 0, 0), (1, 0, 0), False)[len(op) - 4:])
-                x, _, z = (tuple(v) for v in frame(axis))
-                segs = [(s[0], *[tuple(o + z[i] * a + x[i] * r for i, o in enumerate(origin)) for a, r in s[1:]])
-                        for s in round_profile(points, radius, chamfer)]
+                segs, z = placed(round_profile(points, radius, chamfer), origin, axis)
                 op = (kind, name, segs, origin, z)
+            elif op[0] == "contour":  # built like a lathe, from the lines and arcs as given
+                kind, name, segs, origin, axis = (*op, *((0, 0, 0), (1, 0, 0))[len(op) - 3:])
+                segs, z = placed(segs, origin, axis)
+                op = ("lathe", name, segs, origin, z)
+            elif op[0] == "tiles":
+                kind, name, segs, *rest = op
+                op = (kind, name, placed(segs)[0], *rest)
             elif op[0] == "sweep":  # the path as lines and arcs, the same ones build123d sweeps along
                 kind, name, points, dia, radius = op
                 op = (kind, name, sweep_path(points, radius), dia)

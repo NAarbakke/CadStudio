@@ -203,6 +203,20 @@ def op_lathe(name, segs, origin, axis):
     return feature
 
 
+def op_tiles(name, segs, planform, n, angle=0):
+    """n copies of the piece of a revolved layer (segs as in op_lathe) that stands inside planform [(x, z)], seen along +Y.
+    A fixed Part::Feature in a polar array: edit the outline in the model source."""
+    edges = [Part.LineSegment(V(*s[1]), V(*s[2])).toShape() if s[0] == "line"
+             else Part.Arc(V(*s[1]), V(*s[2]), V(*s[3])).toShape() for s in segs]
+    layer = Part.Face(Part.Wire(edges)).revolve(V(0, 0, 0), V(1, 0, 0), 360)
+    high = max(p[1] for s in segs for p in s[1:]) + 10
+    outline = Part.makePolygon([V(x, 0, w) for x, w in [*planform, planform[0]]])
+    feature = add("Part::Feature", f"{name}Tile" if n > 1 else name)
+    feature.Shape = layer.common(Part.Face(outline).extrude(V(0, high, 0))).Solids[0]
+    feature.Placement = about_x(angle)
+    return polar(feature, name, n) if n > 1 else feature
+
+
 def circle(seed, name, origin, x, y, z, r, length, n, angle):
     """n copies of a primitive (along its local +Z) on a circle about the axis z through origin; x, y, z are
     the op frame from lib.shapes.frame(), precomputed by freecad_build.py."""
@@ -236,10 +250,10 @@ def fuse(objs, name):
 def build_part(label, ops):
     items = []
     for kind, name, *args in ops:
-        if kind == "cut":
+        if kind == "cut" or kind.startswith("cut_"):  # cut_<op>: that op taken away instead of added
             base = fuse(items, f"{label}_upto_{name}")
             cut = add("Part::Cut", f"{label}_{name}")
-            cut.Base, cut.Tool = base, op_revolve(name, *args)
+            cut.Base, cut.Tool = base, op_revolve(name, *args) if kind == "cut" else globals()[f"op_{kind[4:]}"](name, *args)
             items = [cut]
         else:
             items.append(globals()[f"op_{kind}"](name, *args))
