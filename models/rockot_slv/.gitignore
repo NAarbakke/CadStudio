@@ -2,3 +2,5 @@
 STEP/
 STL/
 GLB/
+# Pictures drawn from the built model with cad model snapshot
+/renders/
