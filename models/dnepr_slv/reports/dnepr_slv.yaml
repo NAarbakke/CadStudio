@@ -1,0 +1,109 @@
+schema_version: 1
+title: Dnepr-1 space launch vehicle
+subtitle: Display model after the launch system user's guide
+document_id: CS-DNEPR-SLV
+revision: A
+status: Overall sizes and the head module are stated in the user's guide; other stations are read from its cutaway.
+summary: >-
+  The Dnepr-1 launch vehicle with its three stages and space head module, inside and out. Under the four-cone split
+  fairing are the gas-dynamic shield, platforms A and B, the adapter with its instrument deck and a made-up
+  spacecraft. The stages have ribbed tanks with shared bulkheads and propellant volumes, the third stage's tanks,
+  bottles and stowed chambers, the second stage's engine inside its ring-shaped fuel tank, four steering chambers, and
+  four first-stage engines with turbopumps, ducts and gimbals. Outside are the belts, raceway, conduits, covers, windows and
+  painted lines seen on launch photographs. Length 34.3 m, diameter 3.0 m.
+model:
+  source: models/dnepr_slv/src/dnepr_slv.py
+  step: models/dnepr_slv/STEP/dnepr_slv.step
+materials: {}
+part_materials: {}
+renders:
+  - id: exterior
+    title: Exterior assembly
+    source: glb
+    camera: "235:18"
+    display: render
+  - id: plan
+    title: Plan view
+    source: glb
+    camera: "0:90"
+    display: render
+    caption: The axis is +X from the nose tip. Three belts of white blocks stand on the ring sections; they drop off after launch.
+  - id: longitudinal_section
+    title: Longitudinal section / XY plane
+    mode: section
+    section: XY
+    camera: "0:90"
+    display: solid
+    caption: >-
+      Section through the axis: head module with spacecraft, third stage, second stage with its engine inside the fuel
+      tank, and first stage with the oxidizer line through the fuel tank to the four engines.
+specifications:
+  - label: Overall length
+    value: 34300 mm
+    basis: Stated
+    source: GUIDE
+  - label: Body diameter
+    value: 3000 mm (3160 mm over the belts)
+    basis: Stated; belts read from a launch photograph
+    source: GUIDE
+  - label: Space head module
+    value: 5250 mm, of it platform A 1380 mm and platform B 700 mm
+    basis: Stated
+    source: GUIDE
+  - label: Adapter height
+    value: 550 mm
+    basis: Stated
+    source: GUIDE
+  - label: Separation of stages 2 and 3
+    value: x 6871 mm
+    basis: Read from the cutaway at 31.2 mm per pixel
+    source: GUIDE
+  - label: Joint of stages 1 and 2
+    value: x 13789 mm
+    basis: Read from the cutaway
+    source: GUIDE
+  - label: First-stage engine, one of four
+    value: 2150 mm long, exit diameter 1080 mm
+    basis: Published envelope of the RD-263
+    source: RD263
+  - label: Dry mass / physical materials
+    value: Unknown
+    basis: Not assigned in this model
+sources:
+  - id: GUIDE
+    title: Dnepr Space Launch System User's Guide, Issue 2, November 2001, ISC Kosmotras.
+    locator: "Figures 4.1-1, 4.3-1, 4.4.1-1, 4.4.2-1, Table 4.1-1. Local file: models/dnepr_slv/profile/references/."
+  - id: MISSILERY
+    title: missilery.info, R-36M and R-36M UTTH pages.
+    locator: Tank arrangement, engine inside the ring-shaped fuel tank, covers over the pipe runs. Links in models/dnepr_slv/profile/README.md.
+  - id: RD263
+    title: Wikipedia, RD-263.
+    locator: Length and diameter of one first-stage engine.
+  - id: PHOTOS
+    title: Launch and integration photographs (DLR, ISC Kosmotras, KB Yuzhnoye) and ESA illustrations.
+    locator: "Local files: models/dnepr_slv/profile/web/, listed in models/dnepr_slv/profile/README.md."
+assumptions:
+  - "Stations read from the cutaway are good to about +/-15 mm on sharp edges and +/-40 mm inside; wall thicknesses, stringers and frame sections are assumed."
+  - "Engines are outside shapes: sizes and positions follow the drawing, turbopumps, ducts, gimbals, actuators and lines are assumed."
+  - "The third stage follows the guide's schematic cutaway with the chambers stowed; a photograph of the related R-36M2 stage shows a wider tank and larger nozzles."
+  - "The ducts from the steering chambers to the interstage windows and the rod outside the tail are modelled as drawn; no source states their use."
+  - "The spacecraft is made up and stays inside the payload envelope. The vehicle's name is in plain lettering; the operator's name and emblem are left out."
+  - "Fasteners, screw rows, hatch outlines and how far things stand off the skin are assumed for appearance."
+  - "Display finishes are not material assignments; no physical material or density has been inferred from them."
+drawings:
+  - title: DNEPR-1 LAUNCH VEHICLE / GENERAL ARRANGEMENT
+    size: A3
+    scale: auto
+    parts: [nose_tip, fairing_half_II, fairing_half_IV, platform_a, platform_b, s3_skin, s3_cone, s3_brackets, s3_cone_hatches, s2_adapter_cone,
+            s2_cone_hatches, s2_front_ring, s2_forward_barrel, s2_middle_ring, s2_aft_barrel, s2_aft_ring, interstage, interstage_slot_covers,
+            interstage_ports, s1_front_ring, s1_forward_barrel, s1_middle_ring, s1_middle_barrel, s1_aft_barrel, s1_aft_ring, s1_step_ring,
+            s1_tail_shroud, s1_heat_shield, s1_service_pipe, s1_nozzle, belt_front_band, belt_front_blocks, belt_middle_band, belt_middle_blocks,
+            belt_aft_band, belt_aft_blocks, cable_raceway, raceway_shoes, conduit_IV, conduit_II, conduit_II_fairing, fairing_covers, platform_hatches]
+    notes:
+      - "DIMENSIONS IN mm. DISPLAY MODEL AFTER THE USER'S GUIDE."
+      - "AXIS +X FROM THE NOSE TIP."
+      - "OVERALL DIMENSIONS ARE MEASURED FROM SAVED CAD."
+      - "OUTSIDE PARTS ONLY; SCREWS, PAINTED LINES AND LETTERING LEFT OUT."
+    dimensions:
+      front:
+        - type: overall

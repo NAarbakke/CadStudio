@@ -82,6 +82,13 @@ FINISHES = {
     "cockpit_grey": {"name": "Cockpit grey", "baseColor": "#5A6066", "roughness": 0.70, "metalness": 0.05},
     "seam_grey": {"name": "Panel line", "baseColor": "#474D53", "roughness": 0.75, "metalness": 0.0},
     "canopy_glass": {"name": "Tinted canopy", "baseColor": "#5B5A4C", "roughness": 0.05, "metalness": 0.10, "opacity": 0.38},
+    # Dnepr: skins after launch photographs, propellants in the colours of the user's guide cutaway
+    "launcher_green": {"name": "Launcher green paint", "baseColor": "#2F6B4F", "roughness": 0.52, "metalness": 0.05},
+    "tank_silver": {"name": "Silver-white tank skin", "baseColor": "#DADDDD", "roughness": 0.34, "metalness": 0.35},
+    "conduit_tan": {"name": "Tan conduit cover", "baseColor": "#B98A4E", "roughness": 0.60, "metalness": 0.05},
+    "oxidizer_red": {"name": "Oxidizer volume", "baseColor": "#C04C4C", "roughness": 0.60, "metalness": 0.0},
+    "fuel_yellow": {"name": "Fuel volume", "baseColor": "#C8BE48", "roughness": 0.60, "metalness": 0.0},
+    "foil_gold": {"name": "Gold foil blanket", "baseColor": "#D2A046", "roughness": 0.32, "metalness": 0.50},
     # heat tint, in the order the oxide colours appear with rising temperature
     "tint_straw": {"name": "Heat tint, straw", "baseColor": "#CDAA5A", "roughness": 0.36, "metalness": 0.55},
     "tint_bronze": {"name": "Heat tint, bronze", "baseColor": "#B0764A", "roughness": 0.36, "metalness": 0.55},

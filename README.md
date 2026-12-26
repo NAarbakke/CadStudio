@@ -21,6 +21,7 @@ into editable scenes with named parts, material finishes and studio lighting.
 | Raptor 2 | `models/spacex_raptor_2/src/spacex_raptor_2.py` | The same layout simplified: oxygen inlet bellows on the axis, wider throat, welded preburners, a band clamp on the wrapped duct, a thin pipe into the coolant manifold, three small lines, one engine controller and five wiring bundles, green-grey oxidised bell, no igniter or sensor ports; 33 parts in 5 sub-assemblies | As Raptor 1; throat scaled from thrust over chamber pressure |
 | Raptor 3 | `models/spacex_raptor_3/src/spacex_raptor_3.py` | The integrated engine: flanged oxygen inlet studded onto smooth dark welded housings, housing bosses, methane pump dropping straight onto the coolant manifold, one thin service line, bare dark bell with a joint band, the large side duct into the ring around the chamber, a pipe from that ring to the coolant manifold, a machined valve block, no visible oxygen line; 25 parts in 5 sub-assemblies | As Raptor 1; throat scaled from thrust over chamber pressure |
 | F-16C | `models/f16/src/f16.py` | F-16C in flight, exterior only: blended body with strakes, chin intake with splitter, duct and engine face, one-piece canopy over a furnished cockpit with pilot, wing and tail control surfaces with real slots, wing-tip launchers and missiles, petalled nozzle, panel lines, antennas and lights; 91 parts in 9 groups, 15.06 m long, 9.96 m span | Wing, tails, length and span from published dimensions; body outlines from the US Air Force three-view (public domain); cross-sections between them, cockpit, panel lines and missiles assumed |
+| Dnepr-1 | `models/dnepr_slv/src/dnepr_slv.py`, `dnepr_slv_cutaway.py` | Dnepr-1 launch vehicle (converted SS-18), inside and out: four-cone split fairing with its 28 seam pyros, gas-dynamic shield, platforms A and B, adapter, made-up spacecraft; third stage with tanks, bottles and stowed chambers; second stage with its engine inside the ring-shaped fuel tank and four steering chambers; first stage with ribbed tanks, propellant volumes, oxidizer line and four engines with turbopumps and gimbals; belts, raceway, conduits and markings outside; 122 parts in 9 sub-assemblies, 34.3 m long. The second script leaves out a quarter of the shells and tanks | Dnepr user's guide (2001): stated sizes, stations read from its cutaway; outside details from launch photographs; engine plumbing, wall thicknesses and fasteners assumed |
 
 All engine models are display/study models: the envelope and flowpath follow the sources, but airfoils
 (flat, elliptical or double-circular-arc sections) and internal structure are simplified, except on the turbofan, whose
@@ -32,7 +33,7 @@ are written in inches, as their sources are, and scaled once); the engine axis i
 adds finishes. `models/burevestnik` is an 8 m exterior model measured from a video, with wings that fold back,
 two side boosters and a launch booster. They are not yet held to the [fidelity standard](#model-fidelity-standard): no
 FreeCAD build, engineering report or fidelity figures. The same goes for `models/tsirkon_complete`,
-`models/tsirkon_booster` and `models/f16`.
+`models/tsirkon_booster` and `models/f16`. `models/dnepr_slv` has a report, but no FreeCAD build or fidelity figures.
 
 `models/goldfish_x-12_autonomous` is a boat modelled directly in Blender: edit `blend/goldfish_x-12_autonomous.blend`,
 or run the scripts in its `src/` inside Blender. It has no build123d script and no STEP, STL or GLB.
@@ -97,6 +98,8 @@ cad run models\spacex_raptor_1\src\spacex_raptor_1.py
 cad run models\spacex_raptor_2\src\spacex_raptor_2.py
 cad run models\spacex_raptor_3\src\spacex_raptor_3.py
 cad run models\f16\src\f16.py
+cad run models\dnepr_slv\src\dnepr_slv.py
+cad run models\dnepr_slv\src\dnepr_slv_cutaway.py   # the same, a quarter left out
 ```
 
 The server keeps every kernel operation, so a rerun replays what an edit did not reach (a rerun with no

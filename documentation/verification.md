@@ -1,4 +1,30 @@
 # Verification record
+
+## Dnepr-1 launch vehicle, 2026-12-26
+
+`models/dnepr_slv` is new: the vehicle of the Dnepr user's guide (Issue 2, 2001), inside and out, in 122 parts and 9 sub-assemblies (350 pieces with
+the repeated ones). `dnepr_slv_cutaway.py` builds the same parts with a quarter of the shells and tanks left out (302 pieces). Stated values, stations
+read from the guide's cutaway, disagreements between sources and everything assumed: `models/dnepr_slv/profile/README.md`.
+
+| Check | Result |
+|---|---|
+| Overall size | 34,300 mm long, body 3,000 mm in diameter as stated in the guide; 3,159 mm over the belts |
+| Side outline against the guide's cutaway, 213 stations | within 31 mm (one pixel) at 212, within 62 mm at the last |
+| `tools/model_check.py`, full model | 350 pieces valid, no overlap above 1 mm³ in 1,416 of 3,538 neighbouring pairs (repeated pairs left out) |
+| `tools/model_check.py`, cutaway | 302 pieces valid, no overlap above 1 mm³ in 1,323 of 2,720 neighbouring pairs (repeated pairs left out) |
+| Every part touches another part (gap up to 0.5 mm) | all 118 structural parts; the four propellant volumes are drawn a few millimetres clear of the tank walls on purpose |
+| Signed volume of every mesh in both GLBs | all 122 positive |
+| Spacecraft against the guide's payload envelope | inside, by its dimensions |
+| Project tests | 36 passed |
+
+Faults found on the way and repaired: nine overlapping pairs (among them the third stage's front bolts in the adapter foot and the nozzle joint nuts in the
+bell), and eight parts that touched nothing (platform A fittings, seam pyro-devices, third-stage tanks and instrument boxes, steering chambers and their
+ducts, first-stage gimbals, the rod outside the tail). As `model_check.py` does not look for loose parts, contact was tested with a separate script:
+up to three solids of one copy of each part, on the shapes the model script makes.
+
+The kernel returns an invalid solid when a wedge is cut out of the first stage's lower bulkhead, a stack of narrow cones; the cutaway revolves the
+remaining 270 degrees instead. No FreeCAD, SolidWorks or SolidCraft build and no fidelity figures have been made for this model.
+
 ## SS-27 remade as the Mod 2 on the Oreshnik's stages, 2026-12-26
 
 `models/ss_27` was an outside-only Topol-M. It is now the RS-24 Yars: 57 parts in 7 sub-assemblies, 468 fasteners. The front
