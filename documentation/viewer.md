@@ -39,6 +39,7 @@ The same from the command line: `cad server start`, then `cad viewer models\ge_e
 | `oreshnik` | `oreshnik/STEP/oreshnik.step` |
 | `ss_27` | `ss_27/STEP/ss_27.step` |
 | `dnepr_slv`, `dnepr_slv_cutaway` | `dnepr_slv/STEP/dnepr_slv.step`, `dnepr_slv/STEP/dnepr_slv_cutaway.step` |
+| `rockot_slv`, `rockot_slv_cutaway` | `rockot_slv/STEP/rockot_slv.step`, `rockot_slv/STEP/rockot_slv_cutaway.step` |
 | `tsirkon` | `tsirkon/STEP/tsirkon.step` |
 | `ge_e3_turbofan` | `ge_e3_turbofan/STEP/ge_e3_turbofan.step` |
 | `nasa_lewis_small_turbojet` | `nasa_lewis_small_turbojet/STEP/nasa_lewis_small_turbojet.step` |

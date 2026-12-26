@@ -1,0 +1,110 @@
+schema_version: 1
+title: Rockot / Breeze-KM space launch vehicle
+subtitle: Display model after the launch system user's guide
+document_id: CS-ROCKOT-SLV
+revision: A
+status: Overall, fairing and adapter sizes are stated in the user's guide; other stations are read from its drawings.
+summary: >-
+  The Rockot launch vehicle with its Breeze-KM upper stage, inside and out, as an assembly of assemblies. The upper composite
+  holds the two-part fairing with sandwich shells and split-line locks, a made-up spacecraft, the payload adapter, the
+  Breeze-KM (equipment compartment, tanks, main engine, thruster clusters, gas bottles) and the interstage it hangs in. The second
+  stage has ribbed tanks, the RD-0235 and the four-chamber RD-0236. The first stage has the forward section with its exhaust hatches,
+  the tanks with the oxidizer line, the feed system, the tail with skirt and heat shield, four gimballed engines and
+  four retro rockets. Every component is a model of its own. Length 29.15 m, diameter 2.5 m.
+model:
+  source: models/rockot_slv/src/rockot_slv.py
+  step: models/rockot_slv/STEP/rockot_slv.step
+materials: {}
+part_materials: {}
+renders:
+  - id: exterior
+    title: Exterior assembly
+    camera: "35:18"
+    display: render
+    hide: [I_honeycomb_core, III_honeycomb_core, I_inner_skin, III_inner_skin, I_thermal_blanket, III_thermal_blanket]
+    caption: The layers under the fairing's outer skin are hidden, because at this distance the renderer mixes them with the skin.
+  - id: side
+    title: Side view from axis IV
+    camera: "0:0"
+    display: render
+    hide: [I_honeycomb_core, III_honeycomb_core, I_inner_skin, III_inner_skin, I_thermal_blanket, III_thermal_blanket]
+    caption: The axis is +X from the nose tip. The view is the one of Figure 2-1 in the user's guide, turned level.
+  - id: longitudinal_section
+    title: Longitudinal section / XY plane
+    mode: section
+    section: XY
+    camera: "0:90"
+    display: solid
+    caption: >-
+      Section through the axis: fairing with spacecraft, Breeze-KM in its interstage, second stage with its engine standing in the
+      first stage's sunk front bulkhead, and first stage with the oxidizer line through the fuel tank to the engines.
+specifications:
+  - label: Overall length
+    value: 29150 mm
+    basis: Stated
+    source: GUIDE
+  - label: Body diameter
+    value: 2500 mm (2876 mm over the retro rockets)
+    basis: Stated; retro rockets read from launch photographs
+    source: GUIDE
+  - label: Fairing
+    value: 6735 mm long, 2500 x 2620 mm
+    basis: Stated
+    source: GUIDE
+  - label: Payload adapter
+    value: 740 mm high, ring diameter 1215 mm
+    basis: Stated
+    source: GUIDE
+  - label: Upper composite on the booster
+    value: x 9366 mm
+    basis: Stated fairing length and Figure 2-2 at 28.47 mm to a point
+    source: GUIDE
+  - label: Separation of stages 1 and 2
+    value: x 11720 mm
+    basis: Read from Figure 2-1, corrected to the stated overall length
+    source: GUIDE
+  - label: Tank room, stage 1 / stage 2
+    value: about 72 t / 10.8 t of N2O4 and UDMH
+    basis: Measured in the model; the real first stage needs about 82 t
+    source: WIKI
+  - label: Dry mass / physical materials
+    value: Unknown
+    basis: Not assigned in this model
+sources:
+  - id: GUIDE
+    title: Rockot User's Guide, EHB0003, Issue 5 Revision 0, August 2011, Eurockot Launch Services.
+    locator: "Sections 2 and 4, Figures 2-1, 2-2, 4-3 and 4-11. Local file: models/rockot_slv/profile/references/."
+  - id: PHOTOS
+    title: Launch and integration photographs in the user's guide and on russianspaceweb.com; Wikimedia Commons.
+    locator: "Local files: models/rockot_slv/profile/figures/ and photos/, listed in models/rockot_slv/profile/README.md."
+  - id: WIKI
+    title: Wikipedia, Rokot, Briz, RD-0233, S5.98M.
+    locator: Thrust, specific impulse, burn time and engine names. Saved pages in models/rockot_slv/profile/web/.
+assumptions:
+  - "Figure 2-1 is not to one scale along its length. The fairing follows its stated sizes, the Breeze-KM follows Figure 2-2, and the booster takes up the rest."
+  - "Stations read from the drawings are good to about +/-15 mm on sharp edges and +/-40 mm inside; wall thicknesses, stringers and frame sections are assumed."
+  - "Engines are outside shapes: bells and positions follow the drawings; chambers, turbopumps, preburners, pipes, gimbals and actuators are assumed."
+  - "The retro rockets stand on axes II and IV, as launch photographs show them, not 34 degrees off as drawn in Figure 2-1."
+  - "The guide does not say on which axis the RD-0234 stands; it is on axis IV here, shaped like the RD-0233 and with a heat exchanger beside it."
+  - "The spacecraft is made up and stays inside the payload envelope. The operator's name and emblems are left out."
+  - "Fasteners, screw rows, hatch rims and how far things stand off the skin are assumed for appearance."
+  - "Display finishes are not material assignments; no physical material or density has been inferred from them."
+drawings:
+  - title: ROCKOT LAUNCH VEHICLE / GENERAL ARRANGEMENT
+    size: A3
+    scale: auto
+    parts: [I_outer_skin, III_outer_skin, I_cone_joint_strips, III_cone_joint_strips, access_window, access_window_frame, vent_covers, umbilical_cover,
+            side_panels, connector_plates, red_covers, interstage_skin, interstage_guide_shoes, interstage_service_covers, interstage_access_doors,
+            s2_skirt_skin, s2_frame_line, s2_oxidizer_skin, s2_fuel_skin, s2_cable_conduit, s2_red_cover, s2_guide_shoes,
+            s1_skin, s1_hatch_rims, s1_lock_covers, s1_guide_shoes, s1_tank_guide_shoes, s1_oxidizer_skin, s1_fuel_skin, s1_aft_skin, s1_tail_skin,
+            s1_window_covers, s1_skirt, s1_axis_belts, s1_jacking_points, s1_tail_covers, s1_long_conduit, s1_short_conduit, s1_conduit_ends,
+            s1_cable_transition_box, s1_vent_panel, s1_side_ports, brackets, motor_necks, motor_nuts, motor_cases,
+            rd0233_1_chamber_and_nozzle, rd0233_2_chamber_and_nozzle, rd0233_3_chamber_and_nozzle, rd0234_chamber_and_nozzle]
+    notes:
+      - "DIMENSIONS IN mm. DISPLAY MODEL AFTER THE USER'S GUIDE."
+      - "AXIS +X FROM THE NOSE TIP."
+      - "OVERALL DIMENSIONS ARE MEASURED FROM SAVED CAD."
+      - "OUTSIDE PARTS ONLY; SCREWS AND SMALL FITTINGS LEFT OUT."
+    dimensions:
+      front:
+        - type: overall

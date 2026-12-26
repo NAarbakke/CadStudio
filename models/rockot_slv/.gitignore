@@ -1,0 +1,4 @@
+# Exports of the sub-assemblies and components; models/.gitignore covers only the folders one level down
+STEP/
+STL/
+GLB/

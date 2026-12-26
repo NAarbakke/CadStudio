@@ -1,5 +1,35 @@
 # Verification record
 
+## Rockot launch vehicle, 2026-12-26
+
+`models/rockot_slv` is new: the Rockot / Breeze-KM of the Rockot user's guide (Issue 5, 2011), inside and out, as an assembly of assemblies. 22 components
+have a folder, a script and exports of their own; three stage scripts, `breeze_km.py` and `src/rockot_slv.py` only put them together. 330 distinct parts, 2,452
+pieces with the repeated ones. `rockot_slv_cutaway.py` leaves out a quarter (1,928 pieces). Stated values, stations, disagreements between sources and
+everything assumed: `models/rockot_slv/profile/README.md`.
+
+| Check | Result |
+|---|---|
+| Overall size | 29,150 mm long and 2,500 mm in diameter as stated in the guide; 2,876 mm over the retro rockets |
+| Fairing | 6,735 x 2,500 x 2,620 mm as stated; screw heads stand 2.8 mm proud |
+| `tools/model_check.py`, full model | 2,452 pieces valid, no overlap above 1 mm³ in 4,442 of 11,216 neighbouring pairs (repeated pairs left out) |
+| `tools/model_check.py`, cutaway | 1,928 pieces valid, no overlap above 1 mm³ in 4,529 of 9,036 neighbouring pairs (repeated pairs left out) |
+| Overlap and contact over all 22 components, separate script | 2,639 exact tests: no two pieces share more than 1 mm³, no part that touches nothing |
+| Signed volume of every mesh in both GLBs | all 330 and all 342 positive |
+| Room in the tanks | Breeze-KM holds the stated propellant; the first stage has room for 72 t where about 82 t are needed (drawn that way in the guide) |
+| Engineering report | 27 pages, one drawing sheet; all 2,452 pieces listed in 26 sub-assemblies |
+| Project tests | 36 passed; none is for this model |
+
+The contact script ran before the RD-0235's head flange was widened; that engine was tested again on its own (95 tests) and against the parts around it (33).
+Its limit is for two pieces: 24 bolts that each cut 0.9 mm³ into that head passed it, and only `model_check.py`, which adds up a row, reported them.
+The checks on the saved files are for the STEPs whose SHA-256 starts with 9e7605c0 (vehicle) and 7e3988a2 (cutaway).
+
+Faults found by the checks and repaired: injector head bolts cut into the heads of three engines, neighbouring mounting struts of the RD-0235 crossed, the
+first stage's oxidizer line reached 4.8 cm³ into the aft bulkhead, and screws stood in the tail windows' corners. Two cuts had silently done nothing, both with a
+tool tangent to the part. The cutaway script loaded its components with `importlib`, which the cad server does not track, so an edited component left the
+cutaway's files as they were; it now imports them by name.
+
+No FreeCAD, SolidWorks or SolidCraft build and no fidelity figures have been made for this model.
+
 ## Dnepr-1 launch vehicle, 2026-12-26
 
 `models/dnepr_slv` is new: the vehicle of the Dnepr user's guide (Issue 2, 2001), inside and out, in 122 parts and 9 sub-assemblies (350 pieces with
