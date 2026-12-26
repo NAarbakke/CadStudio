@@ -37,6 +37,7 @@ The same from the command line: `cad server start`, then `cad viewer models\ge_e
 | `naca_lewis_16in_ramjet` | `naca_lewis_16in_ramjet/STEP/naca_lewis_16in_ramjet.step` |
 | `lyulka_nuclear_turbojet` | `lyulka_nuclear_turbojet/STEP/lyulka_nuclear_turbojet.step` |
 | `oreshnik` | `oreshnik/STEP/oreshnik.step` |
+| `ss_27` | `ss_27/STEP/ss_27.step` |
 | `tsirkon` | `tsirkon/STEP/tsirkon.step` |
 | `ge_e3_turbofan` | `ge_e3_turbofan/STEP/ge_e3_turbofan.step` |
 | `nasa_lewis_small_turbojet` | `nasa_lewis_small_turbojet/STEP/nasa_lewis_small_turbojet.step` |

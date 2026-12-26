@@ -63,6 +63,7 @@ FINISHES = {
     "deck_non_skid": {"name": "Non-skid deck coating", "baseColor": "#4E5451", "roughness": 0.95, "metalness": 0.0},
     "cowl_white": {"name": "Gloss white engine cowl", "baseColor": "#F4F5F6", "roughness": 0.25, "metalness": 0.05},
     "stripe_red": {"name": "Engine red", "baseColor": "#B3121F", "roughness": 0.30, "metalness": 0.05},
+    "stripe_signal": {"name": "Signal red paint", "baseColor": "#D6432F", "roughness": 0.45, "metalness": 0.05},
     "stripe_graphite": {"name": "Engine graphite trim", "baseColor": "#585E65", "roughness": 0.45, "metalness": 0.20},
     "solar_cell": {"name": "Solar cells", "baseColor": "#24365C", "roughness": 0.10, "metalness": 0.20},
     "haze_grey": {"name": "Haze grey paint", "baseColor": "#8B9298", "roughness": 0.55, "metalness": 0.05},

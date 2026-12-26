@@ -12,7 +12,7 @@ from mathutils import Vector
 Y_UP = {
     "ge_e3_turbofan", "lyulka_nuclear_turbojet", "naca_lewis_16in_ramjet",
     "nasa_lewis_small_turbojet", "rocketdyne_f1", "spacex_raptor_1",
-    "spacex_raptor_2", "spacex_raptor_3", "oreshnik", "tsirkon",
+    "spacex_raptor_2", "spacex_raptor_3", "oreshnik", "ss_27", "tsirkon",
 }
 
 

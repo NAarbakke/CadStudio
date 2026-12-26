@@ -1,4 +1,30 @@
 # Verification record
+## SS-27 remade as the Mod 2 on the Oreshnik's stages, 2026-12-26
+
+`models/ss_27` was an outside-only Topol-M. It is now the RS-24 Yars: 57 parts in 7 sub-assemblies, 468 fasteners. The front
+section and the 3rd and 2nd stage are read from `models/oreshnik/src/oreshnik.py`, so a change there reaches both models. New are the
+interstage, the first stage, a fitting on the fairing and the red stripe. Sources, measurements and doubts:
+`models/ss_27/profile/README.md`. Payload, post-boost system, instruments and motors are simplified placeholders.
+
+Faults found by the checks and repaired before this version: a joint frame inside the interstage cut 5.7 L into the 2nd stage's case
+and grain, and the first stage's aft dome reached 0.8 cm³ into the aft skirt. The stripe is 3 mm thick, because the case's mesh
+showed through at 1.5 mm.
+
+| Check | Result |
+|---|---|
+| Shared parts against the Oreshnik's recipes | 36 of 40 identical; the other four differ on purpose: triangles cleared round the fitting, three payload cones, and the bolts and screws at the 2nd stage's aft joint |
+| Stations against five launch photographs, each fitted with scale and perspective | rings within 50 mm (one pixel is 35 to 140 mm) |
+| Side outline against the drawing, shared area | 0.985 (largest differences: 49 mm at the nose cap, 36 mm at the nozzle; one pixel is 20 mm) |
+| `tools/model_check.py` on the saved STEP | 57 of 57 parts valid, no overlap above 1 mm³ in 186 of 186 neighbouring pairs |
+| Every part, and one piece of every row, touches another part | 92 of 92 parts and rows |
+| FreeCAD build against the STEP | 57 of 57 parts, 100.00 % overlap |
+| SolidCraft import against the STEP | 57 of 57 parts by volume and centroid; four are reported as open bodies, as on the Oreshnik; the preview looks right |
+| Project tests | 36 passed; two of them are for this model |
+
+The outline was scored against edges traced from fig08's Yars, because `render_check.py` loses the dark body against the dark ground.
+The checks on the saved file are for the STEP whose SHA-256 starts with ffebd229.
+
+Change to shared code: `ss_27` is now on the Y-up list in `integrations/blender/scene.py`; without it the missile lay on its side.
 
 ## Oreshnik exterior after the drawing, 2026-12-25
 

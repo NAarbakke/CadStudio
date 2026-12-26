@@ -64,6 +64,38 @@ class DisplayRefinements(unittest.TestCase):
         x = tile.center().X
         self.assertAlmostEqual(math.hypot(tile.center().Y, tile.center().Z), o.nose_r(x), delta=8)
 
+    def test_ss_27_shares_the_oreshnik_stages(self):
+        o, m = model("oreshnik"), model("ss_27")
+
+        def plain(module):
+            """{label: (finish, ops without their names)}; a radius given as a function becomes the radii it gives."""
+            return {label: (finish, [(op[0], *([v(p) for p in op[2]] if callable(v) else v for v in op[2:])) for op in ops])
+                    for _, label, finish, ops in module.SPEC}
+
+        theirs, ours = plain(o), plain(m)
+        same = {"case", "closure", "closure_bolts", "grain", "igniter", "nozzle_flange", "nozzle_flange_bolts", "nozzle"}
+        for here, there in ((3, 2), (2, 1)):
+            for name in same:
+                self.assertEqual(ours[f"stage{here}_{name}"], theirs[f"stage{there}_{name}"], name)
+        for name in ("nose_fairing", "ic_shell", "pbv_shell", "joint_dashes", "alignment_marks"):
+            self.assertEqual(ours[name], theirs[name])
+        self.assertEqual(ours["fairing_tiles"][1][:-1], theirs["fairing_tiles"][1])  # cleared round the fitting, no more
+        interstage, case = part(m, "interstage"), part(m, "stage1_case")
+        self.assertAlmostEqual(interstage.bounding_box().min.X, o.SKIRT, delta=0.01)  # behind the 2nd stage's skirt
+        self.assertAlmostEqual(case.bounding_box().max.Y, 930, delta=0.01)
+        self.assertGreater(case.bounding_box().min.X, o.LENGTH + 500)                 # clear of the 2nd stage's nozzle
+
+    def test_ss_27_marks_measured_in_photographs(self):
+        m = model("ss_27")
+        for label, elevation, length in (("fairing_fitting", 22, 320), ("stage1_stripe", -93, 5976)):
+            shape = part(m, label)
+            c, box = shape.center(), shape.bounding_box()
+            self.assertAlmostEqual(math.degrees(math.atan2(c.Y, -c.Z)), elevation, delta=0.5)  # -Z is the side the drawing shows
+            self.assertAlmostEqual(box.size.X, length, delta=1)
+        case, skirt = part(m, "stage1_case"), part(m, "aft_skirt")  # these two overlapped at first
+        self.assertFalse(case.is_inside((m.AFT_JOINT + 1, 915.3, 0)))
+        self.assertTrue(skirt.is_inside((m.AFT_JOINT + 10, 920, 0)))
+
     def test_lewis_housing_has_relief_and_lid(self):
         housing = part(model("nasa_lewis_small_turbojet"), "fuel_control")
         self.assertFalse(housing.is_inside((320, 174, 48)))

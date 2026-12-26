@@ -14,6 +14,7 @@ into editable scenes with named parts, material finishes and studio lighting.
 | Tsirkon, complete exterior | `models/tsirkon_complete/src/tsirkon_complete.py` | 3M22 Tsirkon as new, outside only and in more detail than the cutaway: front section (dark tip, white nose cone, grey band with screw rows, wound casing with 24 studs), the rear section from `models/tsirkon_debris` with its four fins deployed, and the launch booster below; 179 parts, 8.39 m long. The launch cap is a model of its own in `tsirkon_front.py` (30 parts), because the fins are still folded while it is on | Luftlage "Not quite a diamond" figures 1, 3 and 4, a photograph of the wreck, launch photographs and patent RU2776123; wall thicknesses, screw sizes and the depth of the cap's openings are assumed (`models/tsirkon_complete/profile/`, `models/tsirkon_debris/profile/`) |
 | Tsirkon launch booster | `models/tsirkon_booster/src/tsirkon_booster.py` | The first stage, outside only: collar matching the rear section's four lands, tapered case, four raceways with white panels, aft skirt, nozzle shroud with four jet vanes and the drums on their shafts; 44 parts, 2.61 m long | Luftlage figures 1 and 3, checked against a launch photograph; the base is mostly assumed, since no picture shows it from behind (`models/tsirkon_booster/profile/`) |
 | Oreshnik | `models/oreshnik/src/oreshnik.py` | Oreshnik IRBM: black body with dashed joint rings and alignment marks, smooth nose fairing with triangle rows, nose cap with orange ring and blisters, ivory instrumentation band with port, notched silver ring, aft skirt; inside, simplified placeholders for six payload cones on a plate, post-boost stage, instrumentation compartment and two solid motors, with bolted joint frames and skin screw rows; 41 parts in 6 sub-assemblies | Luftlage "The missile that came in from the cold" reconstruction (13 m × Ø1.61 m), with further references recorded in the source (`models/oreshnik/profile/`) |
+| SS-27 | `models/ss_27/src/ss_27.py` | SS-27 Mod 2 (RS-24 Yars): the Oreshnik's front section and two stages, taken from its script as 3rd and 2nd stage, on a wider first stage with tapered interstage, olive skirts, silver joint rings, red stripe and nozzle, and a rounded fitting on the fairing; inside, simplified placeholders for three payload cones, post-boost stage, instrumentation compartment and three solid motors; 57 parts in 7 sub-assemblies | Luftlage "The missile that came in from the cold" fig08, Yars beside the Oreshnik to one scale (21.56 m × Ø1.86 m); START treaty data for the diameters; launch photographs for the stripe and the fitting (`models/ss_27/profile/`) |
 | F-1 | `models/rocketdyne_f1/src/rocketdyne_f1.py` | Rocketdyne F-1 (Saturn V S-IC) rocket engine: gimbal, hollow LOX dome, baffled injector, regeneratively cooled tube-bundle chamber with hatbands and fuel manifold, Rao bell to 10:1, double-walled nozzle extension to 16:1, turbine exhaust manifold, turbopump, heat exchanger, gas generator, valves, flat-topped LOX dome with ring manifold and elbow inlets, four high-pressure ducts, bolted flanges, the tubes shown as 178 and 356 ribs on the bundle, injector ring grooves and two fuel inlet elbows; 43 parts in 8 sub-assemblies | R-3896-1 technical manual Fig 2-22 envelope dimensions + performance data, heroicrelics section drawings (`models/rocketdyne_f1/profile/`) |
 | Ramjet | `models/naca_lewis_16in_ramjet/src/naca_lewis_16in_ramjet.py` | NACA Lewis 16-inch ram jet (1951 altitude-wind-tunnel engine): translating spike, sharp-lip conical diffuser, three-strut centre body with pilot cup, four dual-arc fuel bars with 16 upstream nozzles, gutter-grid flame holder, water-cooled Ø16 in chamber with a helical copper cooling coil and water stubs, scalloped gutters, convergent nozzle, movable tail plug on two strut rings, five bolted flange joints, tunnel mounts; 16 parts in 5 sub-assemblies | NACA RM E51C16 Table I coordinates, Figures 1-3 and text; RM E52D08 (`models/naca_lewis_16in_ramjet/profile/`) |
 | Raptor 1 | `models/spacex_raptor_1/src/spacex_raptor_1.py` | SpaceX Raptor 1 sea-level engine: mount plate and gimbal block on a thrust frame, oxygen pump and preburner on the chamber axis, Ø870 hot-gas manifold disc on the main injector, methane turbopump beside the chamber (studded inlet head above the disc; turbine, preburner and pump under it), jacketed chamber with a coolant collector, heat-tinted throat, coolant manifold just below it fed by a duct wrapped around the chamber, short wide bell, swept ducts, thirteen small lines in two layers, two engine controllers with wiring, valves with actuators, torch igniter, sensor ports, a truss plate on the side of the powerhead, bolted flanges throughout; 39 parts in 5 sub-assemblies | Published envelope (3.1 m long, Ø1.3 m exit, 34.34:1 expansion); stations and diameters of the main masses read from SpaceX photographs at about ±5 % (`models/spacex_raptor_1/profile/`); the rest is assumed (`models/lib/raptor.py`) |
@@ -27,9 +28,8 @@ airfoils follow the tables of its design reports. Blade counts are the published
 counts for the turbojet and turbofan and assumed for the nuclear turbojet. The three Raptor models share one layout: their overall size is from published figures and their main proportions from photographs, the rest is assumed. Units are mm (the F-1 and ramjet
 are written in inches, as their sources are, and scaled once); the engine axis is +X.
 
-Two more models come from SystemsAnalysisTool, ported to build123d scripts in the same layout: `models/ss_27`, an
-exterior-only display model, and `models/razorbill_farm_drone`, which reads its committed SolidWorks export in `source/`
-and adds finishes. `models/burevestnik` is an 8 m exterior model measured from a video, with wings that fold back,
+`models/razorbill_farm_drone` comes from SystemsAnalysisTool: it reads its committed SolidWorks export in `source/` and
+adds finishes. `models/burevestnik` is an 8 m exterior model measured from a video, with wings that fold back,
 two side boosters and a launch booster. They are not yet held to the [fidelity standard](#model-fidelity-standard): no
 FreeCAD build, engineering report or fidelity figures. The same goes for `models/tsirkon_complete`,
 `models/tsirkon_booster` and `models/f16`.
@@ -91,6 +91,7 @@ cad run models\tsirkon\src\tsirkon.py
 cad run models\tsirkon_complete\src\tsirkon_front.py       # the front section and the launch cap
 cad run models\tsirkon_complete\src\tsirkon_complete.py    # the whole missile; builds the booster and rear section too
 cad run models\oreshnik\src\oreshnik.py
+cad run models\ss_27\src\ss_27.py
 cad run models\rocketdyne_f1\src\rocketdyne_f1.py
 cad run models\spacex_raptor_1\src\spacex_raptor_1.py
 cad run models\spacex_raptor_2\src\spacex_raptor_2.py
@@ -168,11 +169,11 @@ have them, so bring such a model into SolidWorks with `solidworks_import.py`.
 `reports\model_fidelity.py` writes `models/model_fidelity.pdf`, which measures each model
 against its state before the upgrade (commit `173555b`; the Raptors against `8c4dafd`, where they were
 added) and counts the recipes at the last commit to show the latest pass (parts, fasteners, rounded
-profiles, finishes, file sizes, check results). Status: all ten models meet the standard: the F-1 (43
+profiles, finishes, file sizes, check results). Status: all eleven models meet the standard: the F-1 (43
 parts, 574 fasteners), ramjet (16, 240), small turbojet (26, 174), turbofan (232 distinct parts, 1,062 fasteners), nuclear turbojet
-(26, 600), Tsirkon (34, 112), Oreshnik (41, 352) and Raptor 1, 2 and 3 (39, 33 and 25 parts; 304, 192
-and 88 fasteners). Only the F-1, Tsirkon, Oreshnik and Raptor 2 still build natively in FreeCAD; the
-others use build123d-only ops (`blades`, `bearing`, `helix`, `pin_row`, `box`, ...). All use `lathe` and
+(26, 600), Tsirkon (34, 112), Oreshnik (41, 352), SS-27 (57, 468) and Raptor 1, 2 and 3 (39, 33 and 25 parts; 304, 192
+and 88 fasteners). Only the F-1, Tsirkon, Oreshnik, SS-27 and Raptor 2 still build natively in FreeCAD; the
+others use build123d-only ops (`blades`, `bearing`, `helix`, `pin_row`, `box`, ...). The SS-27 was remade later and is not in the PDF. All use `lathe` and
 bolt-circle ops, so `solidworks_build.py` stops at them.
 
 ## View
@@ -241,7 +242,7 @@ non-parametric (dumb-solid) import. Edit the script, rebuild, re-import.
 | Script | Platform | How it connects | Status |
 |---|---|---|---|
 | `integrations/solidworks/solidworks_import.py` | SolidWorks (Windows) | COM API via pywin32; imports STEP, saves `.SLDASM` + one `.SLDPRT` per part to `models/<name>/SolidWorks/imported/` | Tested with SOLIDWORKS 2026 SP3 (3DEXPERIENCE): all three engines import and save; the reopened ramjet assembly resolves all 6 parts from the output folder |
-| `integrations/solidcraft/solidcraft_import.py` | SolidCraft | `solidcraft-cli`, headless; imports STEP with nested components, part names and finishes, saves `models/<name>/SolidCraft/<name>.sc` | Tested with SolidCraft 0.27.1 on 16 models: 15 match their STEP part by part; the F-1's `chamber_jacket` imports as an open body with wrong geometry. Four parts of Oreshnik are also reported as open bodies, but match. Look at the preview too: the comparison misses faces that are only drawn wrongly |
+| `integrations/solidcraft/solidcraft_import.py` | SolidCraft | `solidcraft-cli`, headless; imports STEP with nested components, part names and finishes, saves `models/<name>/SolidCraft/<name>.sc` | Tested with SolidCraft 0.27.1 on 16 models: 15 match their STEP part by part; the F-1's `chamber_jacket` imports as an open body with wrong geometry. Four parts each of Oreshnik and SS-27 are also reported as open bodies, but match. Look at the preview too: the comparison misses faces that are only drawn wrongly |
 | `integrations/fusion/` | Autodesk Fusion | Fusion script (runs inside Fusion only): file picker, imports each STEP into a new design | Not tested (Fusion not installed here) |
 | `integrations/onshape/onshape_import.py` | Onshape | REST API (`/translations`), API-key basic auth; creates or reuses a document | Not tested (needs API keys) |
 
@@ -333,7 +334,7 @@ No MCP server is needed; plain Python + pywin32 talks to SolidWorks directly.
 - No colours yet (freecadcmd has no GUI to store them).
 - Verified before the fidelity upgrade (part counts of that time; the Raptors' FreeCAD check is in the
   [verification notes](documentation/verification.md)): ramjet (9 parts, including the `pipe` fuel bars and angled `fins` gutters), f1 (12 parts, including
-  the `pipe` ducts), tsirkon (17 parts), oreshnik (13 parts; the present 41 also match, 2026-12-25) match cadgen at 100.00 % for every part (the two
+  the `pipe` ducts), tsirkon (17 parts), oreshnik (13 parts; the present 41 also match, 2026-12-25, as do the 57 of ss_27, 2026-12-26) match cadgen at 100.00 % for every part (the two
   missiles were last run before the torus fix below); the same two missiles also pass `solidworks_verify.py`.
   Turbojet (~80 min): every part matches in volume; `compressor_stators` passes by point sampling (99.62 %;
   the fuzzy boolean says 71.79 % on the 148 thin vanes); `rotor` is still flagged: the boolean returns
@@ -369,7 +370,7 @@ silhouette against a reference picture:
 Outputs `tmp/check/<model>_sheet.png` and `<model>_overlay.png` (grey both, red model only, cyan
 reference only) with the silhouette IoU and the worst radius mismatch in mm. The reference is
 cropped to `--ref-box`, rotated/flipped to nose-left and fitted by length. Current scores: Tsirkon
-0.958 vs the Luftlage side render, Oreshnik 0.983 vs the Luftlage reconstruction (settings in the [verification notes](documentation/verification.md)), F-1 0.839 vs R-3896-1 Fig 2-22
+0.958 vs the Luftlage side render, Oreshnik 0.983 and SS-27 0.985 vs the Luftlage reconstructions (settings in the [verification notes](documentation/verification.md)), F-1 0.839 vs R-3896-1 Fig 2-22
 (misses are the drawing's dimension lines and insulation-cocoon corners), ramjet 0.898 vs RM E51C16 Figure 1
 (misses are leader lines, the tunnel mounts and the schematic's ~9 % taller radial scale).
 
