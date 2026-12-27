@@ -78,7 +78,7 @@ The checks on the saved files are for the STEP whose SHA-256 starts with 6efc418
 
 The scripts in `nose_section/` and `second_stage/` are drafts of an inside that was given up. The model takes the places of the base locks, the fairing's outline, the screws of the round covers and a few
 stations from three of them (`payload_fairing.py`, `instrument_section.py`, `stage2_aft.py`). The other four (`payload_placeholder.py`, `stage2_tanks.py`, `stage2_main_engine.py`,
-`stage2_vernier_engine.py`) are unused, not checked and not in git. No FreeCAD, SolidWorks or SolidCraft build and no fidelity figures have been made for this model.
+`stage2_vernier_engine.py`) are unused and not checked, and one part of the last does not build. No FreeCAD, SolidWorks or SolidCraft build and no fidelity figures have been made for this model.
 
 ## SS-N-32 Bulava, 2026-12-26
 
@@ -102,7 +102,7 @@ The separate script ran on the in-service model only, in four groups that overla
 SHA-256 starts with 85357097 (in service) and d19b852c (flight test).
 
 `src/solid_stage.py` and the folders `airframe`, `motor_case`, `propellant_charge`, `ignition_system` and `nozzle_*` are unused drafts. The model does not
-import them; they are not checked and not in git. No FreeCAD, SolidWorks or SolidCraft build and no fidelity figures have been made for this model.
+import them, and they are not checked. No FreeCAD, SolidWorks or SolidCraft build and no fidelity figures have been made for this model.
 
 ## Shtil-1 launch vehicle, 2026-12-26
 
