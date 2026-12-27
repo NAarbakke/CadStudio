@@ -80,6 +80,9 @@ def load_config(path, require_step=True):
     names = [item["id"] for item in cfg["renders"]]
     if len(set(names)) != len(names) or any(Path(n).name != n for n in names):
         raise ValueError("Render IDs must be unique simple filenames")
+    for item in cfg["renders"]:
+        if item.get("image") and not (ROOT / item["image"]).is_file():
+            raise ValueError(f"Missing picture, draw it first: {ROOT / item['image']}")
     source_ids = {item["id"] for item in cfg.get("sources", [])}
     for item in cfg.get("specifications", []):
         if item.get("source") and item["source"] not in source_ids:
@@ -122,13 +125,21 @@ def run(args, **kwargs):
     return result.stdout
 
 
+def picture_path(view, work):
+    """Where a manifest render's picture is: the finished file named by `image`, or the one drawn for this report."""
+    return ROOT / view["image"] if view.get("image") else work / (view["id"] + ".png")
+
+
 def render_views(cfg, step, work):
     """One PNG per manifest render. `source: glb` renders the model's GLB (fast, copes with the big engines; no
-    hiding or sections); the default renders the STEP."""
+    hiding or sections); `image` names a finished picture, which is used as it is; the default renders the STEP."""
     labels = set(part_labels(step)) if any(view.get("hide") for view in cfg["renders"]) else set()
     outputs = {}
     for view in cfg["renders"]:
-        target = work / (view["id"] + ".png")
+        target = picture_path(view, work)
+        if view.get("image"):
+            outputs[view["id"]] = target
+            continue
         if view.get("source") == "glb":
             default = Path(cfg["model"]["step"]).parents[1] / "GLB" / (Path(cfg["model"]["step"]).stem + ".glb")
             glb = ROOT / cfg["model"].get("glb", default)
@@ -531,7 +542,7 @@ def main():
     key = hashlib.sha256(json.dumps(fingerprints, sort_keys=True).encode()).hexdigest()[:16]
     work = ROOT / "tmp" / "reports" / source.stem / key
     work.mkdir(parents=True, exist_ok=True)
-    renders = {item["id"]: work / (item["id"] + ".png") for item in cfg["renders"]}
+    renders = {item["id"]: picture_path(item, work) for item in cfg["renders"]}
     if not args.reuse_renders or not all(p.is_file() for p in renders.values()):
         renders = render_views(cfg, step, work)
     drawing_pdf, body_pdf = work / "drawings.pdf", work / "body.pdf"

@@ -77,6 +77,19 @@ def skin_screws(name, x, r, dia, n, angle=0):
     return ("pins", name, x, r, r + 0.2 * dia, dia, n, angle)
 
 
+def bare_inside(skin, metal="tank_alloy"):
+    """A finished skin is painted on the outside only: its faces that do not look away from the X axis get the finish `metal`."""
+    from cad.build123d import paint
+    from lib.materials import look
+    inner = []
+    for f in skin.faces():
+        p = f.position_at(0.5, 0.5)
+        n = f.normal_at(p)
+        if n.Y * p.Y + n.Z * p.Z <= 0.5 * sqrt(p.Y ** 2 + p.Z ** 2):
+            inner.append(f)
+    paint(skin, inner, look(metal))
+
+
 def sphere(xc, r, n=12):
     """Half-circle profile; the end points are exactly on the axis (sin(pi) is 1e-16, not 0)."""
     return [(xc - r * cos(pi * i / n), 0.0 if i in (0, n) else r * sin(pi * i / n)) for i in range(n + 1)]

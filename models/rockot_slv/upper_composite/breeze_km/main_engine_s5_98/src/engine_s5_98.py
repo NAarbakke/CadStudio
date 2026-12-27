@@ -58,7 +58,7 @@ SPEC = fit([
 ], {"gimbal_pins": ["injector_head", "gimbal_ring"], "actuator_lugs": ["actuators", "chamber_and_nozzle"], "oxidizer_line": ["pump_volutes", "injector_head"],
     "fuel_line": ["pump_volutes", "cooling_manifold"], "generator_lines": ["gas_generator", "pump_casing"], "valves": ["oxidizer_line", "fuel_line"]})
 REPEATS = {}
-WHOLE = "all"
+WHOLE = {part[1] for part in SPEC} - {"recess_screws"}    # those go with the wall they sit in
 PREFIX = "s5_98_"
 
 

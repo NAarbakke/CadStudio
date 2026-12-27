@@ -13,7 +13,7 @@ IV = -Y; its side view is seen from -Y. This script only composes; every compone
 
 Sources: Rockot User's Guide EHB0003, Issue 5 Revision 0 (August 2011) for all stated sizes and the drawings, launch photographs
 for the outside. profile/README.md has the list, the measured stations and the departures. This is a display model: walls, stringers,
-frames, fasteners and all engine plumbing are assumed, propellants are plain volumes, and the spacecraft is a made-up one that stays
+frames, fasteners and all engine plumbing are assumed, the tanks are empty, and the spacecraft is a made-up one that stays
 inside the payload envelope. The operator's lettering and emblems are left out.
 """
 import sys

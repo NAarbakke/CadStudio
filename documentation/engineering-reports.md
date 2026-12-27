@@ -72,6 +72,9 @@ A render with `source: glb` is made from the model's GLB (`models/<model>/GLB/<m
 but cannot hide parts or cut sections. Use it for the exterior and plan views and keep `mode: section`
 and `hide` renders on the STEP. The STEP part listing that `hide` needs is only read when a render hides parts.
 
+A render with `image: models/<model>/renders/<name>.png` puts in a finished picture, such as one made with Blender, as it is.
+The report does not check that the picture is newer than the model: draw it again after a rebuild.
+
 Each drawing creates an ISO A-series sheet using cad's engineering drawing
 API (`cad.eng_drawing`). Geometry is projected from the saved STEP with hidden-line removal.
 The default layout has top, front and right views in third-angle arrangement.

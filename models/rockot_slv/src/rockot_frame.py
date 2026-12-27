@@ -16,12 +16,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path += [p for p in map(str, ROOT.glob("**/src")) if p not in sys.path]   # every component can import any other
 
 from lib.materials import finishes, groups, recipes
-from lib.rocket import smooth
+from lib.rocket import bare_inside, smooth
 from lib.shapes import assemble, build
 
 AXIS = (0, 0, 0), (1, 0, 0)
 LENGTH, R, RI = 29150.0, 1250.0, 1238.0         # overall; skin outside and inside
-R_STR, R_FRM, R_FILL = 1216.0, 1190.0, 1186.0   # stringers reach in to R_STR, frames to R_FRM; propellant volume
+R_STR, R_FRM = 1216.0, 1190.0                   # stringers reach in to R_STR, frames to R_FRM
 
 FAIRING_END, DECK, EQ_END = 6735.0, 6747.0, 7281.0   # fairing | payload interface plane | equipment compartment
 UPPER_JOINT = 9366.0                            # upper composite installation plane
@@ -42,8 +42,12 @@ def V(phi):
 def component(label, spec, repeats=None, prefix=""):
     """One component from its part list [(sub-group or None, label, finish, ops)]. `prefix` goes before every part's name, so
     that parts called alike in several components have names of their own in the vehicle."""
-    whole = assemble(recipes(spec), label, groups(spec), finishes=finishes(spec), repeats=repeats)
-    return rename(whole, prefix)
+    made = assemble(recipes(spec), label, groups(spec), finishes=finishes(spec), repeats=repeats)
+    painted = {name for _, name, finish, _ in spec if finish == "band_ivory" and name.endswith("_skin")}
+    for leaf in made.leaves:
+        if leaf.label in painted:
+            bare_inside(leaf)
+    return rename(made, prefix)
 
 
 def rename(node, prefix):
@@ -150,6 +154,10 @@ class Dome:
     def arc(self, r0, r1, dx=0.0):
         rm = (r0 + r1) / 2
         return ("arc", (self.x(r0, dx), r0), (self.x(rm, dx), rm), (self.x(r1, dx), r1))
+
+    def ball(self):
+        """The sphere that the front of the bulkhead is part of."""
+        return bd.Pos(self.apex + self.sign * self.rho, 0, 0) * bd.Sphere(self.rho)
 
     def plate(self, name, t=8.0, r0=0.0):
         a, b = self.arc(r0, self.r), self.arc(self.r, r0, t)

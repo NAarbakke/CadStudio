@@ -3,7 +3,7 @@
 # ///
 """Rockot with a quarter left out between the viewer of the guide's side view and axis I, to show the inside. Units mm.
 
-The components are those of rockot_slv.py. Shells, tanks and propellant are cut; engines, bottles, boxes and the other parts a component
+The components are those of rockot_slv.py. Shells and tanks are cut; engines, bottles, boxes and the other parts a component
 names in WHOLE stay whole.
 """
 import sys

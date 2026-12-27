@@ -17,7 +17,7 @@ from cad import glb, step, stl
 from rockot_frame import LENGTH, component, fit, ring, steps, turned
 from engine_rd0233 import CASING, MOUNT, YP
 from lib.shapes import tube
-from stage1_tanks import AFT, COMMON, T
+from stage1_tanks import AFT, COMMON, SPACE, T
 from stage1_tanks import SPEC as TANKS
 
 R_ENGINE = 808.0                                # circle of the four engines, which stand on the body axes
@@ -38,8 +38,8 @@ SPEC = fit([
     ("fuel_feed", "outlet_flanges", "machined_steel", [("lathe", "Flange", [(27110, 0), (27110, 76), (27178, 76), (27178, 0)], 4, (0, *FUEL_OUT), (1, 0, 0))]),
     ("pressurisation", "heat_exchanger", "hot_alloy", [("lathe", "Drum", [(LENGTH + MOUNT, 0), (LENGTH + MOUNT, 40), (27880, 56), (28060, 56), (28090, 30), (28090, 0)], 5, (0, -1000, 200), (1, 0, 0))]),
     ("pressurisation", "pressurisation_line", "copper", [("sweep", "Line", [(27970, -1000, 240), (27970, -1000, 320), (26820, -1000, 320)], 26, 40)]),
-], {"sump_funnel": ["common_bulkhead", "oxidizer_volume"], "distributor": ["aft_bulkhead"], "oxidizer_branches": ["distributor"], "branch_bellows": ["oxidizer_branches"], "fuel_branches": ["aft_bulkhead", "fuel_volume"],
-    "outlet_flanges": ["aft_bulkhead", "fuel_volume", "fuel_branches"], "pressurisation_line": ["heat_exchanger", "aft_bulkhead", "fuel_volume"]}, TANKS)
+], {"sump_funnel": ["common_bulkhead", "oxidizer_space"], "distributor": ["aft_bulkhead"], "oxidizer_branches": ["distributor"], "branch_bellows": ["oxidizer_branches"], "fuel_branches": ["aft_bulkhead", "fuel_space"],
+    "outlet_flanges": ["aft_bulkhead", "fuel_space", "fuel_branches"], "pressurisation_line": ["heat_exchanger", "aft_bulkhead", "fuel_space"]}, TANKS, SPACE)
 FOUR = (4, 0)
 REPEATS = {"oxidizer_branches": FOUR, "branch_bellows": FOUR, "fuel_branches": FOUR, "outlet_flanges": FOUR}
 WHOLE = {label for _, label, _, _ in SPEC}

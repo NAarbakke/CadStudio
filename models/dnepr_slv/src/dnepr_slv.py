@@ -17,8 +17,8 @@ Sources (profile/README.md has the list, the measured stations and the departure
     lower bulkhead domed forward, cable and pipe runs under covers along the body.
   - RD-263 envelope 2150 x 1080 (Wikipedia). Launch photographs: colours, belts, slot covers, windows, conduits.
 
-This is a display model. Engines are outside shapes with plausible plumbing, propellants are plain volumes filled to the
-levels drawn in the guide, avionics are boxes, and the spacecraft is a made-up one that stays inside the payload envelope.
+This is a display model. Engines are outside shapes with plausible plumbing, the tanks are empty (the guide colours their
+walls red and yellow for the two propellants), avionics are boxes, and the spacecraft is a made-up one that stays inside the payload envelope.
 Assumed: wall thicknesses, stringer and frame sections, all engine plumbing, brackets and mounts, fasteners, hatch
 outlines, how far things stand off the skin. The name on the fairing is set in plain Arial; the operator's lettering and
 emblem are left out. The three support belts are shed just after the vehicle leaves the silo; hide `support_belts` for flight.
@@ -33,13 +33,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # models/, for the
 import build123d as bd
 from cad import glb, step, stl
 from lib.materials import finishes, groups, recipes
-from lib.rocket import skin_screws, smooth
+from lib.rocket import bare_inside, skin_screws, smooth
 from lib.shapes import assemble, contour, flange_bolts, interp, lathe
 
 AXIS = (0, 0, 0), (1, 0, 0)
 LENGTH, R = 34300.0, 1500.0
 RI = 1488.0                                    # inside of the 12 mm skins
-R_STR, R_FRM, R_FILL = 1462.0, 1430.0, 1425.0  # stringers reach in to R_STR, frames to R_FRM; propellant volume
+R_STR, R_FRM = 1462.0, 1430.0                  # stringers reach in to R_STR, frames to R_FRM
 
 # space head module (guide 4.4.1, 4.4.2)
 CAP = (105.0, 230.0)                           # end of the round nose cap, tangent to the first cone
@@ -90,10 +90,6 @@ class Dome:
 
     def x(self, r, dx=0.0):
         return self.apex + dx + self.sign * (self.rho - sqrt(self.rho ** 2 - r * r))
-
-    def radius_at(self, x, dx=0.0):
-        d = self.rho - abs(x - self.apex - dx)
-        return sqrt(self.rho ** 2 - d * d)
 
     def arc(self, r0, r1, dx=0.0):
         rm = (r0 + r1) / 2
@@ -348,31 +344,9 @@ def second_stage_engine():
 
 S2_FRONT, S2_COMMON = Dome(7165, 7668), Dome(10200, 9830)
 S1_FRONT, S1_COMMON = Dome(13264, 13907), Dome(24180, 23860)
-S2_LEVEL, S1_LEVEL = 7416.0, 13546.0           # flat tops of the oxidizer as drawn
 S1_AFT = smooth([(31521, 135), (31560, 250), (31680, 430), (31780, 560), (31822, 707), (31943, 983), (32130, 1219), (32318, 1384)], 3)
 AFT_PLATE = S1_AFT + [(x + 10, r) for x, r in reversed(S1_AFT)]
 R_TUNNEL = 130.0                               # oxidizer line through the first-stage fuel tank
-
-
-def oxidizer(front, common, level):
-    r = front.radius_at(level, 13)
-    aft = common.arc(R_FILL, 0, -4)
-    side = front.arc(r, R_FILL, 13)
-    return [("line", (level, 0), (level, r)), ("arc", (level, r), side[2], side[3]), ("line", side[3], aft[1]), aft, ("line", aft[3], (level, 0))]
-
-
-def s1_fuel():
-    top = S1_COMMON.arc(R_TUNNEL + 20, R_FILL, 14)
-    aft = [(x - 5, r) for x, r in S1_AFT if R_TUNNEL + 20 < r < 1365]
-    pts = [top[3], (32036, R_FILL), (32036, 1370), (interp([(r, x) for x, r in S1_AFT], 1370) - 5, 1370)] + list(reversed(aft))
-    pts += [(interp([(r, x) for x, r in S1_AFT], R_TUNNEL + 20) - 5, R_TUNNEL + 20), top[1]]
-    return [top] + [("line", p, q) for p, q in zip(pts, pts[1:])]
-
-
-def s2_fuel():
-    top = S2_COMMON.arc(528, R_FILL, 14)
-    pts = [top[3], (12305, R_FILL), (12488, 1188), (12498, 1076), (10832, 528), top[1]]
-    return [top] + [("line", p, q) for p, q in zip(pts, pts[1:])]
 
 
 def frames(name, xs, w=22.0):
@@ -468,7 +442,7 @@ def spec():
         ("third_stage", "s3_central_tank", "polished_alloy", [
             turned("CentralTank", [(5940, 0), (5940, 540), (5985, 605), (6382, 605)] + [(6382 + 563 * sin(pi / 2 * i / 9), 605 * cos(pi / 2 * i / 9)) for i in range(1, 9)] + [(6945, 0)]),
             ring("GirthBandA", 6090, 6120, 600, 616), ring("GirthBandB", 6270, 6300, 600, 616)]),
-        ("third_stage", "s3_fuel_tanks", "fuel_yellow", [("lathe", "Sphere", [(5880 - 200 * cos(pi * i / 16), 200 * sin(pi * i / 16) if 0 < i < 16 else 0.0) for i in range(17)], 0, (0, 1046, 0)),
+        ("third_stage", "s3_fuel_tanks", "tank_alloy", [("lathe", "Sphere", [(5880 - 200 * cos(pi * i / 16), 200 * sin(pi * i / 16) if 0 < i < 16 else 0.0) for i in range(17)], 0, (0, 1046, 0)),
                                                          ("pins", "Strut", 5880, 1150, 1496, 80, 1), ("cut", "Skin", [(5800, RI), (5960, RI), (5960, 1600), (5800, 1600)])]),
         ("third_stage", "s3_gas_bottles", "dark_steel", [("lathe", "Bottle", [(5719 - 185 * cos(pi * i / 16), 185 * sin(pi * i / 16) if 0 < i < 16 else 0.0) for i in range(17)], 0, (0, 457, 0)),
                                                          ("axial_pins", "Stand", 5915, 457, 80, 50, 1)]),
@@ -507,8 +481,6 @@ def spec():
             turned("CavityWall", [(S2_COMMON.x(515, 11), 515), (10834, 515), (12512, 1062), (12512, 1072), (10832, 523), (S2_COMMON.x(515, 11), 523)])]
          + [ring(f"CavityHoop{i}", x - 8, x + 8, r - 18, r + 2) for i, (x, r) in enumerate(((10330, 515), (10580, 515)))]),
         ("second_stage", "s2_fuel_bulkhead", "polished_alloy", [turned("FuelBulkhead", [(12512, 1072), (12500, 1190), (12315, 1425), (12290, RI), (12298, RI), (12323, 1427), (12510, 1193), (12522, 1072)])]),
-        ("second_stage", "s2_oxidizer", "oxidizer_red", [("contour", "Oxidizer", oxidizer(S2_FRONT, S2_COMMON, S2_LEVEL))]),
-        ("second_stage", "s2_fuel", "fuel_yellow", [("contour", "Fuel", s2_fuel())]),
         *second_stage_engine(),
         ("second_stage", "s2_steering_chambers", "nozzle_alloy", [
             ("lathe", "Chamber", [(12582, 0), (12582, 45), (12600, 62), (12700, 62), (12745, 30), (12780, 52), (12880, 90), (13010, 116), (13143, 131), (13143, 125), (13010, 110),
@@ -541,8 +513,6 @@ def spec():
         ("first_stage", "s1_fuel_bosses", "tank_silver", [   # outlets of the four fuel lines, standing on the bulkhead
             ("axial_pins", "FuelBoss", 32080, sqrt(1090 ** 2 + 330 ** 2), 124, 110, 1, degrees(atan2(-330, 1090))),
             ("cut", "Bulkhead", [(31400, 135)] + [(x + 10, r) for x, r in S1_AFT] + [(31400, 1384)])]),
-        ("first_stage", "s1_oxidizer", "oxidizer_red", [("contour", "Oxidizer", oxidizer(S1_FRONT, S1_COMMON, S1_LEVEL))]),
-        ("first_stage", "s1_fuel", "fuel_yellow", [("contour", "Fuel", s1_fuel())]),
         ("first_stage", "s1_aft_ring", "paint_grey", [turned("AftRing", [(S1[5], R_FRM), (32042, R_FRM), (32042, R_STEP - 12), (AFT_RING, R_STEP - 12), (AFT_RING, R), (S1[5], R)], 2)]),
         ("first_stage", "s1_step_ring", "launcher_green", [ring("StepRing", AFT_RING, STEP_END, R_STEP - 12, R_STEP),
                                                            ring("StepFlange", STEP_END - 14, STEP_END, R_SHROUD - 10, R_STEP - 10)]),
@@ -619,7 +589,7 @@ SPEC = spec()
 GROUPS = groups(SPEC)
 MATERIALS = finishes(SPEC)
 
-# What the cutaway leaves out between axes I and IV. Copies standing in that quarter go; one-piece shells and volumes are cut.
+# What the cutaway leaves out between axes I and IV. Copies standing in that quarter go; one-piece shells are cut.
 WHOLE = {"nose_tip", "protective_membrane", "adapter", "adapter_bolts", "instrument_deck", "instrument_units", "instrument_harness", "s3_central_tank", "s3_pump_unit",
          "s1_oxidizer_line", "s1_oxidizer_line_clamps", "s1_oxidizer_manifold", "s1_service_pipe"}
 KEEP_COPIES = {"s3_fuel_tanks", "s3_gas_bottles", "s3_chambers", "s2_steering_chambers", "interstage_ducts", "s1_fuel_lines", "s1_fuel_bosses", *first_stage_engine()}
@@ -652,6 +622,15 @@ def cutaway_spec():
     return out, repeats
 
 
+def vehicle(name, spec, repeats):
+    """The assembly of `spec`, its tank barrels painted outside and bare metal inside."""
+    made = assemble(recipes(spec), name, groups(spec), finishes=finishes(spec), repeats=repeats)
+    for leaf in made.leaves:
+        if leaf.label.endswith("_barrel"):
+            bare_inside(leaf)
+    return made
+
+
 def parts():
     """[(label, colour, ops)] for assemble() and the native CAD builders."""
     return recipes(SPEC)
@@ -661,7 +640,7 @@ def parts():
 @stl("../STL/dnepr_slv.stl")
 @step("../STEP/dnepr_slv.step")
 def dnepr_slv():
-    return assemble(parts(), "dnepr_slv", GROUPS, finishes=MATERIALS, repeats=REPEATS)
+    return vehicle("dnepr_slv", SPEC, REPEATS)
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@
 
 One conical shell with a common bulkhead: UDMH in front, N2O4 behind and round the recess for the main engine (user's guide, 2.1.3
 and Figure 2-2, which gives the outline, the rings and the rollers). The common bulkhead stands at the drawn bands, which leaves room
-for the stated 1,665 kg of UDMH and 3,310 kg of N2O4. Plate thicknesses, ribs and pipes are assumed. The propellants are modelled as solid volumes.
+for the stated 1,665 kg of UDMH and 3,310 kg of N2O4. Plate thicknesses, ribs and pipes are assumed. The tanks are empty.
 """
 import sys
 from pathlib import Path
@@ -60,18 +60,6 @@ def line(angle, dia, x0, x1):
     return [(x, *at(outer(x) + lift, angle)) for x in (x0, x1)]
 
 
-def udmh():
-    a, b = FRONT.arc(0, FRONT.r, T), COMMON.arc(COMMON.r, 0)
-    return [a, ("line", a[3], (SHELL[0], FRONT.r)), ("line", (SHELL[0], FRONT.r), (SHELL[0], outer(SHELL[0]) - T)), ("line", (SHELL[0], outer(SHELL[0]) - T), b[1]), b, ("line", b[3], a[1])]
-
-
-def n2o4():
-    a, b = COMMON.arc(0, COMMON.r, T), AFT.arc(1130, R_MOUTH)
-    path = [a[3], (SHELL[1], outer(SHELL[1]) - T), (SHELL[1], 1130), b[1]]
-    back = [b[3], (X_TOP, R_TOP), (X_TOP, 0), a[1]]
-    return [a, *(("line", p, q) for p, q in zip(path, path[1:])), b, *(("line", p, q) for p, q in zip(back, back[1:]))]
-
-
 RIBS = [(x, recess_in(x) - h) for x, h in ((X_TOP + 60, 0.2), (X_MOUTH - 20, 0.2), (X_MOUTH - 20, 8), (X_TOP + 60, 8))]
 SPEC = fit([
     ("shell", "support_cone", "anodised_alu", [turned("Cone", [(EQ_END, 1199), (EQ_END, 1205), (7683, 1042), (7683, 1036)]), ("cut_pins", "Openings", 7490, 1000, 1300, 150, 16)]),
@@ -87,8 +75,6 @@ SPEC = fit([
     ("shell", "recess_ribs", "polished_alloy", [("fins", "Rib", RIBS, 5, 1)]),
     ("shell", "aft_cover", "vinyl_black", [("contour", "Cover", [AFT.arc(520, 1120, T), ("line", AFT.arc(520, 1120, T)[3], AFT.arc(1120, 520, COVER)[1]), AFT.arc(1120, 520, COVER),
                                                                  ("line", AFT.arc(1120, 520, COVER)[3], AFT.arc(520, 1120, T)[1])])]),
-    ("propellant", "udmh_volume", "fuel_yellow", [("contour", "UDMH", udmh())]),
-    ("propellant", "n2o4_volume", "oxidizer_red", [("contour", "N2O4", n2o4())]),
     ("rollers", "roller_brackets", "cast_alloy", [("fins", "Cheeks", [(8600, 1149), (8646, 1149), (8690, 1142), (8732, 1150), (8732, 1184), (8690, 1184), (8600, 1162)], 66, 1),
                                                   ("cut_fins", "Slot", [(8668, 1130), (8740, 1130), (8740, 1200), (8668, 1200)], 44, 1)]),
     ("rollers", "rollers", "dark_steel", [("pin_row", "Roller", (8706, 1166, 0), (0, 0, 1), 1, (0, 0, 1), 59.6, 40)]),

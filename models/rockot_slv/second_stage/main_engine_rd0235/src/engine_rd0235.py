@@ -16,7 +16,7 @@ sys.path[:0] = [str(ROOT.parent), str(ROOT / "src")]
 from cad import glb, step, stl
 from rockot_frame import AXIS, at, bell, component, fit, ring, turned
 from lib.shapes import flange_bolts
-from stage2_tanks import APEX, T
+from stage2_tanks import APEX, SPACE, T
 from stage2_tanks import SPEC as TANKS
 
 HEAD, SKIRT, EXIT = 12700.0, 13290.0, 13697.0
@@ -50,8 +50,8 @@ SPEC = fit([
     ("mount", "mounting_struts", "machined_steel", [("pipe", f"Strut{s}", [(12606, 520, 30 * s), (12688, 122, 50 * s)], 30) for s in (1, -1)]),
     ("mount", "strut_feet", "cast_alloy", [("box", "Foot", (12628, 515, 0), (32, 40, 110))]),
 ], {"nozzle_bands": ["nozzle_extension"], "throat_collar": ["chamber_and_nozzle"], "oxidizer_inlet": ["engine_recess"], "pump_bolts": ["oxidizer_pump"],
-    "mounting_struts": ["injector_head", "head_bolts", "thrust_ring"], "strut_feet": ["mounting_struts"], "gas_generator": ["fuel_pump", "turbine"], "starter": ["turbine"], "fuel_inlet": ["fuel_pump", "aft_bulkhead", "fuel_volume"],
-    "cooling_line": ["fuel_pump", "cooling_manifold"], "main_valves": ["cooling_line"], "generator_line": ["oxidizer_pump", "gas_generator"]}, TANKS)
+    "mounting_struts": ["injector_head", "head_bolts", "thrust_ring"], "strut_feet": ["mounting_struts"], "gas_generator": ["fuel_pump", "turbine"], "starter": ["turbine"], "fuel_inlet": ["fuel_pump", "aft_bulkhead", "fuel_space"],
+    "cooling_line": ["fuel_pump", "cooling_manifold"], "main_valves": ["cooling_line"], "generator_line": ["oxidizer_pump", "gas_generator"]}, TANKS, SPACE)
 REPEATS = {"mounting_struts": (6, 30), "strut_feet": (6, 30)}
 WHOLE = "all"
 PREFIX = "rd0235_"

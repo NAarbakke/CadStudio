@@ -16,6 +16,7 @@ sys.path[:0] = [str(ROOT.parent), str(ROOT / "src")]
 import build123d as bd
 from cad import glb, step, stl
 from rockot_frame import V, at, bell, component, fit
+from stage2_tanks import SPACE
 from stage2_tanks import SPEC as TANKS
 from stage2_tanks import cone_x
 
@@ -35,6 +36,12 @@ def head(points, c):
     return SEAT * lathe(points, c)
 
 
+def vernier_manifold():
+    """Cooling ring on the outside of the bell. The kernel splits it at the wall but keeps the piece inside the wall: only the outer one is taken."""
+    ring_line = SEAT * bd.Pos(196, 0, 0) * bd.Torus(84, 11, rotation=(0, 90, 0))
+    return max((ring_line - bell(CONTOUR, 5, SEAT)).solids(), key=lambda s: s.volume)
+
+
 def pump(points, c=3.0):
     return (points, c, (0, PY, PZ), (1, 0, 0))
 
@@ -42,7 +49,7 @@ def pump(points, c=3.0):
 SPEC = fit([
     ("chambers", "vernier_chambers", "nozzle_alloy", [("part", "Chamber", bell, CONTOUR, 5, SEAT), ("part", "ExitBand", head, [(280, 93), (290, 94), (290, 101), (280, 101)], 1)]),
     ("chambers", "vernier_heads", "machined_steel", [("part", "Head", head, [(-46, 0), (-46, 26), (-30, 44), (-12, 50), (-12, 58), (0, 58), (0, 0)], 3)]),
-    ("chambers", "vernier_manifolds", "machined_steel", [("part", "Manifold", lambda: SEAT * bd.Pos(196, 0, 0) * bd.Torus(84, 11, rotation=(0, 90, 0)))]),
+    ("chambers", "vernier_manifolds", "machined_steel", [("part", "Manifold", vernier_manifold)]),
     ("chambers", "swivel_pins", "polished_steel", [("pin_row", "Pins", (HEAD[0] - 10, HEAD[1], -72), (0, 0, 144), 2, (0, 0, 1), 26, 44)]),
     ("chambers", "swivel_brackets", "cast_alloy", [("fins", "Cheeks", [(12107, 1186), (12107, 1214), (12200, 1204), (HEAD[0] + 26, HEAD[1] + 36), (HEAD[0] + 26, HEAD[1] - 36), (HEAD[0] - 60, HEAD[1] - 36), (12200, 1130)], 180, 1),
                                                     ("cut_box", "Fork", (HEAD[0] + 10, HEAD[1] - 20, 0), (260, 190, 136))]),
@@ -62,10 +69,10 @@ SPEC = fit([
     ("lines", "pump_deliveries", "polished_steel", [("sweep", "Oxidizer", [(12528, *at(PUMP[0] + 78, PUMP[1])), (12528, *at(R_OX, PUMP[1])), (X_OX, *at(R_OX, PUMP[1] - 3))], 24, 20)]),
     ("lines", "fuel_delivery", "machined_steel", [("sweep", "Fuel", [(12688, *at(PUMP[0] + 78, PUMP[1])), (12688, *at(R_FU + 4, PUMP[1])), (X_FU, *at(R_FU, PUMP[1]))], 22, 24)]),
     ("lines", "ring_supports", "anodised_alu", [("fins", "Support", [(cone_x(980) + 9, 980), (cone_x(880) + 9, 880), (X_FU + 8, 896), (X_FU + 8, 918), (X_OX + 8, 968), (X_OX - 26, 968)], 8, 1)]),
-], {"swivel_pins": ["vernier_heads"], "swivel_brackets": ["aft_bulkhead", "fuel_volume", "swivel_pins", "vernier_heads"], "actuator_lugs": ["aft_bulkhead", "fuel_volume", "swivel_actuators"], "swivel_actuators": ["aft_bulkhead", "fuel_volume", "swivel_brackets"],
-    "vernier_manifolds": ["vernier_chambers"], "turbine_exhaust": ["turbine"], "gas_generator": ["turbine"], "pump_mounts": ["aft_bulkhead", "fuel_volume", "pump_casing", "pump_volutes"],
+], {"swivel_pins": ["vernier_heads"], "swivel_brackets": ["aft_bulkhead", "fuel_space", "swivel_pins", "vernier_heads"], "actuator_lugs": ["aft_bulkhead", "fuel_space", "swivel_actuators"], "swivel_actuators": ["aft_bulkhead", "fuel_space", "swivel_brackets"],
+    "turbine_exhaust": ["turbine"], "gas_generator": ["turbine"], "pump_mounts": ["aft_bulkhead", "fuel_space", "pump_casing", "pump_volutes"],
     "oxidizer_branches": ["oxidizer_ring", "vernier_heads"], "fuel_branches": ["fuel_ring", "vernier_manifolds"], "pump_deliveries": ["pump_volutes", "oxidizer_ring"], "fuel_delivery": ["pump_volutes", "fuel_ring"],
-    "ring_supports": ["aft_bulkhead", "oxidizer_ring", "fuel_ring"]}, TANKS)
+    "ring_supports": ["aft_bulkhead", "oxidizer_ring", "fuel_ring"]}, TANKS, SPACE)
 FOUR = (4, FIRST)
 REPEATS = {label: FOUR for label in ("vernier_chambers", "vernier_heads", "vernier_manifolds", "swivel_pins", "swivel_brackets", "swivel_actuators", "actuator_lugs", "oxidizer_branches", "fuel_branches")}
 REPEATS["ring_supports"] = (8, FIRST + 22.5)

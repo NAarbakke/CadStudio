@@ -82,6 +82,12 @@ FINISHES = {
     "cockpit_grey": {"name": "Cockpit grey", "baseColor": "#5A6066", "roughness": 0.70, "metalness": 0.05},
     "seam_grey": {"name": "Panel line", "baseColor": "#474D53", "roughness": 0.75, "metalness": 0.0},
     "canopy_glass": {"name": "Tinted canopy", "baseColor": "#5B5A4C", "roughness": 0.05, "metalness": 0.10, "opacity": 0.38},
+    # Shtil-1, after the photograph of the vehicle in its assembly hall
+    "shtil_teal": {"name": "Teal body paint", "baseColor": "#3F7C86", "roughness": 0.45, "metalness": 0.08},
+    "shtil_teal_dark": {"name": "Dark teal paint", "baseColor": "#2C5560", "roughness": 0.50, "metalness": 0.08},
+    "cover_orange": {"name": "Orange-yellow cover", "baseColor": "#E2A12E", "roughness": 0.60, "metalness": 0.0},
+    "glass_wrap": {"name": "White glass-cloth wrapping", "baseColor": "#DCDCD4", "roughness": 0.85, "metalness": 0.0},
+    "tank_alloy": {"name": "Bare tank alloy", "baseColor": "#C6CBCE", "roughness": 0.45, "metalness": 0.25},
     # Dnepr: skins after launch photographs, propellants in the colours of the user's guide cutaway
     "launcher_green": {"name": "Launcher green paint", "baseColor": "#2F6B4F", "roughness": 0.52, "metalness": 0.05},
     "tank_silver": {"name": "Silver-white tank skin", "baseColor": "#DADDDD", "roughness": 0.34, "metalness": 0.35},
@@ -89,6 +95,17 @@ FINISHES = {
     "oxidizer_red": {"name": "Oxidizer volume", "baseColor": "#C04C4C", "roughness": 0.60, "metalness": 0.0},
     "fuel_yellow": {"name": "Fuel volume", "baseColor": "#C8BE48", "roughness": 0.60, "metalness": 0.0},
     "foil_gold": {"name": "Gold foil blanket", "baseColor": "#D2A046", "roughness": 0.32, "metalness": 0.50},
+    # Sarmat, after frames of the launch of 20 April 2022; the fairing is lighter than in the film so its shape stays readable
+    "body_white": {"name": "White body paint", "baseColor": "#DDDEDB", "roughness": 0.50, "metalness": 0.05},
+    "fairing_bronze": {"name": "Bronze-brown fairing coating", "baseColor": "#6E4B3D", "roughness": 0.34, "metalness": 0.30},
+    "section_grey": {"name": "Grey-green section paint", "baseColor": "#6B706A", "roughness": 0.55, "metalness": 0.05},
+    # Sarmat, after the ministry's film of the launch of 12 May 2026: greys measured against the white belts in the same frames, on film and model alike
+    "ring_grey": {"name": "Light neutral grey section paint", "baseColor": "#807D7B", "roughness": 0.55, "metalness": 0.05},
+    "upper_grey": {"name": "Neutral grey upper-stage paint", "baseColor": "#767371", "roughness": 0.55, "metalness": 0.05},
+    "launch_grey": {"name": "Neutral grey body paint", "baseColor": "#6E6B69", "roughness": 0.55, "metalness": 0.05},
+    "lid_grey": {"name": "Darker grey lids", "baseColor": "#595654", "roughness": 0.60, "metalness": 0.05},
+    "fairing_copper": {"name": "Copper-brown fairing", "baseColor": "#8C5D4E", "roughness": 0.30, "metalness": 0.55},
+    "tip_metal": {"name": "Pale metal of the nose tip", "baseColor": "#D6C6B4", "roughness": 0.30, "metalness": 0.55},
     # heat tint, in the order the oxide colours appear with rising temperature
     "tint_straw": {"name": "Heat tint, straw", "baseColor": "#CDAA5A", "roughness": 0.36, "metalness": 0.55},
     "tint_bronze": {"name": "Heat tint, bronze", "baseColor": "#B0764A", "roughness": 0.36, "metalness": 0.55},
