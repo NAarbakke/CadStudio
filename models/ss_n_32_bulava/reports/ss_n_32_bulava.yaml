@@ -1,0 +1,86 @@
+schema_version: 1
+title: RSM-56 Bulava (SS-N-32)
+subtitle: Exterior display model
+document_id: CS-SS-N-32
+revision: B
+status: Length and diameter are stated in treaty data; joints, outline and paint are read from a published drawing and photographs.
+summary: >-
+  The outside of the Bulava submarine-launched missile in the plain dark paint seen on launches from submarines in service, as an
+  assembly of assemblies. The front section holds the nose fairing with its cap, and the ring behind it. Three stages follow, the
+  first with its bulged tail casing, end flange and closed base. Two faint lighter rings run round the body. The same model in the
+  checks of the flight tests is src/ss_n_32_bulava_flight_test.py. Cable covers and screw rows run along the body. Every component is a model of its own. Nothing is modelled
+  behind the skin. Length 12.1 m, diameter 2.0 m.
+model:
+  source: models/ss_n_32_bulava/src/ss_n_32_bulava.py
+  step: models/ss_n_32_bulava/STEP/ss_n_32_bulava.step
+materials: {}
+part_materials: {}
+renders:
+  - id: exterior
+    title: Exterior assembly
+    camera: "35:18"
+    display: render
+  - id: side
+    title: Side view
+    camera: "0:0"
+    display: render
+    caption: The axis is +X from the nose tip.
+  - id: tail
+    title: Tail and base
+    camera: "145:20"
+    display: render
+    caption: The base is closed by a plain cover; the real missile shows its nozzle there.
+specifications:
+  - label: Overall length
+    value: 12100 mm
+    basis: Stated
+    source: START
+  - label: Body diameter
+    value: 2000 mm (2067 mm over the bulge of the tail, 2048 mm over the cable covers)
+    basis: Stated; bulge read from the drawing, cable covers assumed
+    source: START
+  - label: Length of the first stage with its tail
+    value: 3793 mm
+    basis: Read from the drawing; 3.8 m is stated
+    source: DRAWING
+  - label: End of the fairing
+    value: x 2811 mm
+    basis: Read from the drawing
+    source: DRAWING
+  - label: Joints of the stages
+    value: x 3306, 5070 and 8307 mm
+    basis: Read from the drawing
+    source: DRAWING
+  - label: Mass / physical materials
+    value: Not assigned
+    basis: Exterior model of plain shells
+sources:
+  - id: START
+    title: START memorandum data of January 2006, as published on russianforces.org.
+    locator: "Saved page: models/ss_n_32_bulava/profile/web/rf_2006_six_warheads.html."
+  - id: DRAWING
+    title: Hypothetical projections of the 3M30 missile, version of 19 December 2010, militaryrussia.ru.
+    locator: "Local file: models/ss_n_32_bulava/profile/photos/militaryrussia/TkG2o.jpg."
+  - id: PHOTOS
+    title: Launch photographs published by CSIS Missile Threat and The War Zone (salvos of 2016 and 2018), militaryrussia.ru and Wikimedia Commons.
+    locator: "Local files: models/ss_n_32_bulava/profile/photos/, listed in models/ss_n_32_bulava/profile/README.md."
+assumptions:
+  - "The drawing is a reconstruction by its author. Stations read from it are good to about +/-20 mm if the drawing is right."
+  - "The paint is that of launches from submarines in service, read from small photographs of 2016 and 2018. The two lighter rings show in one of them only; their position is good to about 100 mm, their width is assumed."
+  - "Skin thickness, cable covers, screws, bolts, the end of the nose cap and the base cover are assumed."
+  - "Exterior only: motors, nozzles, front-section contents and the launch canister are left out."
+  - "Display finishes are not material assignments; no physical material or density has been inferred from them."
+drawings:
+  - title: RSM-56 BULAVA / GENERAL ARRANGEMENT
+    size: A3
+    scale: auto
+    parts: [nose_nose_cap, nose_fairing_shell, front_skin, front_joint_line, s3_skin, s3_joint_line, s2_skin, s2_joint_line, s1_skin,
+            s1_joint_line, s3_raceway, s2_raceway, s1_raceway, front_raceway, tail_tail_casing, tail_end_flange, tail_base_cover]
+    notes:
+      - "DIMENSIONS IN mm. EXTERIOR DISPLAY MODEL."
+      - "AXIS +X FROM THE NOSE TIP."
+      - "OVERALL DIMENSIONS ARE MEASURED FROM SAVED CAD."
+      - "PAINT, SCREWS AND SMALL FITTINGS LEFT OUT."
+    dimensions:
+      front:
+        - type: overall
