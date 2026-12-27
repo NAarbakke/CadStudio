@@ -1,0 +1,151 @@
+schema_version: 1
+title: Shtil-1 space launch vehicle
+subtitle: Display model of the satellite launcher made from the submarine-launched R-29RM (SS-N-23)
+document_id: CS-SHTIL-1-SLV
+revision: A
+status: Overall sizes are stated in published sources; other stations are measured on one small published cutaway, and on photographs of a recovered piece of a first stage.
+summary: >-
+  The Shtil-1 launch vehicle as it flew on 7 July 1998 with the satellites Tubsat-N and Tubsat-N1, inside and out, as an assembly of
+  assemblies. The upper composite holds the instrument compartment, the third stage with its tanks, main engine 3D39 and the four-chamber
+  steering engine 3D36, and the payload: a protective capsule with both satellites and the telemetry container. The second stage has
+  its tanks with the conical recess for the third stage's engine, the feed system, the swinging 3D38 engine, roll control and a cutting
+  charge. The first stage has the tanks, the feed system, the RD-0243 engine as its main and steering blocks, the tail, the
+  cutting charges and the outside equipment. Every component is a model of its own. Length 14.8 m, diameter 1.9 m.
+model:
+  source: models/shtil_1_slv/src/shtil_1_slv.py
+  step: models/shtil_1_slv/STEP/shtil_1_slv.step
+materials: {}
+part_materials: {}
+renders:
+  - id: vehicle
+    title: The vehicle
+    image: models/shtil_1_slv/renders/vehicle.png
+  - id: nose
+    title: Upper composite and second stage
+    image: models/shtil_1_slv/renders/nose.png
+    caption: >-
+      Instrument compartment, third stage with the four covers of the steering chambers, and the second stage with the lettering of the 1998 flight.
+  - id: tail
+    title: Tail with the RD-0243 engine
+    image: models/shtil_1_slv/renders/tail.png
+    caption: >-
+      The main chamber of the RD-0244 between the four steering chambers of the RD-0245.
+  - id: cutaway
+    title: Cutaway
+    image: models/shtil_1_slv/renders/cutaway.png
+    caption: >-
+      The quarter between axes IV and I is left out; engines and lines stay whole. The tanks are shown empty. From the nose: oxidizer and fuel of stage 3, fuel and
+      oxidizer of stage 2, oxidizer and fuel of stage 1.
+  - id: cutaway_upper
+    title: "Cutaway: upper composite"
+    image: models/shtil_1_slv/renders/cutaway_upper.png
+    caption: >-
+      The 3D39 engine and the payload stand in the recess of the second stage's tank.
+  - id: cutaway_middle
+    title: "Cutaway: joint of the first and second stage"
+    image: models/shtil_1_slv/renders/cutaway_middle.png
+    caption: >-
+      The 3D38 engine stands in the first stage's oxidizer tank.
+  - id: cutaway_aft
+    title: "Cutaway: first-stage engine"
+    image: models/shtil_1_slv/renders/cutaway_aft.png
+    caption: >-
+      The main engine stands in the fuel tank.
+  - id: fuel_tank
+    title: "Cutaway: front of the first stage's fuel tank"
+    image: models/shtil_1_slv/renders/fuel_tank.png
+    caption: >-
+      The stretch known from a recovered piece: waffle, frames with holes, the weld zone with twice as many ribs, oxidizer line with bellows and wrapping, wall fittings, tubes and sensor strip.
+  - id: stencils
+    title: Stencils on axis II
+    image: models/shtil_1_slv/renders/stencils.png
+    caption: >-
+      Marks, bars and plug as on the recovered piece; the serial number is left out. The cable ducts pass over the ring charge at the common bulkhead.
+  - id: satellites
+    title: Satellites and their capsule
+    image: models/shtil_1_slv/renders/satellites.png
+    caption: >-
+      Tubsat-N1 on Tubsat-N, with the capsule's cover lifted off and set down behind them.
+  - id: side
+    title: Side view from axis IV
+    camera: "0:0"
+    display: render
+    caption: The axis is +X from the nose tip.
+  - id: longitudinal_section
+    title: Longitudinal section / XY plane
+    mode: section
+    section: XY
+    camera: "0:90"
+    display: solid
+    caption: >-
+      Section through the axis: instrument compartment, third stage with its engine and the payload in the second stage's recess, second stage
+      with its engine standing in the first stage's oxidizer tank, first stage with the RD-0243 in its fuel tank.
+specifications:
+  - label: Overall length
+    value: 14800 mm (15300 mm with the launch adapter)
+    basis: Stated; the adapter's length is the difference of two stated lengths
+    source: RUWIKI
+  - label: Body diameter
+    value: 1900 mm stages 1 and 2, 1850 mm stage 3
+    basis: Stated
+    source: RUWIKI
+  - label: Joint of stages 1 and 2
+    value: x 7500 mm
+    basis: Stated first-stage length of 7.3 m; agrees with the cutaway
+    source: RUWIKI
+  - label: Accuracy of other stations
+    value: about 25 mm on sharp edges, 50 mm inside
+    basis: Read from the cutaway at 23.72 mm to a pixel
+    source: GUNM
+  - label: Wall of the first stage's fuel tank
+    value: 60 lengthwise ribs, ring ribs every 109 mm, frames every 545 mm with 80 holes
+    basis: Measured on photographs, stations 10885 to 13120, about 15 mm along the axis; repeated in the other tanks of stages 1 and 2
+    source: PIECE
+  - label: Payload
+    value: Tubsat-N 320 x 320 x 104 mm, Tubsat-N1 320 x 320 x 34 mm
+    basis: Stated
+    source: HABR
+  - label: Dry mass / physical materials
+    value: Unknown
+    basis: Not assigned in this model
+sources:
+  - id: RUWIKI
+    title: Russian Wikipedia, articles on the R-29RM and on the Shtil launch vehicle.
+    locator: "https://ru.wikipedia.org/wiki/%D0%A0-29%D0%A0%D0%9C. Local files: models/shtil_1_slv/profile/web/."
+  - id: GUNM
+    title: gunm.ru, missile system D-9RM with the R-29RM, colour cutaway.
+    locator: "https://gunm.ru/raketnyj-kompleks-d-9rm-s-ballisticheskoj-raketoj-r-29rm/. Local file: models/shtil_1_slv/profile/photos/gunm_1.jpg."
+  - id: HABR
+    title: Habr, article on launching from under water, with pictures by the Makeyev design bureau.
+    locator: "https://habr.com/ru/articles/401753/. Local files: models/shtil_1_slv/profile/figures/habr_*."
+  - id: PIECE
+    title: Photographs of a recovered piece of an RSM-54's first stage, June 2026, supplied by the model's owner. Not published.
+    locator: "How they were measured, what is seen and what stays open: models/shtil_1_slv/profile/README.md."
+assumptions:
+  - "Published drawings of the missile disagree by up to 500 mm. The cutaway that fits the stated length, diameter and first-stage length at one scale was followed."
+  - "Engines are outside shapes: bells, throats and heads follow the cutaway; turbopumps, preburners, valves, pipes, bearings and actuators are assumed."
+  - "The short cone opposite the satellite capsule is taken to be the telemetry container; no source says so in words."
+  - "The capsule's proportions follow a photograph; its size follows from the space it has and the stated payload volume."
+  - "Four pairs of roll nozzles, their gas line and three of the four lengthwise cutting charges are assumed; one of each is drawn."
+  - "The waffle, frames and welds measured on the recovered piece are repeated in the rest of the first stage and in the second stage; the third stage's waffle is assumed."
+  - "What the tubes in the first stage's fuel tank carry, and their course outside the recovered piece, are assumed."
+  - "Wall thicknesses, brackets, fasteners and fill covers are assumed for appearance."
+  - "The vehicle carries satellites. Nothing of the missile's warheads is shown."
+  - "Display finishes are not material assignments; no physical material or density has been inferred from them."
+drawings:
+  - title: SHTIL-1 LAUNCH VEHICLE / GENERAL ARRANGEMENT
+    size: A3
+    scale: auto
+    parts: [nose_button, nose_coating, nose_frame, nose_clamps, compartment_skin, deck_clamps, service_covers, s3_front_ring, s3_oxidizer_skin, s3_fuel_skin, s3_aft_skirt, s3_joint_ring,
+            s3_chamber_pods, s3_pod_covers, s3_red_covers, s3_wrapped_cable, s2_forward_ring, s2_forward_skirt, s2_fuel_skin, s2_oxidizer_skin, s2_aft_ring,
+            s2_cord_housing, s2_duct_covers, s2_duct_junctions, s2_manhole_cover, s1_forward_ring, s1_oxidizer_skin, s1_fuel_skin, s1_aft_ring, s1_ring_housing, s1_aft_housing, s1_long_housings,
+            s1_duct_covers, s1_duct_junctions, s1_manhole_cover, tail_tail_skin, tail_end_ring, tail_window_rims, tail_hatch_cover, tail_connectors,
+            rd0244_nozzle_extension, rd0245_steering_chambers]
+    notes:
+      - "DIMENSIONS IN mm. DISPLAY MODEL AFTER PUBLISHED CUTAWAYS."
+      - "AXIS +X FROM THE NOSE TIP."
+      - "OVERALL DIMENSIONS ARE MEASURED FROM SAVED CAD."
+      - "OUTSIDE PARTS ONLY; SCREWS AND SMALL FITTINGS LEFT OUT."
+    dimensions:
+      front:
+        - type: overall
