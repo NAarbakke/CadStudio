@@ -1,0 +1,90 @@
+schema_version: 1
+title: DF-ZF hypersonic glide vehicle
+subtitle: Exterior display model
+document_id: CS-DF-ZF
+revision: A
+status: No size of the vehicle is published. The shape is measured on parade photographs; the scale follows from the stated 11 m of the whole DF-17 missile.
+summary: >-
+  The outside of the DF-ZF (WU-14), the glide vehicle on top of the Chinese DF-17 missile, as an assembly of assemblies: light nose, main body with an arched top,
+  sharp side edges, flat side walls and shallow underside, flush round covers, four fins and a plain cover on the base. Every component is a model of its own.
+  Nothing is modelled inside. The paint is that of the live rounds shown on Chinese state television; the shape is that of the vehicles shown on parade in 2019
+  and 2025. Length about 4.5 m, 1.04 m wide without the fins and 1.52 m over them.
+model:
+  source: models/df_zf_hgv/src/df_zf_hgv.py
+  step: models/df_zf_hgv/STEP/df_zf_hgv.step
+materials: {}
+part_materials: {}
+renders:
+  - id: exterior
+    title: Exterior assembly
+    image: models/df_zf_hgv/renders/vehicle.png
+    caption: Paint of the live rounds. Light grey nose, dark body, three small white squares on a side.
+  - id: front
+    title: Front
+    image: models/df_zf_hgv/renders/front.png
+  - id: tail
+    title: Tail
+    image: models/df_zf_hgv/renders/tail.png
+    caption: The base is closed by a plain plate, because no picture shows it.
+  - id: underside
+    title: Underside
+    image: models/df_zf_hgv/renders/underside.png
+    caption: Turned over on its back. The rear half of the underside is hidden in the photographs and is the least certain part of the shape.
+  - id: parade
+    title: Parade version
+    image: models/df_zf_hgv/renders/parade.png
+    caption: White nose, large lettering, and the flared adapter that joins the vehicle to the round booster.
+specifications:
+  - label: Overall length
+    value: about 4545 mm
+    basis: Measured on photographs, scaled to a missile of 11 m
+    source: PHOTOS
+  - label: Greatest width of the body
+    value: about 1038 mm
+    basis: Measured on photographs, same scale
+    source: PHOTOS
+  - label: Width over the side fins
+    value: about 1516 mm
+    basis: Measured on photographs, same scale
+    source: PHOTOS
+  - label: Height over the fins
+    value: about 1040 mm
+    basis: Measured on photographs, same scale
+    source: PHOTOS
+  - label: Length of the whole DF-17
+    value: 11 m
+    basis: Stated; sets the scale
+    source: CSIS
+  - label: Mass / physical materials
+    value: Not assigned
+    basis: Exterior model of solid bodies
+sources:
+  - id: CSIS
+    title: CSIS Missile Threat, DF-17.
+    locator: "Saved page: models/df_zf_hgv/profile/web/csis_df17.html."
+  - id: PHOTOS
+    title: Parades and exhibition in Beijing, 2019, 2022 and 2025 (Wikimedia Commons, The War Zone, Sina, Guancha, Newsweek, Indian Express).
+    locator: "Local files: models/df_zf_hgv/profile/photos/, listed in models/df_zf_hgv/profile/README.md."
+  - id: LIVE
+    title: Chinese state television, launch shown in June 2026 and a missile standing on its launcher.
+    locator: "Local files: models/df_zf_hgv/profile/photos/real/qq0701_01.img and dsa_06.img."
+assumptions:
+  - "Scale: all sizes grow or shrink with the length of the missile, stated only as about 11 m."
+  - "The vehicles on parade may be mock-ups. The outlines of the live rounds agree with their shape, but those pictures are too small to prove that it is the same."
+  - "Thickness of the fins, depth and gaps of the covers, rounding of the tip and the rear half of the underside are assumed or weakly measured."
+  - "The three white squares were seen on one side; the other side is assumed to match."
+  - "Exterior only: structure, heat protection, payload, guidance and controls are left out."
+  - "Display finishes are not material assignments; no physical material or density has been inferred from them."
+drawings:
+  - title: DF-ZF / GENERAL ARRANGEMENT
+    size: A3
+    scale: auto
+    parts: [nose_cap, body_main_body, side_large_covers, side_upper_covers, side_lower_covers, side_front_covers, fins_top_fin, fins_side_fins, fins_bottom_fin, base_cover]
+    notes:
+      - "DIMENSIONS IN mm. EXTERIOR DISPLAY MODEL."
+      - "AXIS +X FROM THE NOSE TIP."
+      - "SCALE FOLLOWS FROM A MISSILE LENGTH OF 11 m."
+      - "PAINT LEFT OUT."
+    dimensions:
+      front:
+        - type: overall

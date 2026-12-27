@@ -1,0 +1,6 @@
+# Exports of the sub-assemblies and components; models/.gitignore covers only the folders one level down
+STEP/
+STL/
+GLB/
+# Pictures drawn from the built model with cad model snapshot
+/renders/

@@ -1,5 +1,29 @@
 # Verification record
 
+## DF-ZF glide vehicle, 2026-12-27
+
+`models/df_zf_hgv` is new: the DF-ZF (WU-14), the hypersonic glide vehicle of the Chinese DF-17 missile, exterior only, as an assembly of assemblies. 6 components have a folder, a script and
+exports of their own, and so has the flared launch adapter, which only the parade version shows. `src/df_zf_hgv.py` has the paint of the live rounds on Chinese state television,
+`src/df_zf_hgv_parade.py` that of the parades. The bodies are solid and the base is closed by a plain plate. Stated values, how the shape was measured and everything assumed:
+`models/df_zf_hgv/profile/README.md` (not in git).
+
+| Check | Result |
+|---|---|
+| Overall size | about 4,545 mm long, 1,038 mm wide, 1,516 mm over the side fins; **no size of the vehicle is published**, the scale comes from the stated 11 m of the whole missile, and 5 per cent on that length is 5 per cent on everything |
+| Shape | one symmetric shape and eight cameras fitted together to photographs of 2019, 2022 and 2025; half of the 276 numbers met within 5 mm, 12 mm root mean square |
+| Built parade model drawn through six of the cameras beside the photographs | outline, fins, edge of the white nose, joint and adapter in the same places; the lettering was then shortened, the lower side edge smoothed and three of the views drawn again; after the last change, to the adapter, one |
+| Shape against the live rounds | outlines ahead of the fins agree within a third of a pixel in two pictures, seen at 50 and 80 degrees of roll; the pictures are too small to prove that the shape is the same |
+| Least certain | the rear half of the underside, hidden or dark in every picture; the base, never seen |
+| `tools/model_check.py` | live version 12 parts, parade version 16 parts, all valid, no overlap above 1 mm³ in all 28 and 32 neighbouring pairs |
+| Contact, separate script | every solid of both versions touches its neighbour: 23 and 33 solids; after the last change only the adapter's parts were tested again |
+| Signed volume of every mesh in both GLB files | all positive |
+| Studio pictures, `render/photos.py` | five, each looked at |
+| Engineering report | 7 pages, one drawing sheet, each looked at; all 12 parts listed in 6 components |
+| Project tests | 36 passed; none is for this model |
+
+The checks on the saved files are for the STEP files whose SHA-256 start with 96f633be (live) and 0994b1d5 (parade). No FreeCAD, SolidWorks or SolidCraft build and no fidelity figures have been
+made for this model, and no flight or heating was calculated.
+
 ## Jet wing with JetCat P400 engines, 2026-12-27
 
 `models/jet_wing` is new: the four-engine jet wing of Jetman Dubai as flown in 2015, inside and out, as an assembly of assemblies. 16 components have a folder, a script and exports of their own:
