@@ -1,0 +1,113 @@
+schema_version: 1
+title: Jet wing (Jetman Dubai, 2015)
+subtitle: Display model of the four-engine jet wing and its JetCat P400 engines
+document_id: CS-JET-WING
+revision: A
+status: Engine sizes are from JetCat's drawing; the wing's outline is measured in photographs; the inside of the wing and most of the engine's inside are assumed.
+summary: >-
+  The rigid jet wing flown by Yves Rossy and Vince Reffet over Dubai in 2015, as an assembly of assemblies. The wing has a frame of spars and
+  ribs, sandwich skins, tip plates, a fuel system and electronics. Four JetCat P400 turbojets hang in two pairs from pylons, each pair in a common
+  shroud. The engine is a model of its own with starter, compressor, diffuser, rotor with bearings, flame tube with vaporisers, turbine, exhaust nozzle
+  and the pump and electronics under its hood. The harness has a back shell, belts, a parachute container, release handles and the hand throttle.
+model:
+  source: models/jet_wing/src/jet_wing.py
+  step: models/jet_wing/STEP/jet_wing.step
+materials: {}
+part_materials: {}
+renders:
+  - id: above
+    title: The wing from above
+    image: models/jet_wing/renders/wing_above.png
+  - id: below
+    title: The wing from below
+    image: models/jet_wing/renders/wing_below.png
+    caption: Upside down, so that the engines, heat shields, back shell and belts can be seen.
+  - id: open
+    title: Without the upper skins
+    image: models/jet_wing/renders/wing_open.png
+    caption: Spars, ribs, tanks, wiring and batteries. This inside is assumed; no picture or drawing of it is public.
+  - id: pair
+    title: A pair of engines
+    image: models/jet_wing/renders/engine_pair.png
+    caption: Common shroud, pylon, straps, fuel hoses and cables, after a workshop photograph.
+  - id: engine
+    title: JetCat P400
+    image: models/jet_wing/renders/engine_front.png
+    caption: Outside after JetCat's dimensioned drawing.
+  - id: engine_cutaway
+    title: JetCat P400 with a quarter cut away
+    image: models/jet_wing/renders/engine_cutaway.png
+    caption: >-
+      In the order of the flow - starter, centrifugal compressor, diffuser, flame tube with vaporiser tubes, guide vanes, turbine and tail cone. Blade counts of
+      compressor and turbine are published; the other inside sizes are assumed.
+specifications:
+  - label: Span over the tip plates
+    value: 2015 mm
+    basis: Measured, +/-66 mm; about 2 m is stated
+    source: PHOTOS
+  - label: Chord, tip / root
+    value: 460 / 1240 mm
+    basis: Tip measured, root follows from the straight edges
+    source: PHOTOS
+  - label: Wing section
+    value: 10.9 % thick, 3.0 % camber
+    basis: Fitted to a head-on photograph; NACA four-digit family assumed
+    source: PHOTOS
+  - label: Engines
+    value: Four JetCat P400, axes 152 mm apart in each pair
+    basis: Type stated; spacing set at the least that fits
+    source: PHOTOS
+  - label: Engine size
+    value: 376 mm long, 148 mm case, 92 mm exhaust
+    basis: Stated
+    source: JETCAT_DRAWING
+  - label: Thrust of one engine
+    value: 425 N at 98000 rpm
+    basis: Stated
+    source: JETCAT_DATA
+  - label: Pressure ratio / air flow
+    value: 3.8 / 0.67 kg/s
+    basis: Stated
+    source: JETCAT_DATA
+  - label: Compressor / turbine blades
+    value: 7 + 7 / 23
+    basis: Published; read in search excerpts only
+    source: THESES
+  - label: Mass / physical materials
+    value: Not assigned
+    basis: About 60 kg with fuel is stated for the real wing
+sources:
+  - id: JETCAT_DRAWING
+    title: JetCat P400-PRO-GH-LN, dimensioned drawing.
+    locator: "Local file: models/jet_wing/profile/references/JetCat_P400-PRO-GH-LN_dimensions.pdf."
+  - id: JETCAT_DATA
+    title: JetCat PRO catalogue 2024/25, page of the P400.
+    locator: "Local file: models/jet_wing/profile/references/JetCat_PRO_catalogue_2024_P400_page.pdf."
+  - id: PHOTOS
+    title: Photographs of the 2015 wing by Jaguar MENA (CC BY 2.0) and Jetman Dubai.
+    locator: "Local files: models/jet_wing/profile/web/, listed in models/jet_wing/profile/README.md."
+  - id: THESES
+    title: Theses of the US Air Force Institute of Technology on the JetCat P400 (De Leon, Leicht, Clark, 2022).
+    locator: Search excerpts only; the documents did not open.
+assumptions:
+  - "The wing is that of 2015 with a common shroud round each pair of engines; another wing of the same year has separate shrouds."
+  - "The outline is good to about 40 mm, the inner corners of the trailing-edge notch to about 90 mm."
+  - "Spars, ribs, skin thickness, tanks, wiring and batteries are assumed."
+  - "In the engine, guide vane and diffuser vane counts, blade angles, shaft, bearings, flame tube holes, igniter and everything under the hood are assumed."
+  - "The engine data are those of the present P400-PRO-GH-LN; the wing of 2015 had an earlier P400."
+  - "Belts, release handles and throttle are representative. The wing's release mechanism and its own parachute are not modelled."
+  - "The sponsor's emblem is left out. Display finishes are not material assignments."
+drawings:
+  - title: JET WING / GENERAL ARRANGEMENT
+    size: A3
+    scale: auto
+    parts: [right_upper_skin, right_lower_skin, left_upper_skin, left_lower_skin, centre_upper_skin, centre_lower_skin, right_tip_plate, left_tip_plate, right_shroud, left_shroud,
+            right_heat_shield_tape, left_heat_shield_tape, parachute_opening_wall, back_shell, parachute_container]
+    notes:
+      - "DIMENSIONS IN mm. DISPLAY MODEL AFTER PHOTOGRAPHS."
+      - "+X AFT, +Y TO THE PILOT'S RIGHT, +Z UP."
+      - "OVERALL DIMENSIONS ARE MEASURED FROM SAVED CAD."
+      - "ENGINES, BELTS AND SMALL FITTINGS LEFT OUT."
+    dimensions:
+      front:
+        - type: overall
