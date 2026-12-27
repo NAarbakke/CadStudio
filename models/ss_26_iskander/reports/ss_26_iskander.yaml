@@ -1,0 +1,85 @@
+schema_version: 1
+title: 9M723 Iskander-M (SS-26 Stone)
+subtitle: Exterior display model
+document_id: CS-SS-26
+revision: A
+status: Length and diameter are published; outline, joints, fins and paint are measured on photographs, to about 50 mm along the axis.
+summary: >-
+  The outside of the Iskander-M's ballistic missile as loaded and launched on 2 March 2018, as an assembly of assemblies: slim pointed nose with a black and a
+  white ring, instrument section with the second white ring, plain middle body with its flat cable strip, tail with four swept fins and the equipment on the rear
+  face, and the two launch bands that drop off at launch. Every component is a model of its own. Nothing is modelled inside. Length 7.185 m, diameter 0.92 m.
+model:
+  source: models/ss_26_iskander/src/ss_26_iskander.py
+  step: models/ss_26_iskander/STEP/ss_26_iskander.step
+materials: {}
+part_materials: {}
+renders:
+  - id: exterior
+    title: Exterior assembly
+    image: models/ss_26_iskander/renders/missile.png
+  - id: nose
+    title: Nose
+    image: models/ss_26_iskander/renders/nose.png
+    caption: The words are those on the missile. Sling here, support here, centre of mass.
+  - id: bands
+    title: Launch bands and cable strip
+    image: models/ss_26_iskander/renders/bands.png
+    caption: The bands hold the missile on the launcher and drop off at launch. The red part is a transport cover.
+  - id: tail
+    title: Tail
+    image: models/ss_26_iskander/renders/tail.png
+    caption: The opening is closed by a plain cover, as in the photograph from behind.
+specifications:
+  - label: Overall length
+    value: 7185 mm
+    basis: Stated; other sources give 7.2 and 7.3 m
+    source: GUR
+  - label: Body diameter
+    value: 920 mm
+    basis: Stated
+    source: CSIS
+  - label: Radius over the fin tips
+    value: 746 mm
+    basis: Measured on photographs
+    source: PHOTOS
+  - label: Joint of the nose section
+    value: x 2961 to 3017 mm
+    basis: Measured on photographs, about +/-50 mm
+    source: PHOTOS
+  - label: Launch bands
+    value: x 3790 to 3945 and 6065 to 6135 mm
+    basis: Measured on photographs, about +/-50 mm
+    source: PHOTOS
+  - label: Mass / physical materials
+    value: Not assigned
+    basis: Exterior model of solid bodies
+sources:
+  - id: GUR
+    title: Ukrainian military intelligence, length and diameter of the 9M723, as quoted by a search result; Militarnyi gives 7.2 m and 920 mm.
+    locator: "Saved page: models/ss_26_iskander/profile/web/milarticle.html."
+  - id: CSIS
+    title: CSIS Missile Threat, 9K720 Iskander (SS-26).
+    locator: "Saved page: models/ss_26_iskander/profile/web/csis.html."
+  - id: PHOTOS
+    title: Loading and launch of 2 March 2018 (mil.ru, CC BY 4.0); exhibition of 2014 and close-ups of 2016 (Vitaly V. Kuzmin, CC BY-SA 4.0); view from behind (vpk.name).
+    locator: "Local files: models/ss_26_iskander/profile/photos/, listed in models/ss_26_iskander/profile/README.md."
+assumptions:
+  - "Stations come from two photographs solved with a camera each. The photographs barely fix the length, so a station counted from the tip is good to about 50 mm."
+  - "Nose and paint are those of the missile launched in 2018. The export missile of 2014 has a fuller, shorter nose; missiles raised at exercises have no white rings."
+  - "Screws, small covers, letter size, fin thickness, and the depth of the launch bands are assumed."
+  - "Exterior only: warhead, motor, nozzle, guidance and controls are left out, and so is the launcher."
+  - "Display finishes are not material assignments; no physical material or density has been inferred from them."
+drawings:
+  - title: 9M723 ISKANDER-M / GENERAL ARRANGEMENT
+    size: A3
+    scale: auto
+    parts: [nose_nose_body, instrument_joint_ring, instrument_section_body, middle_middle_body, strip_covers, strip_end_cover, tail_tail_body, fins_fin,
+            rear_housings, front_band_ring, front_band_cheeks, rear_band_ring]
+    notes:
+      - "DIMENSIONS IN mm. EXTERIOR DISPLAY MODEL."
+      - "AXIS +X FROM THE NOSE TIP."
+      - "OVERALL DIMENSIONS ARE MEASURED FROM SAVED CAD."
+      - "PAINT, SCREWS AND SMALL FITTINGS LEFT OUT."
+    dimensions:
+      front:
+        - type: overall
