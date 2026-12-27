@@ -1,0 +1,108 @@
+schema_version: 1
+title: RS-28 Sarmat (SS-X-29), exterior
+subtitle: Display model of the outside, after launch films and photographs
+document_id: CS-SARMAT-EXT
+revision: B
+status: Length and diameter are stated by CSIS and FRS; every other station was measured from launch films and pictures.
+summary: >-
+  The outside of the RS-28 Sarmat as launched on 12 May 2026, as an assembly of five components: the nose with its pale metal tip, the raised cover on it and the faceted
+  copper fairing, the grey section, the grey second and first stages with their seams, ports and long slots, and the three support
+  belts. Two raceways run along the body. The bodies are solid and there are no internals; a plain drum closes the tail in place of the
+  engines. Every component is a model of its own. Length 35.3 m, diameter 3.0 m.
+model:
+  source: models/ss_x_29_sarmat/src/ss_x_29_sarmat.py
+  step: models/ss_x_29_sarmat/STEP/ss_x_29_sarmat.step
+materials: {}
+part_materials: {}
+renders:
+  - id: missile
+    title: The missile
+    image: models/ss_x_29_sarmat/renders/missile.png
+  - id: nose
+    title: Nose, grey section and second stage
+    image: models/ss_x_29_sarmat/renders/nose.png
+    caption: A raised cover sits on one side of the pale metal tip. What it is for is not published. The fairing is made up of flat triangles.
+  - id: raceway
+    title: Raceway and belts
+    image: models/ss_x_29_sarmat/renders/raceway.png
+    caption: The belts are broken where they meet a raceway, and so are the two seams. Long slots stand on both sides of the raceway.
+  - id: ports_side
+    title: Opposite side
+    image: models/ss_x_29_sarmat/renders/ports_side.png
+    caption: The side away from the cover on the tip, with the two round ports and the dark stroke behind the first belt and more columns of ports.
+  - id: side_a
+    title: Side view, camera A's side
+    camera: "0:0"
+    display: render
+    caption: The side with the cover on the tip and one column of ports, as camera A of the launch film of 2022 sees it. The axis is +X from the nose tip.
+  - id: side_b
+    title: Side view, opposite side
+    camera: "180:0"
+    display: render
+    caption: The same from behind.
+specifications:
+  - label: Overall length
+    value: 35300 mm
+    basis: Stated
+    source: CSIS
+  - label: Body diameter
+    value: 3000 mm (about 3090 mm over the raceways and belts)
+    basis: Stated; raceways and belts assumed
+    source: CSIS
+  - label: Fairing / grey section
+    value: x 0 to 4750 mm / 4750 to 5650 mm
+    basis: Measured from the launch films
+    source: FILM
+  - label: Support belts
+    value: x 5990, 10480 and 21940 mm
+    basis: Measured; spacing from the 1.5 m rows of the chequered throw-test vehicle
+    source: FILM
+  - label: Joint of the stages
+    value: x 9870 mm
+    basis: Assumed just behind the rear seam
+    source: FILM
+  - label: Grey body / tail ring
+    value: end at x 32350 mm / 33150 mm
+    basis: Measured from the launch films, less certain than the rest
+    source: FILM
+  - label: Mass / physical materials
+    value: Not assigned
+    basis: The bodies are solid, so the model's volume says nothing about the missile's mass
+sources:
+  - id: CSIS
+    title: RS-28 Sarmat, Missile Threat, CSIS Missile Defense Project.
+    locator: "https://missilethreat.csis.org/missile/rs-28-sarmat/. Same figures in the FRS note of March 2026, page 16."
+  - id: FILM
+    title: Launch film of 20 April 2022, Russian Ministry of Defence, Wikimedia Commons, CC BY 4.0.
+    locator: "Local file: models/ss_x_29_sarmat/profile/video/Sarmat-launch.webm. Strips and scripts in profile/measured/."
+  - id: FILM26
+    title: Launch film of 12 May 2026, Russian Ministry of Defence, copy published by Izvestia.
+    locator: "https://iz.ru/2095674/2026-05-12/minoborony-rossii-pokazalo-ispytanie-raketnogo-kompleksa-sarmat. Local files: models/ss_x_29_sarmat/profile/launch_2026/."
+  - id: PHOTOS
+    title: Design bureau's picture of 2016 and press photographs, 2017 to 2026.
+    locator: "Local files: models/ss_x_29_sarmat/profile/photos/, listed in models/ss_x_29_sarmat/profile/README.md."
+assumptions:
+  - "Outside only. The engines are left out, and a plain drum of radius 1390 mm stands in their place so that the model keeps the stated length."
+  - "Stations measured from the films agree within about 0.15 m between pictures; the tail is less certain, because the exhaust covers it."
+  - "Only ports that a picture shows are modelled. On camera A's side the exhaust hides everything behind x 18420."
+  - "Colours, tip, the cover on it, facets, seams and light dots follow the film of 12 May 2026; most stations come from the films of 2022 and were compared with it."
+  - "The fairing has 8 rows of triangles, counted in the film; 18 round the body is an estimate. That the cover on the tip is solid, the rounding of its edges and the width of the raised covers at the fairing's base are assumed."
+  - "Screws, rims, frames round the slots, joints of the raceway covers, locks at the fairing's base and heights above the skin are assumed for appearance."
+  - "Height and brackets of the support belts, and their break at the raceways, are assumed; the two other breaks are in the film."
+  - "Colours are judged by eye from a film whose cameras differ in exposure. Finishes are not material assignments."
+drawings:
+  - title: RS-28 SARMAT EXTERIOR / GENERAL ARRANGEMENT
+    size: A3
+    scale: auto
+    parts: [nose_tip, nose_facets, nose_base_band, nose_base_covers, nose_tip_cover, grey_body, grey_round_covers, grey_white_dots,
+            s2_body, s2_seams, s2_stroke, s2_round_port_rings, s2_small_ports, s2_raceway_covers, s2_raceway_noses,
+            s1_body, s1_ports, s1_small_ports, s1_slots, s1_raceway_covers, s1_raceway_ends, s1_tail_ring, s1_tail_ring_seams, s1_tail_drum,
+            belt_rings, belt_end_brackets, belt_block_beds]
+    notes:
+      - "DIMENSIONS IN mm. DISPLAY MODEL OF THE OUTSIDE."
+      - "AXIS +X FROM THE NOSE TIP."
+      - "OVERALL DIMENSIONS ARE MEASURED FROM SAVED CAD."
+      - "SCREWS, RIMS, FLANGES AND BELT BLOCKS LEFT OUT."
+    dimensions:
+      front:
+        - type: overall
