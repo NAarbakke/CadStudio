@@ -1,49 +1,204 @@
 # Verification record
 
+## Jet wing with JetCat P400 engines, 2026-12-27
+
+`models/jet_wing` is new: the four-engine jet wing of Jetman Dubai as flown in 2015, inside and out, as an assembly of assemblies. 16 components have a folder, a script and exports of their own:
+five of the wing, nine of the engine, the engine installation and the harness. `engine_jetcat_p400/src/jetcat_p400.py` puts one engine together, `jetcat_p400_cutaway.py` leaves out a quarter of it, and
+`src/jet_wing.py` puts everything together. 556 pieces, 111 in the engine with its clamp. The wing's outline is measured in photographs and the engine's outside follows JetCat's drawing; the inside of the wing
+and most of the engine's inside are assumed. What is stated, measured and assumed: `models/jet_wing/profile/README.md` (not in git).
+
+| Check | Result |
+|---|---|
+| Overall size | engine 376 mm long, 148 mm case, 198.4 mm over the clamp, as in JetCat's drawing; wing 2,015 mm over the tip plates, measured to +/-66 mm (about 2 m is stated) |
+| Model points through the solved cameras | leading edge within 3 mm, trailing edge at the tip 5 to 11 mm, starters 7 to 30 mm, tip plates 0 to 18 mm; lower corners of the tip plates 56 to 65 mm off in the flight photograph, which shows another plate. The same photographs gave the numbers |
+| Independent photograph | six points of the outline within 9 to 40 mm, inner corner of the trailing-edge notch 89 mm |
+| `cad model interference` | no two parts share volume: 556 parts of the wing, 111 of the engine |
+| Loose parts, separate script | engine: all 173 solids hang together; wing, installation and harness: none loose. Limit 0.25 mm; a screw planted clear of its hole was reported |
+| Parts inside the wing against the skins' own formula | about 30,000 points, none beyond the inner faces except at the shared holes |
+| Validity | all 173 solids of the engine and all 280 of the rest |
+| Signed volume of every mesh in the GLBs | all positive |
+| Studio pictures, `render/photos.py` | seven, each looked at; the three of the engine at full size, the four of the wing are half-size drafts. The engineering report's manifest is written, but the report has not been built |
+| Project tests | 36 passed; none is for this model |
+
+The first build of the whole wing had 104 overlapping pairs and 13 loose groups, although every part was valid alone. The parachute opening had not been cut out of the centre skins, because the tool's sides lay
+exactly in their end faces; the ribs' slots were up to 4 mm off; fuel ports stood under a spar, a filler over a rib; batteries, wiring and parachute packs hung in the air. One overlap was the
+kernel's mistake: it took a pipe in the open bay for part of the skin above one drilled hole, and stopped when the hole was moved.
+The cutaway was looked at but not checked for overlaps or loose parts: the cut leaves pieces without their holders on purpose. No loads, masses, flight or engine performance were calculated.
+The checks on the saved files are for the STEP files whose SHA-256 start with ecbf0873 (wing) and 0ce82c76 (engine). No FreeCAD, SolidWorks or SolidCraft build and no fidelity figures have been made for this model.
+
+## SS-26 Iskander, 2026-12-27
+
+`models/ss_26_iskander` is new: the 9M723 missile of the Iskander-M system as loaded and launched at Kapustin Yar on 2 March 2018, exterior only, as an assembly of
+assemblies. 9 components have a folder, a script and exports of their own; four section scripts and `src/ss_26_iskander.py` only put them together. 69 distinct parts, 174
+pieces with the repeated ones. The bodies are solid and the rear opening is closed by a cover. Stated values, stations, how they were measured and everything assumed:
+`models/ss_26_iskander/profile/README.md` (not in git).
+
+| Check | Result |
+|---|---|
+| Overall size | 7,185 mm long and 920 mm in diameter, as published; other sources round the length to 7.2 or 7.3 m |
+| Stations | two photographs of 2014 and 2018 solved with a camera each, 1.7 pixels on average (root mean square); 18 stations of the model within 9 mm of that solution |
+| How sure the stations are | the photographs barely fix the length: solutions with the end of the skin from 6,830 to 7,070 mm fit about as well, so a station counted from the tip is good to about 50 mm |
+| Model drawn through both cameras beside the photographs | outline, fins, rings, stencils, side locks and bands in the same places; the bands of 2014 are mounted the other way up |
+| `tools/model_check.py` | 174 pieces valid, no overlap above 1 mm³ in 346 of 473 neighbouring pairs (repeated pairs left out) |
+| Overlap and contact, separate script | no overlap; three parts that had stood 1 to 3 mm off their neighbours were found and seated |
+| Signed volume of every mesh in the GLB | all 69 positive |
+| Engineering report | 9 pages, one drawing sheet, each looked at; all 174 pieces listed in 9 components |
+| Studio pictures, `render/photos.py` | four, each looked at; the ones of the bands and the tail were drawn from the build before the last one, which only changed the letters of the front support mark |
+| Project tests | 36 passed; none is for this model |
+
+The separate script ran over all components once, and after the last changes again over the changed ones in groups. It compares round bodies by sampled points, which cannot
+see an overlap below 0.3 mm; `model_check.py` is exact. The checks on the saved files are for the STEP whose SHA-256 starts with 26c48c7b. No FreeCAD, SolidWorks or
+SolidCraft build and no fidelity figures have been made for this model.
+
+## SS-X-29 Sarmat, 2026-12-26
+
+`models/ss_x_29_sarmat` is new: the RS-28 Sarmat as launched on 12 May 2026, exterior only, as an assembly of assemblies. 5 components in `exterior/` have a folder, a
+script and exports of their own; `src/ss_x_29_sarmat.py` only puts them together. 51 distinct parts, 648 pieces with the repeated ones. The bodies are solid, and a plain
+drum stands in place of the engines. Stated values, stations, how they were measured and everything assumed: `models/ss_x_29_sarmat/profile/README.md` (not in git).
+
+| Check | Result |
+|---|---|
+| Overall size | 35,300 mm long and 3,000 mm in diameter as stated by CSIS and FRS; about 3,090 mm over the raceways and belts |
+| Stations | fitted to five pictures of 2022 and 2026 at once; most agree within about 0.15 m, the tail is less certain |
+| Model beside the film of 12 May 2026, three cameras | tip, raised cover on it, rows of triangles, belts, seams and light dots in the same places |
+| Grey of the body against the white belts, same camera and same measurement | 0.24-0.26 in the film, 0.235 in the model; nearly neutral in both |
+| Cover on the tip and raised covers | outline measured on two frames of the film of 2022 whose camera is level with the nose, 25 mm per pixel; where the cover on the tip ends comes from three cameras of 2026 and that frame, within about 10 degrees |
+| `tools/model_check.py` | 648 pieces valid, no overlap above 1 mm³ in 551 of 2,011 neighbouring pairs (repeated pairs left out) |
+| Contact and overlap between components, separate script | all 1,665 solids touch the model; no overlap |
+| Signed volume of every mesh in the GLB | all 51 positive |
+| Engineering report | 10 pages, one drawing sheet; all 648 pieces listed in 5 sub-assemblies |
+| Studio pictures, `render/photos.py` | four, each looked at; drawn from the GLB of the same build |
+| Project tests | 36 passed; none is for this model |
+
+Two versions came before this one. The first showed the white missile of April 2022. The second had the livery of May 2026, but its body was judged by eye and came out too dark and too olive,
+and the part on the tip was an open plate held off the skin, which looked like a loose ring. A bright patch beside the tip had been taken for sky; in the sharpest still it is far brighter than the sky.
+What that part is for is not published. `model_check.py` also found two belt blocks that overlapped on the short arc beside a raceway; the arc now has one block, and the separate script, which
+had missed it, tests such pairs too.
+The checks on the saved files are for the STEP whose SHA-256 starts with 6efc418b.
+
+The scripts in `nose_section/` and `second_stage/` are drafts of an inside that was given up. The model takes the places of the base locks, the fairing's outline, the screws of the round covers and a few
+stations from three of them (`payload_fairing.py`, `instrument_section.py`, `stage2_aft.py`). The other four (`payload_placeholder.py`, `stage2_tanks.py`, `stage2_main_engine.py`,
+`stage2_vernier_engine.py`) are unused, not checked and not in git. No FreeCAD, SolidWorks or SolidCraft build and no fidelity figures have been made for this model.
+
+## SS-N-32 Bulava, 2026-12-26
+
+`models/ss_n_32_bulava` is new: the RSM-56 Bulava in the plain dark paint of launches from submarines in service, exterior only, as an assembly of assemblies. 9 components have a folder, a
+script and exports of their own; four stage scripts and `src/ss_n_32_bulava.py` only put them together. 53 distinct parts, 831 pieces with the repeated
+ones. `src/ss_n_32_bulava_flight_test.py` is the same missile in the black, white and orange checks of the flight tests (59 distinct parts, 856 pieces). Stated values, stations, disagreements between sources and everything assumed: `models/ss_n_32_bulava/profile/README.md`.
+
+| Check | Result |
+|---|---|
+| Overall size | 12,100 mm long and 2,000 mm in diameter as stated in the START data; 2,067 mm over the bulge of the tail |
+| Nose outline against the drawing of 19.12.2010, 22 points | within 14 mm (one pixel is 16.8 mm) |
+| First stage with its tail | 3,793 mm; 3.8 m is stated |
+| Paint | no checks, stripes or orange in the photographs of the 2016 and 2018 salvos; two lighter rings in the 2016 one, placed as measured there (+/-100 mm) |
+| `tools/model_check.py` | 831 pieces valid, no overlap above 1 mm³ in 295 of 1,469 neighbouring pairs (repeated pairs left out); flight-test model: 856 pieces valid, no overlap in 384 of 1,554 |
+| Overlap and contact over the 9 components, separate script | no overlap and no part that touches nothing in 194 tests; screw heads that sank into the nose cone and the cable covers had been found and repaired before |
+| Signed volume of every mesh in the GLB | all 53 positive, and all 59 of the flight-test model |
+| Engineering report | 8 pages, one drawing sheet |
+| Project tests | 36 passed; none is for this model |
+
+The separate script ran on the in-service model only, in four groups that overlap at the stage joints. The checks on the saved files are for the STEPs whose
+SHA-256 starts with 85357097 (in service) and d19b852c (flight test).
+
+`src/solid_stage.py` and the folders `airframe`, `motor_case`, `propellant_charge`, `ignition_system` and `nozzle_*` are unused drafts. The model does not
+import them; they are not checked and not in git. No FreeCAD, SolidWorks or SolidCraft build and no fidelity figures have been made for this model.
+
+## Shtil-1 launch vehicle, 2026-12-26
+
+`models/shtil_1_slv` is new: the Shtil-1, the satellite launcher made from the submarine-launched R-29RM (SS-N-23), as it flew on 7 July 1998 with Tubsat-N and
+Tubsat-N1; inside and out, as an assembly of assemblies. 22 components have a folder, a script and exports of their own; `payload.py`, `third_stage.py`, `upper_composite.py`,
+`second_stage.py`, `first_stage.py` and `src/shtil_1_slv.py` only put them together. 417 distinct parts, 1,960 pieces with the repeated ones. `shtil_1_slv_cutaway.py` leaves out a
+quarter (1,571 pieces), `shtil_1_slv_loaded.py` adds the launch adapter (2,087 pieces). No dimensioned drawing is public: stated values, stations read from one small published cutaway,
+disagreements between sources and everything assumed are in `models/shtil_1_slv/profile/README.md` (not in git).
+
+| Check | Result |
+|---|---|
+| Overall size | 14,800 mm long and 1,900 mm in diameter as stated; 1,980 mm envelope with what sits on the outside; 15,300 mm with the adapter |
+| `tools/model_check.py`, full model | 1,960 pieces valid, no overlap above 1 mm³ in 5,339 of 11,603 neighbouring pairs (repeated pairs left out) |
+| `tools/model_check.py`, cutaway | 1,571 pieces valid, no overlap above 1 mm³ in 4,935 of 9,304 neighbouring pairs (repeated pairs left out) |
+| Overlap test on the exported meshes, separate script without the CAD kernel | vehicle 4,973 pairs, with adapter 5,046, cutaway 4,602: no vertex lies deeper than 1 mm in another part |
+| Contact, component by component, separate script | on the first version: no part that touches nothing; repeated parts judged by kind, not one by one. On the meshes of the final vehicle and cutaway, with two copies of each part that repeats: every piece lies within 1.2 mm of another; those of four parts (steering chambers, end blocks, nose and deck clamps) rest only on a piece of their own part |
+| Signed volume of every mesh in the three GLBs | all 417, 413 and 428 positive |
+| Room in the tanks | 30.4 t of propellant, measured before the propellant bodies were taken out; the real vehicle weighs 40.3 t at lift-off, so the modelled tanks are too small by several tonnes |
+| Engineering report | 31 pages, one drawing sheet; all 1,960 pieces listed in 21 sub-assemblies |
+| Studio pictures, `render/photos.py` | eleven, each looked at in full size; those of the nose and the satellites are of an earlier build, which looks the same there |
+| Project tests | 36 passed; none is for this model |
+
+The first run of `model_check.py` on the finished vehicle found 58 overlapping pairs in 13 groups, although most components had passed a check of their own: some had been edited after it, both big
+tanks had never had one, and one fault was invisible to it. The RD-0244's cooling ring ran through the nozzle wall (578 cm³); the kernel's cut had split the ring without
+taking anything away, and its intersection then returned zero. `manifold()` in `shtil_frame.py` now builds the three engines' cooling rings and compares their volume with
+an integral. The mesh test was written for this kind of fault. In the old file it found that one and 15 more of the 24 kinds of overlap `model_check.py` listed, and no others; it cannot see an
+overlap where no vertex lies inside the other part, so it adds to `model_check.py` and does not replace it.
+
+Also repaired: the rings at the aft bulkheads of both stages stood in the bulkhead and the propellant, cable connectors in the tail reached 45 mm into the fuel tank, and the steering engine's
+lines ran into their feed pipes.
+
+The tanks were redone on the same day, after the user found them odd: the propellants were solid red and yellow bodies that hid everything in the tanks. They are gone; the walls have a waffle of ribs
+of equal height in both directions, smooth bands along the welds and bare metal inside, as on the cutaway drawing. Level sensors and a pipe's braces that hung in the quarter left out were
+turned to the wall that stays.
+
+On 2026-12-27 the walls were redone once more, after photographs of a recovered piece of an RSM-54's first stage that the user supplied: the front of its fuel tank, stations 10,885 to 13,120.
+The camera of three photographs was solved on the rim, the frames and the ribs, and the rest read off as points on the wall. The waffle's pitch, the frames with their holes, the weld zone, the
+oxidizer line's bellows and collars, both wall fittings, the tubes, the sensor strip, the second ring charge and the stencils in that stretch now follow the piece; the other tanks of stages 1 and 2
+repeat its pattern. Seen through the solved camera, the model's rim, frames, fittings and line fall on those of the photograph to within about 30 pixels in a picture 1,050 wide. A new mesh test (booleans of
+manifold3d on the exported files, proved on a planted 3 mm shift) found three overlaps in the new parts, all repaired: a gas diffuser in the common bulkhead, the sensor strip's bracket in the strip,
+and the cable ducts across the ring charge and the bulkhead's bead. It lets overlaps thinner than about 1 mm pass; `model_check.py` then found four of those, of 6 to 172 mm³, in the feed system's
+clips, branch line and strip bracket, also repaired. Twenty-two bolts, locks and other small parts that hung in the open quarter of the cutaway are now cut with the wall they sit on. The table gives the results after these changes, for the STEPs whose SHA-256 starts with c3d02fde (vehicle) and 24cc7f51 (cutaway).
+
+No FreeCAD, SolidWorks or SolidCraft build and no fidelity figures have been made for this model.
+
 ## Rockot launch vehicle, 2026-12-26
 
 `models/rockot_slv` is new: the Rockot / Breeze-KM of the Rockot user's guide (Issue 5, 2011), inside and out, as an assembly of assemblies. 22 components
-have a folder, a script and exports of their own; three stage scripts, `breeze_km.py` and `src/rockot_slv.py` only put them together. 330 distinct parts, 2,452
-pieces with the repeated ones. `rockot_slv_cutaway.py` leaves out a quarter (1,928 pieces). Stated values, stations, disagreements between sources and
+have a folder, a script and exports of their own; three stage scripts, `breeze_km.py` and `src/rockot_slv.py` only put them together. 324 distinct parts, 2,446
+pieces with the repeated ones. `rockot_slv_cutaway.py` leaves out a quarter (1,922 pieces). Stated values, stations, disagreements between sources and
 everything assumed: `models/rockot_slv/profile/README.md`.
 
 | Check | Result |
 |---|---|
 | Overall size | 29,150 mm long and 2,500 mm in diameter as stated in the guide; 2,876 mm over the retro rockets |
 | Fairing | 6,735 x 2,500 x 2,620 mm as stated; screw heads stand 2.8 mm proud |
-| `tools/model_check.py`, full model | 2,452 pieces valid, no overlap above 1 mm³ in 4,442 of 11,216 neighbouring pairs (repeated pairs left out) |
-| `tools/model_check.py`, cutaway | 1,928 pieces valid, no overlap above 1 mm³ in 4,529 of 9,036 neighbouring pairs (repeated pairs left out) |
-| Overlap and contact over all 22 components, separate script | 2,639 exact tests: no two pieces share more than 1 mm³, no part that touches nothing |
-| Signed volume of every mesh in both GLBs | all 330 and all 342 positive |
-| Room in the tanks | Breeze-KM holds the stated propellant; the first stage has room for 72 t where about 82 t are needed (drawn that way in the guide) |
-| Engineering report | 27 pages, one drawing sheet; all 2,452 pieces listed in 26 sub-assemblies |
+| `tools/model_check.py`, full model | 2,446 pieces valid, no overlap above 1 mm³ in 4,062 of 10,222 neighbouring pairs (repeated pairs left out) |
+| `tools/model_check.py`, cutaway | 1,922 pieces valid, no overlap above 1 mm³ in 4,151 of 8,231 neighbouring pairs (repeated pairs left out) |
+| Overlap and contact over all 22 components, separate script | 2,639 exact tests before the change below: no two pieces share more than 1 mm³, no part that touches nothing |
+| Overlap test on the exported mesh, separate script without the CAD kernel | vehicle 3,757 pairs, cutaway 3,840: no vertex lies deeper than 1 mm in another part |
+| Signed volume of every mesh in both GLBs | all 324 and all 336 positive |
+| Room in the tanks | Breeze-KM holds the stated propellant; the first stage has room for 72 t where about 82 t are needed (drawn that way in the guide); measured before the propellant bodies were taken out |
+| Engineering report | 27 pages, one drawing sheet; all 2,446 pieces listed in 26 sub-assemblies |
 | Project tests | 36 passed; none is for this model |
 
 The contact script ran before the RD-0235's head flange was widened; that engine was tested again on its own (95 tests) and against the parts around it (33).
 Its limit is for two pieces: 24 bolts that each cut 0.9 mm³ into that head passed it, and only `model_check.py`, which adds up a row, reported them.
-The checks on the saved files are for the STEPs whose SHA-256 starts with 9e7605c0 (vehicle) and 7e3988a2 (cutaway).
+The checks on the saved files are for the STEPs whose SHA-256 starts with db0d22b5 (vehicle) and 667641c7 (cutaway).
 
 Faults found by the checks and repaired: injector head bolts cut into the heads of three engines, neighbouring mounting struts of the RD-0235 crossed, the
 first stage's oxidizer line reached 4.8 cm³ into the aft bulkhead, and screws stood in the tail windows' corners. Two cuts had silently done nothing, both with a
 tool tangent to the part. The cutaway script loaded its components with `importlib`, which the cad server does not track, so an edited component left the
 cutaway's files as they were; it now imports them by name.
 
+On 2026-12-27 the six red and yellow propellant bodies were taken out, as in the Shtil-1: they hid the ribs, frames and bulkheads. The tanks are now empty, with bare metal
+inside and paint outside only. Parts that the bodies used to trim are cut by undrawn volumes instead and are the same as before, by solids and volume. The rebuild brought out an older fault:
+the cooling rings of the RD-0236's four chambers stood 17 cm³ deep in the nozzle walls. The kernel had split each ring at the wall without taking anything away and then found no common
+volume; `model_check.py` reported it once and cleared it on its second look. The ring now keeps its outer piece only, and its volume agrees with an integral (183,730 and 183,743 mm³).
+In the cutaway one exhaust deflector stands free on purpose, as its wall is in the quarter left out. The table gives the results after these changes.
+
 No FreeCAD, SolidWorks or SolidCraft build and no fidelity figures have been made for this model.
 
 ## Dnepr-1 launch vehicle, 2026-12-26
 
-`models/dnepr_slv` is new: the vehicle of the Dnepr user's guide (Issue 2, 2001), inside and out, in 122 parts and 9 sub-assemblies (350 pieces with
-the repeated ones). `dnepr_slv_cutaway.py` builds the same parts with a quarter of the shells and tanks left out (302 pieces). Stated values, stations
+`models/dnepr_slv` is new: the vehicle of the Dnepr user's guide (Issue 2, 2001), inside and out, in 118 parts and 9 sub-assemblies (346 pieces with
+the repeated ones). `dnepr_slv_cutaway.py` builds the same parts with a quarter of the shells and tanks left out (298 pieces). Stated values, stations
 read from the guide's cutaway, disagreements between sources and everything assumed: `models/dnepr_slv/profile/README.md`.
 
 | Check | Result |
 |---|---|
 | Overall size | 34,300 mm long, body 3,000 mm in diameter as stated in the guide; 3,159 mm over the belts |
 | Side outline against the guide's cutaway, 213 stations | within 31 mm (one pixel) at 212, within 62 mm at the last |
-| `tools/model_check.py`, full model | 350 pieces valid, no overlap above 1 mm³ in 1,416 of 3,538 neighbouring pairs (repeated pairs left out) |
-| `tools/model_check.py`, cutaway | 302 pieces valid, no overlap above 1 mm³ in 1,323 of 2,720 neighbouring pairs (repeated pairs left out) |
-| Every part touches another part (gap up to 0.5 mm) | all 118 structural parts; the four propellant volumes are drawn a few millimetres clear of the tank walls on purpose |
-| Signed volume of every mesh in both GLBs | all 122 positive |
+| `tools/model_check.py`, full model | 346 pieces valid, no overlap above 1 mm³ in 1,272 of 3,302 neighbouring pairs (repeated pairs left out) |
+| `tools/model_check.py`, cutaway | 298 pieces valid, no overlap above 1 mm³ in 1,184 of 2,529 neighbouring pairs (repeated pairs left out) |
+| Every part touches another part (gap up to 0.5 mm) | all 118 parts |
+| Signed volume of every mesh in both GLBs | all 118 positive |
 | Spacecraft against the guide's payload envelope | inside, by its dimensions |
 | Project tests | 36 passed |
 
@@ -51,6 +206,9 @@ Faults found on the way and repaired: nine overlapping pairs (among them the thi
 bell), and eight parts that touched nothing (platform A fittings, seam pyro-devices, third-stage tanks and instrument boxes, steering chambers and their
 ducts, first-stage gimbals, the rod outside the tail). As `model_check.py` does not look for loose parts, contact was tested with a separate script:
 up to three solids of one copy of each part, on the shapes the model script makes.
+
+On 2026-12-27 the four red and yellow propellant bodies were taken out, as in the Shtil-1: they hid the ribs and frames of the tanks. The tanks are now empty, with
+bare metal inside and paint outside only. The table gives the results after this change.
 
 The kernel returns an invalid solid when a wedge is cut out of the first stage's lower bulkhead, a stack of narrow cones; the cutaway revolves the
 remaining 270 degrees instead. No FreeCAD, SolidWorks or SolidCraft build and no fidelity figures have been made for this model.

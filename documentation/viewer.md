@@ -40,6 +40,12 @@ The same from the command line: `cad server start`, then `cad viewer models\ge_e
 | `ss_27` | `ss_27/STEP/ss_27.step` |
 | `dnepr_slv`, `dnepr_slv_cutaway` | `dnepr_slv/STEP/dnepr_slv.step`, `dnepr_slv/STEP/dnepr_slv_cutaway.step` |
 | `rockot_slv`, `rockot_slv_cutaway` | `rockot_slv/STEP/rockot_slv.step`, `rockot_slv/STEP/rockot_slv_cutaway.step` |
+| `ss_n_32_bulava`, `ss_n_32_bulava_flight_test` | `ss_n_32_bulava/STEP/ss_n_32_bulava.step`, `ss_n_32_bulava/STEP/ss_n_32_bulava_flight_test.step` |
+| `ss_x_29_sarmat` | `ss_x_29_sarmat/STEP/ss_x_29_sarmat.step` |
+| `ss_26_iskander` | `ss_26_iskander/STEP/ss_26_iskander.step` |
+| `jet_wing` | `jet_wing/STEP/jet_wing.step` |
+| `jetcat_p400`, `jetcat_p400_cutaway` | `jet_wing/engine_jetcat_p400/STEP/jetcat_p400.step`, `jet_wing/engine_jetcat_p400/STEP/jetcat_p400_cutaway.step` |
+| `shtil_1_slv`, `shtil_1_slv_cutaway`, `shtil_1_slv_loaded` | `shtil_1_slv/STEP/shtil_1_slv.step`, `shtil_1_slv/STEP/shtil_1_slv_cutaway.step`, `shtil_1_slv/STEP/shtil_1_slv_loaded.step` |
 | `tsirkon` | `tsirkon/STEP/tsirkon.step` |
 | `ge_e3_turbofan` | `ge_e3_turbofan/STEP/ge_e3_turbofan.step` |
 | `nasa_lewis_small_turbojet` | `nasa_lewis_small_turbojet/STEP/nasa_lewis_small_turbojet.step` |
